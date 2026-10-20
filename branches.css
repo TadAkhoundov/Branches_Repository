@@ -1,0 +1,182 @@
+/* Whole page */
+body {
+    margin: 0;
+    font-family: Georgia, serif;
+    background-color: lightgrey;
+    color: black;
+    min-height: 100vh;
+    box-shadow: inset 0 0 0 2px darkgrey;
+}
+
+/* Top bar: logo on the left, buttons on the right */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #006666;
+    padding: 8px 20px;
+    border: 2px solid #004d4d;
+}
+
+.navbar img {
+    height: 44px;
+    display: block;
+}
+
+.nav-links a {
+    margin-left: 10px;
+    padding: 6px 14px;
+    background-color: teal;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+/* Button while it is being pressed, and the button for the page you are on */
+.nav-links a:active,
+.nav-links a[aria-current="page"] {
+    background-color: lightgrey;
+    color: teal;
+}
+
+/* Page title area */
+header {
+    background-color: teal;
+    color: lightgrey;
+    text-align: center;
+    padding: 20px;
+    border: 2px solid #006666;
+    border-top: none;
+}
+
+
+/* CSS for Input Row*/
+.layout {
+    display: flex;
+    padding: 20px;
+}
+
+/* Question card (the about cards share the same look) */
+main,
+.signup-card,
+.about-card {
+    flex: 1;
+    background-color: white;
+    border: 1px solid lightgray;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+}
+
+/* Log in page: cards stacked one under the other, centered like the about cards */
+.login-list {
+    padding: 20px;
+}
+
+.login-list main,
+.login-list .signup-card {
+    max-width: 780px;
+    margin: 20px auto;
+}
+
+/* Ask a question form */
+.ask-form label {
+    display: block;
+    margin-bottom: 12px;
+}
+
+.ask-form select,
+.ask-form input[type="text"],
+.ask-form input[type="email"],
+.ask-form input[type="password"],
+.ask-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+/* Small line under the form that links to the other account page */
+.form-switch {
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid lightgrey;
+    text-align: center;
+    font-size: 14px;
+    color: #333333;
+}
+
+.form-switch a {
+    color: teal;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.form-switch a:hover {
+    text-decoration: underline;
+}
+
+/* About page: cards stacked one under the other */
+.about-list {
+    padding: 20px;
+}
+
+/* About card: photo on the left, bio on the right, centered on the page */
+.about-card {
+    display: flex;
+    gap: 28px;
+    align-items: stretch;
+    max-width: 780px;
+    margin: 20px auto;
+    padding: 28px;
+    border-top: 4px solid teal;
+}
+
+/* Every photo is the same size; object-fit crops the edges instead of squashing the picture */
+.about-card img {
+    width: 200px;
+    height: 250px;
+    flex-shrink: 0;
+    align-self: flex-start;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+/* Text column fills the rest of the card */
+.about-card div {
+    flex: 1;
+}
+
+.about-card h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #006666;
+}
+
+/* Small label under the name */
+.about-card .role {
+    margin: 6px 0 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid lightgrey;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: teal;
+}
+
+.about-card p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #333333;
+}
+
+/*Claude helped me write*/
+@media (max-width: 600px) {
+    .about-card {
+        flex-direction: column;
+        align-items: center;
+    }
+}
