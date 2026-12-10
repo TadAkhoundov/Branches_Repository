@@ -1,0 +1,7 @@
+# Mac / editor junk
+.DS_Store
+.vscode/
+*.swp
+
+# Netlify local folder
+.netlify/
