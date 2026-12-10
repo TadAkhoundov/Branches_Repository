@@ -37,6 +37,9 @@
         <h2>Study Mode</h2>
         <span id="counter" class="counter">Card 1 of 1</span>
       </div>
+      <p id="guestNote" class="guest-note" hidden>
+        You are studying the starter cards. <a href="../login.html?next=leaves">Log in</a> to study your own.
+      </p>
       <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
 
       <!-- The card has two faces; flipping turns it around in 3D -->
@@ -166,6 +169,9 @@
       }
     });
 
+    if (currentUser() == "") {
+      document.getElementById("guestNote").hidden = false;
+    }
     showCard();
   </script>
 

@@ -32,6 +32,17 @@
 
   <div class="layout">
     <main>
+      <!-- ===== SHOWN WHEN NOBODY IS LOGGED IN ===== -->
+      <div id="loggedOut" class="signin-note" hidden>
+        <h2>Log in to make your own cards</h2>
+        <p>Your cards are saved to your Branches account, so only you can see them.</p>
+        <div class="buttons">
+          <a class="button-link" href="../login.html?next=leaves">Log In</a>
+          <a class="button-link secondary-link" href="../create.html?next=leaves">Create Account</a>
+        </div>
+      </div>
+
+      <div id="loggedIn">
       <!-- ===== NEW CARD FORM ===== -->
       <h2>New Card</h2>
       <form id="cardForm" class="card-form" onsubmit="addCard(event)">
@@ -47,11 +58,12 @@
       </form>
 
       <!-- ===== LIST OF CARDS ===== -->
-      <h2>Your Cards (<span id="cardCount">0</span>)</h2>
+      <h2><span id="yourCardsTitle">Your Cards</span> (<span id="cardCount">0</span>)</h2>
       <ul id="cardList" class="card-list"></ul>
 
       <div class="buttons">
         <a class="button-link" href="index.html">Start Studying &rarr;</a>
+      </div>
       </div>
     </main>
   </div>
@@ -118,7 +130,14 @@
       showCards();
     }
 
-    showCards();
+    // Only show the card maker to someone who is logged in
+    if (currentUser() == "") {
+      document.getElementById("loggedOut").hidden = false;
+      document.getElementById("loggedIn").hidden = true;
+    } else {
+      document.getElementById("yourCardsTitle").textContent = currentUser() + "'s Cards";
+      showCards();
+    }
   </script>
 
 </body>

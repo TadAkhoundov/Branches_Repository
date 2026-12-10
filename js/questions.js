@@ -128,6 +128,14 @@ function currentUser() {
   return user;
 }
 
+// The one admin account. Only this user can delete questions.
+var ADMIN_USERNAME = "TadAkhoundov";
+
+// True if the admin account is logged in
+function isAdmin() {
+  return currentUser().toLowerCase() == ADMIN_USERNAME.toLowerCase();
+}
+
 // Change the "Log In" button in the nav bar to "Log Out" when someone is logged in
 function updateNavLogin() {
   var user = currentUser();

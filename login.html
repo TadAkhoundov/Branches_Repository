@@ -41,7 +41,7 @@
                 <p class="form-error" id="formError" role="alert"></p>
                 <button type="submit">Log In</button>
             </form>
-            <p class="form-switch">Don't have an account? <a href="create.html">Create one</a></p>
+            <p class="form-switch">Don't have an account? <a id="switchLink" href="create.html">Create one</a></p>
         </main>
     </div>
 
@@ -62,7 +62,12 @@
           error.textContent = problem;
           return;
         }
-        window.location.href = "boards.html";
+        window.location.href = (new URLSearchParams(window.location.search).get("next") == "leaves") ? "Leaves/mycards.html" : "boards.html";
+      }
+
+      // Coming from Leaves? Keep that going if you switch between Log In and Create Account
+      if (new URLSearchParams(window.location.search).get("next") == "leaves") {
+        document.getElementById("switchLink").href = "create.html?next=leaves";
       }
     </script>
 

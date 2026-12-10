@@ -182,13 +182,13 @@
         var deleteButton = makeElement("button", "delete-button", "Delete Question");
         deleteButton.type = "button";
         deleteButton.onclick = function () {
-          if (confirm("Delete this question and its answers?")) {
+          if (isAdmin() && confirm("Delete this question and its answers?")) {
             deletePost(post.id);
             refresh();
           }
         };
-        // Only the person who asked can delete a question they posted while logged in
-        if (post.owner == undefined || post.owner == "" || post.owner == currentUser()) {
+        // Only the admin account can delete questions
+        if (isAdmin()) {
           buttons.appendChild(deleteButton);
         }
         form.appendChild(buttons);
