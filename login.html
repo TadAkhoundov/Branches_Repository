@@ -14,6 +14,7 @@
         <div class="nav-links">
             <a href="about.html">About</a>
             <a href="boards.html">Boards</a>
+            <a href="Leaves/index.html" class="nav-leaves"><img src="Leaves/images/LeavesLogo.png" alt="">Leaves</a>
             <a href="login.html" aria-current="page">Log In</a>
         </div>
     </nav>
@@ -28,20 +29,42 @@
     <div class="login-list">
         <main>
             <h2>Welcome Back</h2>
-            <form class="ask-form">
+            <form class="ask-form" onsubmit="submitLogIn(event)">
                 <label>
                     Email
-                    <input type="email" placeholder="you@example.com">
+                    <input type="email" id="emailInput" placeholder="you@example.com">
                 </label>
                 <label>
                     Password
-                    <input type="password" placeholder="Enter your password">
+                    <input type="password" id="passwordInput" placeholder="Enter your password">
                 </label>
-                <button type="button">Log In</button>
+                <p class="form-error" id="formError" role="alert"></p>
+                <button type="submit">Log In</button>
             </form>
             <p class="form-switch">Don't have an account? <a href="create.html">Create one</a></p>
         </main>
     </div>
+
+    <script src="js/questions.js"></script>
+    <script>
+      // Checks the email and password, then logs you in.
+      function submitLogIn(event) {
+        event.preventDefault();
+        var email = document.getElementById("emailInput").value.trim();
+        var password = document.getElementById("passwordInput").value;
+        var error = document.getElementById("formError");
+        if (email == "" || password == "") {
+          error.textContent = "Please enter your email and password.";
+          return;
+        }
+        var problem = logIn(email, password);
+        if (problem != "") {
+          error.textContent = problem;
+          return;
+        }
+        window.location.href = "boards.html";
+      }
+    </script>
 
 </body>
 </html>

@@ -1,3 +1,5 @@
+/* Leaves uses the same look as Branches (teal, light grey, Georgia) plus the leaf greens from its logo. */
+
 /* Whole page */
 body {
   margin: 0;
@@ -5,17 +7,28 @@ body {
   background-color: lightgrey;
   color: black;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   box-shadow: inset 0 0 0 2px darkgrey;
 }
 
-/* Top bar: logo on the left, buttons on the right */
+/* Top bar: logos on the left, buttons on the right */
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   background-color: #006666;
   padding: 8px 20px;
   border: 2px solid #004d4d;
+}
+
+/* Leaves logo in the top left */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .logo {
@@ -25,7 +38,7 @@ body {
   gap: 2px;
   color: #7fb519; /* leaf green, like the BRANCHES text under its logo */
   font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-size: 9px; /* matches the BRANCHES text in the Branches logo */
   font-weight: bold;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -38,6 +51,11 @@ body {
   display: block;
 }
 
+.nav-links {
+  display: flex;
+  align-items: center;
+}
+
 .nav-links a {
   margin-left: 10px;
   padding: 6px 14px;
@@ -47,11 +65,29 @@ body {
   border-radius: 6px;
 }
 
+.nav-links a:hover {
+  filter: brightness(1.1);
+}
+
 /* Button being pressed, and the button for the page you are on */
 .nav-links a:active,
 .nav-links a[aria-current="page"] {
   background-color: lightgrey;
   color: teal;
+}
+
+/* "Back to Branches" button: outlined so it looks different from the Leaves pages */
+.nav-links a.back-link {
+  margin-left: 18px;
+  background-color: transparent;
+  border: 1px solid #c5d64d;
+  color: #e8f2c8;
+}
+
+.nav-links a.back-link:hover {
+  background-color: #7fb519;
+  border-color: #7fb519;
+  color: white;
 }
 
 /* Page title area */
@@ -64,10 +100,34 @@ header {
   border-top: none;
 }
 
+header h1 {
+  margin: 6px 0 10px;
+}
+
+header p {
+  margin: 0;
+}
+
+/* Small "A Branches Extension" label above the title */
+header .eyebrow {
+  display: inline-block;
+  padding: 3px 12px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid #c5d64d;
+  color: #e8f2c8;
+  border-radius: 999px;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
 /* Area under the header */
 .layout {
   display: flex;
   padding: 20px;
+  flex: 1;
 }
 
 /* White panel */
@@ -78,44 +138,211 @@ main {
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   padding: 20px;
+  align-self: flex-start;
 }
 
-/* The flashcard */
-#card {
-  max-width: 500px;
-  margin: 20px auto;
-  padding: 60px 20px;
+/* ===== Study page ===== */
+
+/* Title on the left, "Card 1 of 3" on the right */
+.study-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.study-top h2 {
+  margin: 0;
+}
+
+.counter {
+  padding: 4px 12px;
+  background-color: #e6f2f2;
+  color: #006666;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+/* Progress bar under the title */
+.progress {
+  max-width: 540px;
+  height: 6px;
+  margin: 14px auto 0;
+  background-color: #eeeeee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, teal, #7fb519);
+  transition: width 0.4s ease;
+}
+
+/* The flashcard: perspective makes the flip look 3D */
+.flashcard {
+  max-width: 540px;
+  height: 280px;
+  margin: 24px auto;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+/* Front and back of the card sit on top of each other */
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  box-sizing: border-box;
+  border-radius: 12px;
   text-align: center;
-  font-size: 22px;
-  color: #333333;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.face p {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.front {
   background-color: white;
   border: 1px solid lightgrey;
-  border-top: 4px solid teal;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  border-top: 5px solid teal;
+  color: #333333;
 }
 
-/* Flip and Next buttons */
+.back {
+  background: linear-gradient(135deg, #006666, teal 60%, #4f9a5a);
+  color: white;
+  transform: rotateY(180deg);
+}
+
+/* "QUESTION" / "ANSWER" label in the top corner of the card */
+.face-label {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: teal;
+}
+
+.back .face-label {
+  color: #d9ecaa;
+}
+
+.face-hint {
+  position: absolute;
+  bottom: 14px;
+  font-size: 13px;
+  font-style: italic;
+  color: #999999;
+}
+
+/* Flip, Back, and Next buttons */
 .buttons {
   text-align: center;
 }
 
-.buttons button {
+.buttons button,
+.button-link {
+  display: inline-block;
   margin: 0 5px;
-  padding: 8px 20px;
+  padding: 9px 22px;
   background-color: teal;
   color: white;
-  border: none;
+  border: 1px solid teal;
   border-radius: 6px;
   font-family: Georgia, serif;
   font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.buttons button:hover,
+.button-link:hover {
+  background-color: #006666;
+}
+
+.buttons button:active,
+.button-link:active {
+  transform: scale(0.97);
+}
+
+.buttons button.secondary {
+  background-color: white;
+  color: teal;
+}
+
+.buttons button.secondary:hover {
+  background-color: #e6f2f2;
+}
+
+/* Shuffle and Edit cards: plain text links under the main buttons */
+.buttons.extra {
+  margin-top: 14px;
+}
+
+.buttons .text-button {
+  margin: 0 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #4d7a0a;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  text-decoration: underline;
   cursor: pointer;
 }
 
-.buttons button:active {
-  background-color: lightgrey;
+.buttons .text-button:hover {
+  background: none;
   color: teal;
 }
+
+/* Keyboard shortcut hint */
+.keys {
+  margin: 18px 0 4px;
+  text-align: center;
+  font-size: 13px;
+  color: #777777;
+}
+
+kbd {
+  padding: 1px 6px;
+  background-color: #f4f4f4;
+  border: 1px solid #cccccc;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
 /* ===== My Cards page ===== */
 
 /* Boxes for typing a new card */
@@ -141,8 +368,20 @@ main {
   border-radius: 6px;
 }
 
+.card-form input:focus {
+  outline: none;
+  border-color: teal;
+  box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
+}
+
 .card-form .buttons {
   margin-top: 15px;
+}
+
+main > h2 {
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* List of saved cards */
@@ -150,7 +389,7 @@ main {
   list-style: none;
   padding: 0;
   max-width: 500px;
-  margin: 0 auto;
+  margin: 0 auto 24px;
 }
 
 .card-list li {
@@ -163,6 +402,11 @@ main {
   border: 1px solid lightgrey;
   border-left: 4px solid teal;
   border-radius: 8px;
+  transition: box-shadow 0.2s;
+}
+
+.card-list li:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .card-list span {
@@ -179,7 +423,41 @@ main {
   cursor: pointer;
 }
 
+.card-list button:hover {
+  background-color: #e6f2f2;
+}
+
 .card-list button:active {
   background-color: teal;
   color: white;
+}
+
+/* ===== Footer ===== */
+footer {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #555555;
+  border-top: 1px solid darkgrey;
+}
+
+footer a {
+  color: teal;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+footer a:hover {
+  text-decoration: underline;
+}
+
+/* Small screens: smaller card text and stacked nav */
+@media (max-width: 600px) {
+  .navbar {
+    justify-content: center;
+  }
+
+  .face p {
+    font-size: 19px;
+  }
 }

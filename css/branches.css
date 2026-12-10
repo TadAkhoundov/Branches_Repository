@@ -173,10 +173,415 @@ main,
     color: #333333;
 }
 
-/*Claude helped me write*/
+/* Small screens: stack the about card */
 @media (max-width: 600px) {
     .about-card {
         flex-direction: column;
         align-items: center;
+    }
+}
+
+/* ===== Leaves extension ===== */
+
+/* Leaves button in the nav bar: set apart from the other buttons so it reads as an add-on */
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nav-links a.nav-leaves {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 18px;
+    background-color: #004d4d;
+    border: 1px solid #c5d64d;
+    position: relative;
+}
+
+/* thin divider line to the left of the Leaves button */
+.nav-links a.nav-leaves::before {
+    content: "";
+    position: absolute;
+    left: -11px;
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    background-color: #4d9999;
+}
+
+.navbar .nav-leaves img {
+    height: 18px;
+}
+
+.nav-links a.nav-leaves:hover {
+    background-color: #7fb519;
+    border-color: #7fb519;
+}
+
+.nav-links a:hover {
+    filter: brightness(1.1);
+}
+
+/* ===== Home page ===== */
+
+/* Question card sits in the middle of the page */
+.home {
+    justify-content: center;
+    padding: 30px 20px;
+}
+
+.home main {
+    max-width: 720px;
+    padding: 28px 32px;
+    border-top: 4px solid teal;
+}
+
+.home h2 {
+    margin: 0;
+    color: #006666;
+    font-size: 26px;
+}
+
+.home .intro {
+    margin: 6px 0 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid lightgrey;
+    color: #555555;
+}
+
+/* Class, unit and grade side by side */
+.home .form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.home .form-row label:first-child {
+    flex: 2;
+}
+
+.home .form-row label {
+    flex: 1;
+}
+
+.home .ask-form label {
+    font-weight: bold;
+    color: #004d4d;
+    margin-bottom: 16px;
+}
+
+.home .ask-form select,
+.home .ask-form input[type="text"],
+.home .ask-form textarea {
+    margin-top: 5px;
+    border: 1px solid #bbbbbb;
+    border-radius: 6px;
+    font-weight: normal;
+    background-color: #fafafa;
+}
+
+/* teal outline on the box you are typing in */
+.home .ask-form select:focus,
+.home .ask-form input[type="text"]:focus,
+.home .ask-form textarea:focus {
+    outline: none;
+    border-color: teal;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
+}
+
+.home .ask-form textarea {
+    resize: vertical;
+}
+
+.home .ask-form .checkbox {
+    font-weight: normal;
+    color: #333333;
+}
+
+.home .ask-form button {
+    width: 100%;
+    padding: 12px;
+    background-color: teal;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.home .ask-form button:hover {
+    background-color: #006666;
+}
+
+/* Tips box under the form */
+.home .tips {
+    margin-top: 24px;
+    padding: 14px 18px;
+    background-color: #e6f2f2;
+    border-left: 4px solid teal;
+    border-radius: 6px;
+}
+
+.home .tips h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: #006666;
+}
+
+.home .tips ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333333;
+}
+
+/* Small screens: stack class, unit and grade */
+@media (max-width: 600px) {
+    .home .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+
+/* Red message when a form is missing something */
+.form-error {
+    margin: 0 0 12px;
+    color: #b00020;
+    font-size: 14px;
+}
+
+.form-error:empty {
+    display: none;
+}
+
+/* Buttons on the log in and create account pages */
+.login-list .ask-form button {
+    width: 100%;
+    padding: 10px;
+    background-color: teal;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-list .ask-form button:hover {
+    background-color: #006666;
+}
+
+/* ===== Boards page ===== */
+
+.boards {
+    gap: 20px;
+    align-items: flex-start;
+}
+
+/* Class list on the left */
+.board-list {
+    width: 240px;
+    flex-shrink: 0;
+    background-color: white;
+    border: 1px solid lightgray;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    padding: 16px;
+}
+
+.board-list h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: #006666;
+}
+
+.board-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.board-list a {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    color: #004d4d;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.board-list a:hover {
+    background-color: #e6f2f2;
+}
+
+.board-list a[aria-current="page"] {
+    background-color: teal;
+    color: white;
+}
+
+.board-list .count {
+    font-weight: bold;
+}
+
+/* Questions on the right */
+.boards main {
+    border-top: 4px solid teal;
+}
+
+.board-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.board-top h2 {
+    margin: 0;
+    color: #006666;
+}
+
+.board-top label {
+    font-size: 14px;
+    color: #004d4d;
+}
+
+.board-top select {
+    margin-left: 6px;
+    padding: 4px;
+    font-family: inherit;
+}
+
+.boards .intro {
+    margin: 6px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid lightgrey;
+    color: #555555;
+}
+
+.boards .empty a {
+    color: teal;
+    font-weight: bold;
+}
+
+/* One question */
+.question {
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    border: 1px solid lightgrey;
+    border-left: 4px solid teal;
+    border-radius: 6px;
+    background-color: #fafafa;
+}
+
+/* The question you just posted */
+.question.highlight {
+    background-color: #e6f2f2;
+    box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.3);
+}
+
+.question h3 {
+    margin: 0 0 4px;
+    color: #004d4d;
+}
+
+.question h4 {
+    margin: 14px 0 8px;
+    font-size: 14px;
+    color: #006666;
+}
+
+.question .meta {
+    margin: 0;
+    font-size: 13px;
+    color: #666666;
+}
+
+.question .question-body {
+    margin: 10px 0 0;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+/* One answer */
+.answer {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    background-color: white;
+    border: 1px solid lightgrey;
+    border-radius: 6px;
+}
+
+.answer p {
+    margin: 0 0 4px;
+    white-space: pre-wrap;
+}
+
+/* Answer box */
+.answer-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    border: 1px solid #bbbbbb;
+    border-radius: 6px;
+    resize: vertical;
+}
+
+.answer-form .form-error {
+    margin: 6px 0 0;
+}
+
+.answer-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.answer-buttons button {
+    padding: 8px 14px;
+    background-color: teal;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.answer-buttons button:hover {
+    background-color: #006666;
+}
+
+.answer-buttons .delete-button {
+    margin-left: auto;
+    background-color: white;
+    color: #b00020;
+    border: 1px solid #b00020;
+}
+
+.answer-buttons .delete-button:hover {
+    background-color: #fbeaea;
+}
+
+/* Small screens: class list on top of the questions */
+@media (max-width: 700px) {
+    .boards {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .board-list {
+        width: auto;
     }
 }

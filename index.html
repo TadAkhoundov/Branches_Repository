@@ -14,6 +14,7 @@
         <div class="nav-links">
             <a href="about.html">About</a>
             <a href="boards.html">Boards</a>
+            <a href="Leaves/index.html" class="nav-leaves"><img src="Leaves/images/LeavesLogo.png" alt="">Leaves</a>
             <a href="login.html">Log In</a>
         </div>
     </nav>
@@ -24,15 +25,17 @@
         <p>Branch Off. Be Better. Be The Best.</p>
     </header>
 
-  <!-- ===== Claude helped write (28-34, and 106-119) ===== -->
-    <div class="layout">
+  <!-- ===== ASK A QUESTION: the form and the tips box ===== -->
+    <div class="layout home">
         <main>
             <h2>Ask a Question</h2>
-            <form class="ask-form">
+            <p class="intro">Stuck on something? Post it here and other students can help you out.</p>
+            <form class="ask-form" id="askForm" onsubmit="postQuestion(event)">
+                <div class="form-row">
                 <label>
                     Class
-                    <select>
-                        <option>Select a class</option>
+                    <select id="classInput">
+                        <option value="">Select a class</option>
                         <option>AP 2-D Art and Design</option>
                         <option>AP 3-D Art and Design</option>
                         <option>AP Drawing</option>
@@ -78,8 +81,8 @@
                 </label>
                 <label>
                     Unit
-                    <select>
-                        <option>Select unit</option>
+                    <select id="unitInput">
+                        <option value="">Select unit</option>
                         <option>Unit 1</option>
                         <option>Unit 2</option>
                         <option>Unit 3</option>
@@ -94,34 +97,109 @@
                 </label>
                 <label>
                     Grade
-                    <select>
-                        <option>Select grade</option>
+                    <select id="gradeInput">
+                        <option value="">Select grade</option>
                         <option>9th</option>
                         <option>10th</option>
                         <option>11th</option>
                         <option>12th</option>
                     </select>
                 </label>
+                </div>
                 <label>
                     Title
-                    <input type="text" placeholder="Sum up your question in one line">
+                    <input type="text" id="titleInput" maxlength="120" placeholder="Sum up your question in one line">
                 </label>
                 <label>
                     Question
-                    <textarea rows="5" placeholder="Give some details so people can help you..."></textarea>
+                    <textarea id="bodyInput" rows="5" placeholder="Give some details so people can help you..."></textarea>
                 </label>
                 <label class="checkbox">
-                    <input type="checkbox" checked> Post anonymously
+                    <input type="checkbox" id="anonInput" checked onchange="showNameBox()"> Post anonymously
                 </label>
-                <button type="button">Post Question</button>
+                <label id="nameLabel" hidden>
+                    Your name
+                    <input type="text" id="nameInput" maxlength="40" placeholder="What should people call you?">
+                </label>
+                <p class="form-error" id="formError" role="alert"></p>
+                <button type="submit">Post Question</button>
             </form>
+
+            <div class="tips">
+                <h3>Tips for a good question</h3>
+                <ul>
+                    <li>Say what you already tried.</li>
+                    <li>Copy the exact problem or prompt if you can.</li>
+                    <li>Keep the title short so people can find it.</li>
+                </ul>
+            </div>
         </main>
 
-        <!-- RIGHT COLUMN: empty for now -->
-        <aside>
-        </aside>
 
     </div>
+
+    <script src="js/questions.js"></script>
+    <script>
+      // Checks the form, saves the question, then opens it on the Boards page.
+
+      // Show the name box only when "Post anonymously" is unchecked
+      function showNameBox() {
+        var anonymous = document.getElementById("anonInput").checked;
+        document.getElementById("nameLabel").hidden = anonymous;
+      }
+
+      function postQuestion(event) {
+        event.preventDefault(); // stops the page from reloading
+
+        var className = document.getElementById("classInput").value;
+        var unit = document.getElementById("unitInput").value;
+        var grade = document.getElementById("gradeInput").value;
+        var title = document.getElementById("titleInput").value.trim();
+        var body = document.getElementById("bodyInput").value.trim();
+        var anonymous = document.getElementById("anonInput").checked;
+        var name = document.getElementById("nameInput").value.trim();
+
+        // Make a list of anything that is missing
+        var missing = [];
+        if (className == "") { missing.push("a class"); }
+        if (unit == "") { missing.push("a unit"); }
+        if (grade == "") { missing.push("your grade"); }
+        if (title == "") { missing.push("a title"); }
+        if (body == "") { missing.push("your question"); }
+        if (!anonymous && name == "") { missing.push("your name"); }
+
+        var error = document.getElementById("formError");
+        if (missing.length > 0) {
+          error.textContent = "Please add " + missing.join(", ") + ".";
+          return;
+        }
+        error.textContent = "";
+
+        var author = "Anonymous";
+        if (!anonymous) {
+          author = name;
+        }
+
+        var id = addPost({
+          className: className,
+          unit: unit,
+          grade: grade,
+          title: title,
+          body: body,
+          author: author,
+          owner: currentUser()
+        });
+
+        // Go to that class's board and open the new question
+        window.location.href = "boards.html?board=" + encodeURIComponent(className) + "#" + id;
+      }
+
+      // If someone is logged in, fill in their username for them
+      if (currentUser() != "") {
+        document.getElementById("nameInput").value = currentUser();
+      }
+      showNameBox();
+    </script>
 
 </body>
 </html>

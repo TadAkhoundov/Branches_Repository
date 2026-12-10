@@ -1,4 +1,4 @@
-// Claude wrote this file: it saves and loads the cards so both pages can use them.
+// Saves and loads the cards so both pages can use them.
 
 // The starter cards, used the first time before you make any of your own
 var defaultQuestions = ["What does CPU stand for?", "What is 1 byte?", "What does RAM stand for?"];

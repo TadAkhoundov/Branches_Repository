@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Branches v1.0 - Boards</title>
+    <title>Branches v1.1 - Boards</title>
     <link rel="stylesheet" href="css/branches.css">
 </head>
 <body>
@@ -14,6 +14,7 @@
         <div class="nav-links">
             <a href="about.html">About</a>
             <a href="boards.html" aria-current="page">Boards</a>
+            <a href="Leaves/index.html" class="nav-leaves"><img src="Leaves/images/LeavesLogo.png" alt="">Leaves</a>
             <a href="login.html">Log In</a>
         </div>
     </nav>
@@ -24,14 +25,216 @@
         <p>Pick a class and see what people are asking.</p>
     </header>
 
-  <!-- ===== BOARDS: empty for now ===== -->
-    <div class="layout">
+  <!-- ===== BOARDS: class list on the left, questions on the right ===== -->
+    <div class="layout boards">
+        <aside class="board-list">
+            <h2>Classes</h2>
+            <ul id="boardList"></ul>
+        </aside>
+
         <main>
-            <h2>Boards</h2>
-            <p>Boards are coming soon.</p>
-            <a href="index.html">Back to Ask a Question</a>
+            <div class="board-top">
+                <h2 id="boardTitle">All Questions</h2>
+                <label>
+                    Unit
+                    <select id="unitFilter" onchange="showQuestions()">
+                        <option value="">All units</option>
+                    </select>
+                </label>
+            </div>
+            <p class="intro" id="boardCount"></p>
+            <div id="questionList"></div>
+            <p class="empty" id="emptyMessage" hidden>
+                No questions here yet. <a href="index.html">Ask the first one!</a>
+            </p>
         </main>
     </div>
+
+    <script src="js/questions.js"></script>
+    <script>
+      // Shows the saved questions and lets people answer them.
+
+      // Which class board is open ("" means all classes). It comes from the link, like boards.html?board=AP%20Biology
+      var params = new URLSearchParams(window.location.search);
+      var board = params.get("board");
+      if (board == null) {
+        board = "";
+      }
+
+      // Make a page element with some text in it.
+      // textContent is used so anything people type shows up as plain text.
+      function makeElement(tag, className, text) {
+        var element = document.createElement(tag);
+        if (className != "") {
+          element.className = className;
+        }
+        if (text != "") {
+          element.textContent = text;
+        }
+        return element;
+      }
+
+      // Left side: one button for every class that has questions
+      function showBoardList() {
+        var posts = loadPosts();
+        var counts = {};
+        var classNames = [];
+        for (var i = 0; i < posts.length; i++) {
+          var name = posts[i].className;
+          if (counts[name] == undefined) {
+            counts[name] = 0;
+            classNames.push(name);
+          }
+          counts[name] = counts[name] + 1;
+        }
+        classNames.sort();
+
+        var list = document.getElementById("boardList");
+        list.innerHTML = "";
+        list.appendChild(makeBoardButton("", "All Questions", posts.length));
+        for (var j = 0; j < classNames.length; j++) {
+          list.appendChild(makeBoardButton(classNames[j], classNames[j], counts[classNames[j]]));
+        }
+      }
+
+      function makeBoardButton(value, label, count) {
+        var item = document.createElement("li");
+        var link = makeElement("a", "", label);
+        link.href = "boards.html" + (value == "" ? "" : "?board=" + encodeURIComponent(value));
+        if (value == board) {
+          link.setAttribute("aria-current", "page");
+        }
+        link.appendChild(makeElement("span", "count", String(count)));
+        item.appendChild(link);
+        return item;
+      }
+
+      // Fill the unit drop-down with Unit 1 to Unit 10
+      function fillUnitFilter() {
+        var select = document.getElementById("unitFilter");
+        for (var i = 1; i <= 10; i++) {
+          var option = makeElement("option", "", "Unit " + i);
+          select.appendChild(option);
+        }
+      }
+
+      // Right side: the questions on this board, newest first
+      function showQuestions() {
+        var unit = document.getElementById("unitFilter").value;
+        var posts = loadPosts();
+        var shown = [];
+        for (var i = 0; i < posts.length; i++) {
+          var rightClass = (board == "" || posts[i].className == board);
+          var rightUnit = (unit == "" || posts[i].unit == unit);
+          if (rightClass && rightUnit) {
+            shown.push(posts[i]);
+          }
+        }
+        shown.sort(function (a, b) { return b.time - a.time; });
+
+        document.getElementById("boardTitle").textContent = (board == "" ? "All Questions" : board);
+        document.getElementById("boardCount").textContent =
+          shown.length + (shown.length == 1 ? " question" : " questions");
+        document.getElementById("emptyMessage").hidden = (shown.length > 0);
+
+        var list = document.getElementById("questionList");
+        list.innerHTML = "";
+        for (var j = 0; j < shown.length; j++) {
+          list.appendChild(makeQuestionCard(shown[j]));
+        }
+      }
+
+      // One question: title, details, answers, and a box to answer
+      function makeQuestionCard(post) {
+        var card = makeElement("article", "question", "");
+        card.id = post.id;
+
+        card.appendChild(makeElement("h3", "", post.title));
+
+        var details = post.unit + " · " + post.grade + " grade · " + post.author + " · " + timeAgo(post.time);
+        if (board == "") {
+          details = post.className + " · " + details;
+        }
+        card.appendChild(makeElement("p", "meta", details));
+        card.appendChild(makeElement("p", "question-body", post.body));
+
+        // Answers
+        var answerTitle = post.answers.length + (post.answers.length == 1 ? " answer" : " answers");
+        card.appendChild(makeElement("h4", "", answerTitle));
+        for (var i = 0; i < post.answers.length; i++) {
+          var answer = makeElement("div", "answer", "");
+          answer.appendChild(makeElement("p", "", post.answers[i].body));
+          answer.appendChild(makeElement("p", "meta", post.answers[i].author + " · " + timeAgo(post.answers[i].time)));
+          card.appendChild(answer);
+        }
+
+        // Answer box
+        var form = makeElement("form", "answer-form", "");
+        var box = makeElement("textarea", "", "");
+        box.rows = 3;
+        box.placeholder = "Write an answer...";
+        form.appendChild(box);
+        var error = makeElement("p", "form-error", "");
+        form.appendChild(error);
+
+        var buttons = makeElement("div", "answer-buttons", "");
+        buttons.appendChild(makeElement("button", "", "Post Answer"));
+        var deleteButton = makeElement("button", "delete-button", "Delete Question");
+        deleteButton.type = "button";
+        deleteButton.onclick = function () {
+          if (confirm("Delete this question and its answers?")) {
+            deletePost(post.id);
+            refresh();
+          }
+        };
+        // Only the person who asked can delete a question they posted while logged in
+        if (post.owner == undefined || post.owner == "" || post.owner == currentUser()) {
+          buttons.appendChild(deleteButton);
+        }
+        form.appendChild(buttons);
+
+        form.onsubmit = function (event) {
+          event.preventDefault();
+          var text = box.value.trim();
+          if (text == "") {
+            error.textContent = "Please write an answer first.";
+            return;
+          }
+          var author = currentUser();
+          if (author == "") {
+            author = "Anonymous";
+          }
+          addAnswer(post.id, { author: author, body: text });
+          window.location.hash = post.id;
+          refresh();
+        };
+        card.appendChild(form);
+
+        return card;
+      }
+
+      // If the link ends in #questionId, scroll to that question and highlight it
+      function highlightQuestion() {
+        var id = window.location.hash.substring(1);
+        if (id == "") {
+          return;
+        }
+        var card = document.getElementById(id);
+        if (card != null) {
+          card.classList.add("highlight");
+          card.scrollIntoView({ block: "center" });
+        }
+      }
+
+      function refresh() {
+        showBoardList();
+        showQuestions();
+        highlightQuestion();
+      }
+
+      fillUnitFilter();
+      refresh();
+    </script>
 
 </body>
 </html>

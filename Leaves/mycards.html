@@ -8,20 +8,24 @@
 </head>
 <body>
 
-  <!-- ===== Top Nav Bar ===== -->
+  <!-- ===== Top Nav Bar: Leaves logo, then page buttons ===== -->
   <nav class="navbar">
-    <a href="index.html" class="logo">
-      <img src="images/LeavesLogo.png" alt="Leaves logo">
-      <span>Leaves</span>
-    </a>
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <span>Leaves</span>
+      </a>
+    </div>
     <div class="nav-links">
       <a href="index.html">Study</a>
       <a href="mycards.html" aria-current="page">My Cards</a>
+      <a href="../index.html" class="back-link">&larr; Branches</a>
     </div>
   </nav>
 
   <!-- ===== HEADER ===== -->
   <header>
+    <p class="eyebrow">A Branches Extension</p>
     <h1>My Cards</h1>
     <p>Make your own flashcards.</p>
   </header>
@@ -45,10 +49,18 @@
       <!-- ===== LIST OF CARDS ===== -->
       <h2>Your Cards (<span id="cardCount">0</span>)</h2>
       <ul id="cardList" class="card-list"></ul>
+
+      <div class="buttons">
+        <a class="button-link" href="index.html">Start Studying &rarr;</a>
+      </div>
     </main>
   </div>
 
-  <!-- Claude wrote the code on this page. -->
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Leaves is a study extension of <a href="../index.html">Branches</a>.
+  </footer>
+
   <script src="js/cards.js"></script>
   <script>
     var questions = loadQuestions();
