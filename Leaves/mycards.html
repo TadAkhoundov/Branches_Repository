@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaves - My Cards</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="images/LeavesLogo.png" alt="Leaves logo">
+      <span>Leaves</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Study</a>
+      <a href="mycards.html" aria-current="page">My Cards</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <h1>My Cards</h1>
+    <p>Make your own flashcards.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <!-- ===== NEW CARD FORM ===== -->
+      <h2>New Card</h2>
+      <form id="cardForm" class="card-form" onsubmit="addCard(event)">
+        <label for="questionInput">Question (front)</label>
+        <input type="text" id="questionInput" required>
+
+        <label for="answerInput">Answer (back)</label>
+        <input type="text" id="answerInput" required>
+
+        <div class="buttons">
+          <button type="submit">Add Card</button>
+        </div>
+      </form>
+
+      <!-- ===== LIST OF CARDS ===== -->
+      <h2>Your Cards (<span id="cardCount">0</span>)</h2>
+      <ul id="cardList" class="card-list"></ul>
+    </main>
+  </div>
+
+  <!-- Claude wrote the code on this page. -->
+  <script src="js/cards.js"></script>
+  <script>
+    var questions = loadQuestions();
+    var answers = loadAnswers();
+
+    // Show every card in the list
+    function showCards() {
+      var list = document.getElementById("cardList");
+      list.innerHTML = "";
+
+      for (var i = 0; i < questions.length; i++) {
+        var item = document.createElement("li");
+
+        var text = document.createElement("div");
+        text.innerHTML = "<strong></strong><br><span></span>";
+        text.querySelector("strong").textContent = questions[i];
+        text.querySelector("span").textContent = answers[i];
+
+        var deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.setAttribute("onclick", "deleteCard(" + i + ")");
+
+        item.appendChild(text);
+        item.appendChild(deleteButton);
+        list.appendChild(item);
+      }
+
+      document.getElementById("cardCount").textContent = questions.length;
+    }
+
+    // Add a new card from the boxes
+    function addCard(event) {
+      event.preventDefault(); // stops the page from reloading
+
+      var question = document.getElementById("questionInput").value.trim();
+      var answer = document.getElementById("answerInput").value.trim();
+      if (question == "" || answer == "") {
+        return;
+      }
+
+      questions.push(question);
+      answers.push(answer);
+      saveCards(questions, answers);
+
+      document.getElementById("cardForm").reset();
+      document.getElementById("questionInput").focus();
+      showCards();
+    }
+
+    // Remove the card at this spot in the lists
+    function deleteCard(spot) {
+      questions.splice(spot, 1);
+      answers.splice(spot, 1);
+      saveCards(questions, answers);
+      showCards();
+    }
+
+    showCards();
+  </script>
+
+</body>
+</html>

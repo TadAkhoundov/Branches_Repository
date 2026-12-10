@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaves</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="images/LeavesLogo.png" alt="Leaves logo">
+      <span>Leaves</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" aria-current="page">Study</a>
+      <a href="mycards.html">My Cards</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <h1>Leaves</h1>
+    <p>Flip It. Learn It. Know It.</p>
+  </header>
+
+  <!-- ===== FLASHCARD PANEL ===== -->
+  <div class="layout">
+    <main>
+      <h2>Study Mode</h2>
+
+      <div id="card">What does CPU stand for?</div>
+
+      <div class="buttons">
+        <button onclick="flip()">Flip</button>
+        <button onclick="next()">Next</button>
+      </div>
+    </main>
+  </div>
+  <script src="js/cards.js"></script>
+  <script>
+    // Claude Helped Debug Lines 45-79
+    var questions = loadQuestions();
+    var answers = loadAnswers();
+
+    var index = 0;
+    var showingAnswer = false;
+
+    if (questions.length == 0) {
+      document.getElementById("card").innerHTML = "No cards yet. Add some in My Cards!";
+    } else {
+      document.getElementById("card").textContent = questions[0];
+    }
+
+    function flip() {
+      if (questions.length == 0) {
+        return;
+      }
+      if (showingAnswer == false) {
+        document.getElementById("card").textContent = answers[index];
+        showingAnswer = true;
+      } else {
+        document.getElementById("card").textContent = questions[index];
+        showingAnswer = false;
+      }
+    }
+
+    function next() {
+      if (questions.length == 0) {
+        return;
+      }
+      index = index + 1;
+      if (index >= questions.length) {
+        index = 0;
+      }
+      document.getElementById("card").textContent = questions[index];
+      showingAnswer = false;
+    }
+  </script>
+
+</body>
+</html>

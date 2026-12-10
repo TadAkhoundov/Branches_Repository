@@ -1,0 +1,185 @@
+/* Whole page */
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background-color: lightgrey;
+  color: black;
+  min-height: 100vh;
+  box-shadow: inset 0 0 0 2px darkgrey;
+}
+
+/* Top bar: logo on the left, buttons on the right */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #006666;
+  padding: 8px 20px;
+  border: 2px solid #004d4d;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column; /* puts the title under the logo */
+  align-items: center;
+  gap: 2px;
+  color: #7fb519; /* leaf green, like the BRANCHES text under its logo */
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.logo img {
+  height: 44px;
+  display: block;
+}
+
+.nav-links a {
+  margin-left: 10px;
+  padding: 6px 14px;
+  background-color: teal;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+/* Button being pressed, and the button for the page you are on */
+.nav-links a:active,
+.nav-links a[aria-current="page"] {
+  background-color: lightgrey;
+  color: teal;
+}
+
+/* Page title area */
+header {
+  background-color: teal;
+  color: lightgrey;
+  text-align: center;
+  padding: 20px;
+  border: 2px solid #006666;
+  border-top: none;
+}
+
+/* Area under the header */
+.layout {
+  display: flex;
+  padding: 20px;
+}
+
+/* White panel */
+main {
+  flex: 1;
+  background-color: white;
+  border: 1px solid lightgray;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+}
+
+/* The flashcard */
+#card {
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 60px 20px;
+  text-align: center;
+  font-size: 22px;
+  color: #333333;
+  background-color: white;
+  border: 1px solid lightgrey;
+  border-top: 4px solid teal;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Flip and Next buttons */
+.buttons {
+  text-align: center;
+}
+
+.buttons button {
+  margin: 0 5px;
+  padding: 8px 20px;
+  background-color: teal;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.buttons button:active {
+  background-color: lightgrey;
+  color: teal;
+}
+/* ===== My Cards page ===== */
+
+/* Boxes for typing a new card */
+.card-form {
+  max-width: 500px;
+  margin: 0 auto 30px;
+}
+
+.card-form label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.card-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  border: 1px solid darkgrey;
+  border-radius: 6px;
+}
+
+.card-form .buttons {
+  margin-top: 15px;
+}
+
+/* List of saved cards */
+.card-list {
+  list-style: none;
+  padding: 0;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.card-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid lightgrey;
+  border-left: 4px solid teal;
+  border-radius: 8px;
+}
+
+.card-list span {
+  color: #555555;
+}
+
+.card-list button {
+  padding: 6px 12px;
+  background-color: white;
+  color: teal;
+  border: 1px solid teal;
+  border-radius: 6px;
+  font-family: Georgia, serif;
+  cursor: pointer;
+}
+
+.card-list button:active {
+  background-color: teal;
+  color: white;
+}
