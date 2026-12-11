@@ -16,21 +16,68 @@ function currentUser() {
   return user;
 }
 
-// Turn a nav link into "My Profile" with a small circle showing the first letter of your username
+// Turn a nav link into "My Profile" with a small circle showing your profile picture
+// (or the first letter of your username if you have no picture)
 function showProfileLink(link) {
   link.textContent = "";
   var circle = document.createElement("span");
   circle.className = "nav-initial";
   circle.setAttribute("aria-hidden", "true");
-  circle.textContent = currentUser().charAt(0).toUpperCase();
+  var picture = localStorage.getItem("branchesAvatar");
+  if (picture != null && picture != "") {
+    var image = document.createElement("img");
+    image.src = picture;
+    image.alt = "";
+    circle.appendChild(image);
+  } else {
+    circle.textContent = currentUser().charAt(0).toUpperCase();
+  }
   link.appendChild(circle);
   link.appendChild(document.createTextNode("My Profile"));
 }
+
+// Remember your profile picture's address and redraw the nav bar circle with it.
+// The profile page calls this when your picture loads or changes.
+function setNavAvatar(url) {
+  if (url == null || url == undefined) {
+    url = "";
+  }
+  localStorage.setItem("branchesAvatar", url);
+  var links = document.querySelectorAll(".nav-account");
+  for (var i = 0; i < links.length; i++) {
+    if (links[i].querySelector(".nav-initial") != null) {
+      showProfileLink(links[i]);
+    }
+  }
+}
+
+// Look up your profile picture in the database, so the nav bar matches it even after you
+// change it on another computer
+async function syncNavAvatar() {
+  if (currentUser() == "") {
+    return;
+  }
+  var me = await myUserId();
+  if (me == null) {
+    return;
+  }
+  var result = await db.from("profile_details").select("avatar_url").eq("id", me).maybeSingle();
+  if (result.error) {
+    return;
+  }
+  var url = (result.data == null ? "" : result.data.avatar_url);
+  if (url != localStorage.getItem("branchesAvatar")) {
+    setNavAvatar(url);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", syncNavAvatar);
 
 // Log out of the database and forget the saved username
 async function logOut() {
   await db.auth.signOut();
   localStorage.removeItem("branchesUser");
+  localStorage.removeItem("branchesAvatar");
 }
 
 // If the browser thinks someone is logged in but the database login has ended, log them out
@@ -38,6 +85,7 @@ async function checkLogin() {
   var result = await db.auth.getSession();
   if (result.data.session == null && currentUser() != "") {
     localStorage.removeItem("branchesUser");
+    localStorage.removeItem("branchesAvatar");
     window.location.reload();
   }
 }
@@ -56,13 +104,15 @@ async function myUserId() {
 
 // You have to be logged in to use most of Branches. Anyone who is not gets sent to the Log In page,
 // and after they log in they come back to the page they wanted.
-// The home page, About page, Extensions page, and Leaves "My Sets" page can be seen without an account;
+// The home page, About page, Extensions page, Leaves "My Sets" page, and Grove can be seen without an account;
 // trying to post or make a set there shows a "log in or create an account" popup instead.
 function requireLogin() {
   var path = window.location.pathname;
   var onLoginPage = /\/(login|create)(\.html)?$/i.test(path);
   var openPage = /\/((index|about|extensions)(\.html)?)?$/i.test(path);
-  if (onLoginPage || openPage || currentUser() != "") {
+  // Grove (map quizzes) saves nothing to the database, so anyone can use it
+  var inGrove = /\/Grove\//i.test(path);
+  if (onLoginPage || openPage || inGrove || currentUser() != "") {
     return;
   }
   sessionStorage.setItem("branchesNext", window.location.href);
