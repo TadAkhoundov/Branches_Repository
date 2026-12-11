@@ -140,30 +140,22 @@ function countPiles(cards, piles) {
   return counts;
 }
 
-// Add a Log Out button to the Leaves nav bar (you have to be logged in to see Leaves)
+// Add "My Profile" to the Leaves nav bar (or "Log In" if nobody is logged in).
+// Logging out is done from the profile page.
 function addNavLogin() {
   var navLinks = document.querySelector(".nav-links");
   if (navLinks == null) {
     return;
   }
   var link = document.createElement("a");
-  link.textContent = "Log Out (" + currentUser() + ")";
-  link.href = "../login.html";
-  link.onclick = async function (event) {
-    event.preventDefault();
-    await logOut();
-    window.location.href = "../login.html";
-  };
-  navLinks.insertBefore(link, navLinks.querySelector(".back-link"));
-
-  // "My Profile" button just before Log Out
   if (currentUser() == "") {
-    return;
+    link.textContent = "Log In";
+    link.href = "../login.html";
+  } else {
+    link.textContent = "My Profile";
+    link.href = "../profile.html";
   }
-  var profile = document.createElement("a");
-  profile.textContent = "My Profile";
-  profile.href = "../profile.html";
-  navLinks.insertBefore(profile, link);
+  navLinks.insertBefore(link, navLinks.querySelector(".back-link"));
 }
 
 document.addEventListener("DOMContentLoaded", addNavLogin);

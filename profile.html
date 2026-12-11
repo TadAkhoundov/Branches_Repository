@@ -43,6 +43,15 @@
             </details>
         </main>
 
+        <!-- ===== YOUR ACCOUNT: log out (only on your own profile) ===== -->
+        <main class="profile-card account-card" id="accountCard" hidden>
+            <div>
+                <h2>Your Account</h2>
+                <p class="meta" id="accountName"></p>
+            </div>
+            <button type="button" class="logout-button" onclick="logOutHere()">Log Out</button>
+        </main>
+
         <!-- ===== BADGES ===== -->
         <main class="profile-card">
             <h2>Badges</h2>
@@ -269,6 +278,12 @@
         return box;
       }
 
+      // Log out, then go to the home page
+      async function logOutHere() {
+        await logOut();
+        window.location.href = "index.html";
+      }
+
       async function start() {
         var wanted = new URLSearchParams(window.location.search).get("user");
         var posts;
@@ -312,6 +327,10 @@
         showStats(name, s);
         showBadges(s);
         showActivity(posts, ownerId, isMe);
+        if (isMe) {
+          document.getElementById("accountName").textContent = "Logged in as " + currentUser();
+          document.getElementById("accountCard").hidden = false;
+        }
         if (isMe && isAdmin()) {
           showReports(posts, names);
         }
