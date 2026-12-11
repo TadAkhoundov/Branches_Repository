@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extensions · Branches</title>
+    <link rel="stylesheet" href="css/branches.css">
+    <link rel="stylesheet" href="css/shared.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== TOP NAV BAR ===== -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo"><img src="images/BranchesLogo.png" alt="Branches home"></a>
+        <!-- Main pages -->
+        <div class="nav-links">
+            <a href="index.html">Ask</a>
+            <a href="boards.html">Boards</a>
+            <a href="extensions.html" aria-current="page">Extensions</a>
+            <a href="about.html">About</a>
+        </div>
+        <!-- Right side: dark mode button (added by theme.js) and your account -->
+        <div class="nav-actions">
+            <a id="navLogin" class="nav-account" href="login.html">Log In</a>
+        </div>
+    </nav>
+
+  <!-- ===== HEADER: page title and introduction ===== -->
+    <header>
+        <h1>Extensions</h1>
+        <p>Extra tools that plug into Branches.</p>
+    </header>
+
+  <!-- ===== EXTENSION CARDS =====
+       One <article class="extension-card"> per extension.
+       To add a new one, copy the TEMPLATE at the bottom, take it out of the comment, and fill it in. -->
+    <div class="extension-list">
+
+        <!-- Leaves: flashcards -->
+        <article class="extension-card">
+            <div class="extension-top">
+                <img class="extension-logo" src="Leaves/images/LeavesLogo.png" alt="">
+                <div>
+                    <h2>Leaves</h2>
+                    <p class="extension-tagline">Flip It. Learn It. Know It.</p>
+                </div>
+            </div>
+            <p class="extension-about">
+                Make flashcard sets for your classes and study them your way. Turn any question
+                on the Boards into a set with one click.
+            </p>
+            <ul class="extension-features">
+                <li>Flashcards with Know it / Still learning piles</li>
+                <li>Multiple-choice quizzes</li>
+                <li>Sets linked to your classes on the Boards</li>
+            </ul>
+            <div class="extension-buttons">
+                <a class="extension-open" href="Leaves/index.html">Open Leaves</a>
+                <a class="extension-second" href="Leaves/edit.html">Create a set</a>
+            </div>
+        </article>
+
+        <!-- TEMPLATE: copy this for your next extension
+        <article class="extension-card">
+            <div class="extension-top">
+                <img class="extension-logo" src="FOLDER/images/LOGO.png" alt="">
+                <div>
+                    <h2>Name</h2>
+                    <p class="extension-tagline">Short slogan</p>
+                </div>
+            </div>
+            <p class="extension-about">One or two sentences about what it does.</p>
+            <ul class="extension-features">
+                <li>Feature one</li>
+                <li>Feature two</li>
+            </ul>
+            <div class="extension-buttons">
+                <a class="extension-open" href="FOLDER/index.html">Open Name</a>
+            </div>
+        </article>
+        -->
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/db.js"></script>
+    <script src="js/questions.js"></script>
+</body>
+</html>
