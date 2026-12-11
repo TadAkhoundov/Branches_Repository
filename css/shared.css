@@ -117,10 +117,6 @@ summary:focus-visible {
     font-weight: 600;
 }
 
-.navbar .nav-links a.nav-leaves img {
-    height: 18px;
-}
-
 /* Right side */
 .nav-actions {
     display: flex;

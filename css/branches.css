@@ -1975,3 +1975,163 @@ main,
 [data-theme="dark"] .editor-close {
     color: #b5bdbd;
 }
+
+/* ===== Extensions page ===== */
+/* Cards side by side; they wrap onto new rows as more extensions are added */
+.extension-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 340px));
+    justify-content: center;
+    gap: 22px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px;
+}
+
+.extension-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background-color: white;
+    border: 1px solid #dbe4e4;
+    border-top: 4px solid #7fb519;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 48, 48, 0.05), 0 4px 14px rgba(16, 48, 48, 0.05);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.extension-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(16, 48, 48, 0.12);
+}
+
+/* Logo next to the name */
+.extension-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.extension-logo {
+    width: 56px;
+    height: 56px;
+    padding: 8px;
+    box-sizing: border-box;
+    object-fit: contain;
+    background-color: #eef6e1;
+    border-radius: 14px;
+}
+
+.extension-card h2 {
+    margin: 0;
+    color: #006666;
+    font-size: 22px;
+}
+
+.extension-tagline {
+    margin: 2px 0 0;
+    color: #5a7a1a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.extension-about {
+    margin: 16px 0 12px;
+    color: #3a4646;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+/* Feature list with small check marks */
+.extension-features {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: #3a4646;
+}
+
+.extension-features li {
+    position: relative;
+    padding: 4px 0 4px 22px;
+}
+
+.extension-features li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 9px;
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid #7fb519;
+    border-bottom: 2px solid #7fb519;
+    transform: rotate(-45deg);
+}
+
+/* Buttons sit at the bottom of the card, so cards of different lengths line up */
+.extension-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.extension-open,
+.extension-second {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.extension-open {
+    background-color: teal;
+    color: white;
+}
+
+.extension-open:hover {
+    background-color: #006666;
+}
+
+.extension-second {
+    color: teal;
+    border: 1px solid #b8d4d4;
+}
+
+.extension-second:hover {
+    background-color: #e6f2f2;
+}
+
+[data-theme="dark"] .extension-card {
+    background-color: #232929;
+    border-color: #2c3636;
+    border-top-color: #7fb519;
+}
+
+[data-theme="dark"] .extension-card h2 {
+    color: #7fd1d1;
+}
+
+[data-theme="dark"] .extension-tagline {
+    color: #b8e09c;
+}
+
+[data-theme="dark"] .extension-about,
+[data-theme="dark"] .extension-features {
+    color: #c8d2d2;
+}
+
+[data-theme="dark"] .extension-logo {
+    background-color: #2f3a25;
+}
+
+[data-theme="dark"] .extension-second {
+    color: #7fd1d1;
+    border-color: #3a4646;
+}
+
+[data-theme="dark"] .extension-second:hover {
+    background-color: #2c3636;
+}

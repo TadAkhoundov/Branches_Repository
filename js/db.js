@@ -56,12 +56,12 @@ async function myUserId() {
 
 // You have to be logged in to use most of Branches. Anyone who is not gets sent to the Log In page,
 // and after they log in they come back to the page they wanted.
-// The home page, About page, and Leaves "My Sets" page can be seen without an account;
+// The home page, About page, Extensions page, and Leaves "My Sets" page can be seen without an account;
 // trying to post or make a set there shows a "log in or create an account" popup instead.
 function requireLogin() {
   var path = window.location.pathname;
   var onLoginPage = /\/(login|create)(\.html)?$/i.test(path);
-  var openPage = /\/((index|about)(\.html)?)?$/i.test(path);
+  var openPage = /\/((index|about|extensions)(\.html)?)?$/i.test(path);
   if (onLoginPage || openPage || currentUser() != "") {
     return;
   }
