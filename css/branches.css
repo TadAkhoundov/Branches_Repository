@@ -1568,3 +1568,51 @@ main,
 .tool-button.leaves-button img {
     height: 14px;
 }
+
+/* "Your Account" card on your own profile: name on the left, Log Out on the right */
+.account-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.account-card h2 {
+    margin-bottom: 4px;
+}
+
+.account-card .meta {
+    margin: 0;
+    color: #666666;
+}
+
+.logout-button {
+    padding: 9px 20px;
+    background-color: white;
+    color: #b00020;
+    border: 1px solid #b00020;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background-color: #fbeaea;
+}
+
+[data-theme="dark"] .account-card .meta {
+    color: #b5bdbd;
+}
+
+[data-theme="dark"] .logout-button {
+    background-color: transparent;
+    color: #ff8a9a;
+    border-color: #ff8a9a;
+}
+
+[data-theme="dark"] .logout-button:hover {
+    background-color: #3a1f24;
+}

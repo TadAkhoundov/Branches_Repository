@@ -381,10 +381,10 @@ function isAdmin() {
   return currentUser().toLowerCase() == ADMIN_USERNAME.toLowerCase();
 }
 
-// Change the "Log In" button in the nav bar to "Log Out" when someone is logged in
+// When someone is logged in, the "Log In" button in the nav bar becomes "My Profile".
+// Logging out is done from the profile page, so the nav bar stays short.
 function updateNavLogin() {
-  var user = currentUser();
-  if (user == "") {
+  if (currentUser() == "") {
     return;
   }
   // Found by its id, because some hosts (like Netlify) rewrite "login.html" to "/login"
@@ -392,25 +392,13 @@ function updateNavLogin() {
   if (link == null) {
     return;
   }
-  // "My Profile" button just before Log Out
-  if (document.getElementById("navProfile") == null) {
-    var profile = document.createElement("a");
-    profile.id = "navProfile";
-    profile.href = "profile.html";
-    profile.textContent = "My Profile";
-    if (/\/profile(\.html)?$/i.test(window.location.pathname) &&
-        new URLSearchParams(window.location.search).get("user") == null) {
-      profile.setAttribute("aria-current", "page");
-    }
-    link.parentNode.insertBefore(profile, link);
-  }
-  link.textContent = "Log Out (" + user + ")";
+  link.textContent = "My Profile";
+  link.href = "profile.html";
   link.removeAttribute("aria-current");
-  link.onclick = async function (event) {
-    event.preventDefault();
-    await logOut();
-    window.location.href = "index.html";
-  };
+  if (/\/profile(\.html)?$/i.test(window.location.pathname) &&
+      new URLSearchParams(window.location.search).get("user") == null) {
+    link.setAttribute("aria-current", "page");
+  }
 }
 
 document.addEventListener("DOMContentLoaded", updateNavLogin);
