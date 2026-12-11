@@ -491,3 +491,66 @@ footer a:hover {
 .guest-note a {
   color: teal;
 }
+
+/* ===== Phones ===== */
+@media (max-width: 600px) {
+  /* Logo on top, buttons centered under it */
+  .navbar {
+    flex-direction: column;
+    padding: 8px 10px;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .nav-links a,
+  .nav-links a.back-link {
+    margin-left: 0;
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  header {
+    padding: 14px 12px;
+  }
+
+  header h1 {
+    font-size: 26px;
+  }
+
+  .layout {
+    padding: 10px;
+  }
+
+  main {
+    padding: 16px 12px;
+  }
+
+  /* A slightly shorter card so the buttons fit on the screen */
+  .flashcard {
+    height: 240px;
+    margin: 18px auto;
+  }
+
+  .face {
+    padding: 34px 18px;
+  }
+
+  .buttons button,
+  .button-link {
+    margin: 4px 3px;
+    padding: 9px 16px;
+  }
+
+  /* Phones have no keyboard shortcuts, so hide that hint */
+  .keys {
+    display: none;
+  }
+
+  .card-list li {
+    overflow-wrap: anywhere;
+  }
+}

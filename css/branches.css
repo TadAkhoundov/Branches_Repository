@@ -585,3 +585,101 @@ main,
         width: auto;
     }
 }
+
+/* ===== Phones ===== */
+
+/* Long words or links in questions wrap instead of stretching the page */
+.question,
+.answer p {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    /* Logo on top, buttons centered under it */
+    .navbar {
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 10px;
+    }
+
+    .nav-links {
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .nav-links a,
+    .nav-links a.nav-leaves {
+        margin-left: 0;
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+
+    .nav-links a.nav-leaves::before {
+        display: none;
+    }
+
+    header {
+        padding: 14px 12px;
+    }
+
+    header h1 {
+        font-size: 26px;
+        margin: 4px 0 8px;
+    }
+
+    /* Less empty space around the white cards */
+    .layout,
+    .home,
+    .about-list,
+    .login-list {
+        padding: 10px;
+    }
+
+    main,
+    .signup-card,
+    .home main {
+        padding: 18px 14px;
+    }
+
+    .login-list main,
+    .login-list .signup-card {
+        margin: 10px auto;
+    }
+
+    .about-card {
+        padding: 18px;
+        gap: 16px;
+        margin: 10px auto;
+    }
+
+    .about-card img {
+        width: 100%;
+        max-width: 240px;
+        height: 280px;
+        align-self: center;
+    }
+
+    /* 16px text stops iPhones from zooming in when you tap a box */
+    .ask-form select,
+    .ask-form input[type="text"],
+    .ask-form input[type="email"],
+    .ask-form input[type="password"],
+    .ask-form textarea,
+    .answer-form textarea,
+    .board-top select {
+        font-size: 16px;
+    }
+
+    /* Boards: title and unit filter can stack */
+    .board-top {
+        flex-wrap: wrap;
+    }
+
+    .question {
+        padding: 12px;
+    }
+
+    .answer-buttons {
+        flex-wrap: wrap;
+    }
+}
