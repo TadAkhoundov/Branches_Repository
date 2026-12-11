@@ -34,6 +34,7 @@
                 <div class="hero-info">
                     <div class="hero-row">
                         <h1 id="username">Loading...</h1>
+                        <span class="role-tag" id="roleTag" hidden></span>
                         <div class="hero-buttons" id="ownButtons" hidden>
                             <button type="button" class="hero-button" onclick="openEditor()">Edit Profile</button>
                             <button type="button" class="hero-button logout" onclick="logOutHere()">Log Out</button>
@@ -197,6 +198,13 @@
         var info = levelFor(s.points);
         document.title = profileUsername + " · Branches";
         document.getElementById("username").textContent = profileUsername;
+
+        // Admin or Moderator tag next to the name
+        var role = roleFor(profileUsername);
+        var roleTag = document.getElementById("roleTag");
+        roleTag.textContent = role;
+        roleTag.className = "role-tag " + role.toLowerCase();
+        roleTag.hidden = (role == "");
 
         var avatarButton = document.getElementById("heroAvatar");
         avatarButton.innerHTML = "";

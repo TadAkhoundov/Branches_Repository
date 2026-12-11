@@ -388,7 +388,7 @@
           reportButton.onclick = function () { report(post, answer, reportButton); };
           tools.appendChild(reportButton);
         }
-        if (isAdmin()) {
+        if (canDelete()) {
           var deleteButton = makeElement("button", "tool-button danger", "Delete answer");
           deleteButton.type = "button";
           deleteButton.onclick = async function () {
@@ -485,8 +485,8 @@
 
         var buttons = makeElement("div", "answer-buttons", "");
         buttons.appendChild(makeElement("button", "", "Post Answer"));
-        // Only the admin account can delete questions
-        if (isAdmin()) {
+        // Only the admin and moderators can delete questions
+        if (canDelete()) {
           var deleteButton = makeElement("button", "delete-button", "Delete Question");
           deleteButton.type = "button";
           deleteButton.onclick = async function () {

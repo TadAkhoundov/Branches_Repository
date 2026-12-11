@@ -486,9 +486,33 @@ async function logIn(name, password) {
 // The one admin account. Only this user can delete questions.
 var ADMIN_USERNAME = "TadAkhoundov";
 
+// Moderator accounts. They get a "Moderator" tag on their profile and can delete
+// questions and answers. (Also add them in supabase/moderators.sql.)
+// Add usernames here, like ["FriendName", "OtherFriend"]
+var MODERATOR_USERNAMES = ["masonb"];
+
 // True if the admin account is logged in
 function isAdmin() {
   return currentUser().toLowerCase() == ADMIN_USERNAME.toLowerCase();
+}
+
+// True if the logged-in account can delete questions and answers (the admin or a moderator)
+function canDelete() {
+  return isAdmin() || roleFor(currentUser()) == "Moderator";
+}
+
+// The tag to show on someone's profile: "Admin", "Moderator", or "" for nobody special
+function roleFor(username) {
+  var name = username.toLowerCase();
+  if (name == ADMIN_USERNAME.toLowerCase()) {
+    return "Admin";
+  }
+  for (var i = 0; i < MODERATOR_USERNAMES.length; i++) {
+    if (name == MODERATOR_USERNAMES[i].toLowerCase()) {
+      return "Moderator";
+    }
+  }
+  return "";
 }
 
 // When someone is logged in, the "Log In" button in the nav bar becomes "My Profile".
