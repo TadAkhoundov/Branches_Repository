@@ -1125,3 +1125,157 @@ footer a:hover {
     font-size: 19px;
   }
 }
+
+/* ===== Import from text (edit.html) ===== */
+.import-toggle {
+  margin-top: 20px;
+  padding: 8px 14px;
+  background-color: white;
+  color: teal;
+  border: 1px solid #9cc;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.import-toggle:hover {
+  background-color: #e6f2f2;
+  border-color: teal;
+}
+
+.import-panel {
+  margin-top: 20px;
+  padding: 16px;
+  background-color: #f7f9f9;
+  border: 1px solid lightgrey;
+  border-left: 4px solid #7fb519;
+  border-radius: 8px;
+}
+
+.import-help {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #444444;
+}
+
+.import-options {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.import-options fieldset {
+  flex: 1;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid lightgrey;
+  border-radius: 6px;
+}
+
+.import-options legend {
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #777777;
+}
+
+.import-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: 15px;
+}
+
+.set-form .import-options input[type="radio"] {
+  width: auto;
+  margin: 0;
+}
+
+.set-form .import-options .custom-sep {
+  width: 90px;
+  padding: 4px 6px;
+  font-size: 14px;
+}
+
+.import-count {
+  margin: 14px 0 6px;
+  font-weight: bold;
+  color: #006666;
+}
+
+.import-preview {
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding-left: 28px;
+}
+
+.import-preview li {
+  padding: 6px 0;
+  border-bottom: 1px solid #e3e8e8;
+  font-size: 14px;
+}
+
+.import-preview strong {
+  margin-right: 8px;
+}
+
+.import-preview strong::after {
+  content: " —";
+  font-weight: normal;
+  color: #999999;
+}
+
+.import-preview .missing {
+  color: #a33;
+  font-style: italic;
+}
+
+.import-buttons {
+  margin-top: 12px;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .import-options {
+    flex-direction: column;
+  }
+}
+
+[data-theme="dark"] .import-toggle {
+  background-color: #1a1f1f;
+  border-color: #4a5555;
+  color: #7fd1d1;
+}
+
+[data-theme="dark"] .import-toggle:hover {
+  background-color: #1d3333;
+}
+
+[data-theme="dark"] .import-panel {
+  background-color: #1c2222;
+  border-color: #364040;
+  border-left-color: #7fb519;
+}
+
+[data-theme="dark"] .import-options fieldset,
+[data-theme="dark"] .import-preview li {
+  border-color: #364040;
+}
+
+[data-theme="dark"] .import-help,
+[data-theme="dark"] .import-options legend {
+  color: #b5bdbd;
+}
+
+[data-theme="dark"] .import-count {
+  color: #7fd1d1;
+}
+
+[data-theme="dark"] .import-preview .missing {
+  color: #ff8a9a;
+}

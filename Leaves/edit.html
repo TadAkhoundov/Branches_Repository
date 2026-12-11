@@ -50,6 +50,41 @@
         <input type="text" id="classInput" maxlength="100" placeholder="Like Biology. Your set shows up on that class's Branches board.">
         <p id="fromQuestionNote" class="from-question" hidden></p>
 
+        <!-- ===== IMPORT: paste a lot of text and turn it into cards, like Quizlet ===== -->
+        <button type="button" id="importToggle" class="import-toggle" onclick="toggleImport()">+ Import from text</button>
+        <div id="importPanel" class="import-panel" hidden>
+          <p class="import-help">Paste your notes below. Put each card on its own line, with the term and definition split by a tab, comma, dash, or colon. Copying two columns from Google Docs, Word, or Excel works too.</p>
+          <textarea id="importText" rows="8" placeholder="Photosynthesis - how plants turn sunlight into food&#10;Mitochondria - the powerhouse of the cell&#10;Osmosis - water moving across a membrane" oninput="showPreview()" onpaste="setTimeout(guessSeparators, 0)"></textarea>
+
+          <div class="import-options">
+            <fieldset>
+              <legend>Between term and definition</legend>
+              <label><input type="radio" name="termSep" value="tab" checked onchange="showPreview()"> Tab</label>
+              <label><input type="radio" name="termSep" value="dash" onchange="showPreview()"> Dash ( - )</label>
+              <label><input type="radio" name="termSep" value="colon" onchange="showPreview()"> Colon ( : )</label>
+              <label><input type="radio" name="termSep" value="comma" onchange="showPreview()"> Comma</label>
+              <label><input type="radio" name="termSep" value="custom" onchange="showPreview()"> Custom
+                <input type="text" id="termSepCustom" class="custom-sep" maxlength="10" placeholder="e.g. =" oninput="pickCustom('termSep')"></label>
+            </fieldset>
+            <fieldset>
+              <legend>Between cards</legend>
+              <label><input type="radio" name="cardSep" value="newline" checked onchange="showPreview()"> New line</label>
+              <label><input type="radio" name="cardSep" value="blank" onchange="showPreview()"> Blank line</label>
+              <label><input type="radio" name="cardSep" value="semicolon" onchange="showPreview()"> Semicolon</label>
+              <label><input type="radio" name="cardSep" value="custom" onchange="showPreview()"> Custom
+                <input type="text" id="cardSepCustom" class="custom-sep" maxlength="10" placeholder="e.g. |" oninput="pickCustom('cardSep')"></label>
+            </fieldset>
+          </div>
+
+          <p id="importCount" class="import-count">Paste something above to see a preview.</p>
+          <ol id="importPreview" class="import-preview"></ol>
+
+          <div class="buttons import-buttons">
+            <button type="button" class="secondary" onclick="toggleImport()">Cancel</button>
+            <button type="button" id="importButton" onclick="importCards()" disabled>Import</button>
+          </div>
+        </div>
+
         <!-- ===== THE CARDS ===== -->
         <div id="cardRows"></div>
         <button type="button" class="add-card" onclick="addRow('', '', null)">+ Add Card</button>
@@ -121,6 +156,186 @@
       for (var i = 0; i < numbers.length; i++) {
         numbers[i].textContent = i + 1;
       }
+    }
+
+    // ===== Import from text =====
+
+    // Show or hide the import box
+    function toggleImport() {
+      var panel = document.getElementById("importPanel");
+      panel.hidden = !panel.hidden;
+      document.getElementById("importToggle").hidden = !panel.hidden;
+      if (!panel.hidden) {
+        document.getElementById("importText").focus();
+      }
+    }
+
+    // Which radio button is picked in a group, like "tab" or "newline"
+    function pickedValue(groupName) {
+      return document.querySelector('input[name="' + groupName + '"]:checked').value;
+    }
+
+    // Typing in a Custom box picks its Custom radio button
+    function pickCustom(groupName) {
+      document.querySelector('input[name="' + groupName + '"][value="custom"]').checked = true;
+      showPreview();
+    }
+
+    // The text that goes between a term and its definition
+    function termSeparator() {
+      var picked = pickedValue("termSep");
+      if (picked == "tab") return "\t";
+      if (picked == "dash") return " - ";
+      if (picked == "colon") return ":";
+      if (picked == "comma") return ",";
+      return document.getElementById("termSepCustom").value;
+    }
+
+    // Split the pasted text into pieces, one for each card
+    function splitIntoCards(text) {
+      var picked = pickedValue("cardSep");
+      if (picked == "newline") return text.split("\n");
+      if (picked == "blank") return text.split(/\n\s*\n/);
+      if (picked == "semicolon") return text.split(";");
+      var custom = document.getElementById("cardSepCustom").value;
+      return custom == "" ? [text] : text.split(custom);
+    }
+
+    // Turn the pasted text into a list of cards like [ { question, answer } ]
+    function readImportText() {
+      var text = document.getElementById("importText").value.replace(/\r/g, "");
+      var separator = termSeparator();
+      var pieces = splitIntoCards(text);
+      var cards = [];
+      for (var i = 0; i < pieces.length; i++) {
+        var piece = pieces[i].trim();
+        if (piece == "") {
+          continue;
+        }
+        // Skip date headings in notes, like "2026-11-30 - Monday", "12/1/2026", or "Tuesday"
+        if (isDateHeading(piece)) {
+          continue;
+        }
+        // Only split at the FIRST separator, so definitions can still have commas, dashes, etc.
+        var spot = separator == "" ? -1 : piece.indexOf(separator);
+        if (spot == -1) {
+          // No separator: if this looks like the definition wrapping onto a new line, add it to the last card.
+          // Otherwise it becomes a card with just a term.
+          if (cards.length > 0 && cards[cards.length - 1].answer != "") {
+            cards[cards.length - 1].answer += " " + piece;
+          } else {
+            cards.push({ question: piece, answer: "" });
+          }
+          continue;
+        }
+        var question = piece.substring(0, spot).trim();
+        var answer = piece.substring(spot + separator.length).trim();
+        // Clean up bullet points and numbers at the start, like "- ", "• ", or "3. "
+        question = question.replace(/^([-*•]|\d+[.)])\s+/, "");
+        cards.push({ question: question.substring(0, 1000), answer: answer.substring(0, 1000) });
+      }
+      return cards;
+    }
+
+    // True for a line that is only a date and/or a day of the week, like the headings in daily notes:
+    // "2026-11-30 - Monday", "Monday, Dec 1", "12/1/2026", "Dec. 1, 2026", or just "Tuesday"
+    function isDateHeading(line) {
+      var words = line.toLowerCase()
+        .replace(/\d{4}-\d{1,2}-\d{1,2}/g, " ")          // 2026-11-30
+        .replace(/\d{1,2}\/\d{1,2}(\/\d{2,4})?/g, " ")    // 12/1 or 12/1/2026
+        .replace(/\b(mon|tues?|wed|thu(rs?)?|fri|sat|sun)(day|nesday|urday)?\b\.?/g, " ")
+        .replace(/\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\b\.?/g, " ")
+        .replace(/\b\d{1,4}(st|nd|rd|th)?\b/g, " ")       // 1, 30th, 2026
+        .replace(/[\s,.\-–—()]+/g, "");
+      // Nothing left once the dates, days, and months are taken out, and it had a digit or a day name in it
+      return words == "" && /\d|day\b/i.test(line);
+    }
+
+    // After pasting, guess which separators the text uses, like Quizlet does
+    function guessSeparators() {
+      var text = document.getElementById("importText").value;
+      var lines = text.split("\n").filter(function (line) { return line.trim() != "" && !isDateHeading(line.trim()); });
+      var termGuess = "comma";
+      if (text.indexOf("\t") != -1) {
+        termGuess = "tab";
+      } else if (countLinesWith(lines, " - ") >= lines.length / 2) {
+        termGuess = "dash";
+      } else if (countLinesWith(lines, ":") >= lines.length / 2) {
+        termGuess = "colon";
+      }
+      document.querySelector('input[name="termSep"][value="' + termGuess + '"]').checked = true;
+
+      var cardGuess = "newline";
+      if (lines.length <= 1 && text.indexOf(";") != -1) {
+        cardGuess = "semicolon";
+      }
+      document.querySelector('input[name="cardSep"][value="' + cardGuess + '"]').checked = true;
+      showPreview();
+    }
+
+    function countLinesWith(lines, separator) {
+      var count = 0;
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].indexOf(separator) != -1) {
+          count = count + 1;
+        }
+      }
+      return count;
+    }
+
+    // Show the cards that will be made, before importing them
+    function showPreview() {
+      var cards = readImportText();
+      var list = document.getElementById("importPreview");
+      list.innerHTML = "";
+      var missing = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var item = document.createElement("li");
+        var term = document.createElement("strong");
+        term.textContent = cards[i].question;
+        var definition = document.createElement("span");
+        if (cards[i].answer == "") {
+          definition.textContent = "(no definition yet)";
+          definition.className = "missing";
+          missing = missing + 1;
+        } else {
+          definition.textContent = cards[i].answer;
+        }
+        item.appendChild(term);
+        item.appendChild(definition);
+        list.appendChild(item);
+      }
+      var count = document.getElementById("importCount");
+      if (cards.length == 0) {
+        count.textContent = "Paste something above to see a preview.";
+      } else {
+        count.textContent = cards.length + (cards.length == 1 ? " card" : " cards") + " found" +
+          (missing > 0 ? " (" + missing + " without a definition, so fill those in after importing)" : "") + ".";
+      }
+      document.getElementById("importButton").disabled = (cards.length == 0);
+    }
+
+    // Add the previewed cards to the set
+    function importCards() {
+      var cards = readImportText();
+      if (cards.length == 0) {
+        return;
+      }
+      // Get rid of empty new rows first, so the imported cards don't end up after blank ones
+      var rows = document.querySelectorAll(".card-row");
+      for (var i = 0; i < rows.length; i++) {
+        var empty = rows[i].querySelector(".term").value.trim() == "" && rows[i].querySelector(".definition").value.trim() == "";
+        if (empty && !rows[i].dataset.id) {
+          rows[i].remove();
+        }
+      }
+      for (var j = 0; j < cards.length; j++) {
+        addRow(cards[j].question, cards[j].answer, null);
+      }
+      document.getElementById("importText").value = "";
+      showPreview();
+      toggleImport();
+      document.getElementById("cardRows").scrollIntoView({ behavior: "smooth" });
     }
 
     // Save the set and its cards, then open it to study
