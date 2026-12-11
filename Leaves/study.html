@@ -325,6 +325,35 @@
       }
     });
 
+    // On phones and tablets: say "Tap to flip", and swipe the card left for the next card or right to go back
+    if (window.matchMedia("(hover: none)").matches) {
+      document.querySelector(".face-hint").textContent = "Tap to flip · Swipe for next";
+    }
+    var swipeStartX = null;
+    var swipeStartY = null;
+    var cardElement = document.getElementById("card");
+    cardElement.addEventListener("touchstart", function (event) {
+      swipeStartX = event.touches[0].clientX;
+      swipeStartY = event.touches[0].clientY;
+    }, { passive: true });
+    cardElement.addEventListener("touchend", function (event) {
+      if (swipeStartX == null) {
+        return;
+      }
+      var movedX = event.changedTouches[0].clientX - swipeStartX;
+      var movedY = event.changedTouches[0].clientY - swipeStartY;
+      swipeStartX = null;
+      // Only count it as a swipe if the finger moved sideways more than up or down
+      if (Math.abs(movedX) > 50 && Math.abs(movedX) > Math.abs(movedY)) {
+        event.preventDefault(); // so the swipe doesn't also flip the card
+        if (movedX < 0) {
+          next();
+        } else {
+          previous();
+        }
+      }
+    });
+
     // Load the set from the address (study.html?set=7), then show the first card
     async function start() {
       var set;
