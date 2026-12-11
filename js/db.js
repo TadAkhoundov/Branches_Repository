@@ -32,3 +32,31 @@ async function checkLogin() {
 }
 
 checkLogin();
+
+// You have to be logged in to use Branches. Anyone who is not gets sent to the Log In page,
+// and after they log in they come back to the page they wanted.
+function requireLogin() {
+  var path = window.location.pathname;
+  var onLoginPage = /\/(login|create)(\.html)?$/i.test(path);
+  if (onLoginPage || currentUser() != "") {
+    return;
+  }
+  sessionStorage.setItem("branchesNext", window.location.href);
+  document.documentElement.style.display = "none";
+  // Leaves pages are one folder down, so the Log In page is one folder up from them
+  var inLeaves = /\/Leaves\//i.test(path);
+  window.location.replace((inLeaves ? "../" : "") + "login.html");
+}
+
+// Where to go after logging in: the page they wanted, or the home page
+function pageAfterLogin() {
+  var next = sessionStorage.getItem("branchesNext");
+  sessionStorage.removeItem("branchesNext");
+  // Only go back to a page on this same site
+  if (next != null && new URL(next, window.location.href).origin == window.location.origin) {
+    return next;
+  }
+  return "index.html";
+}
+
+requireLogin();

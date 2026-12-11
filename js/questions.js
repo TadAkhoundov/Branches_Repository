@@ -97,51 +97,57 @@ function timeAgo(time) {
 }
 
 // ===== Accounts =====
-// Supabase stores the emails and passwords safely. We keep the username in the browser
-// after logging in so every page can show it.
+// People sign up with just a username and password. Supabase needs an email for every account,
+// so we make one up from the username (no email is ever sent to it).
+// Supabase must have "Confirm email" turned OFF (Authentication -> Sign In / Providers -> Email).
+var ACCOUNT_EMAIL_DOMAIN = "users.branches.local";
+
+// Turn a username into the made-up email Supabase uses for it
+function usernameToEmail(username) {
+  return username.toLowerCase() + "@" + ACCOUNT_EMAIL_DOMAIN;
+}
+
+// Usernames can use letters, numbers, _ . and - (3 to 30 characters)
+function isGoodUsername(username) {
+  return /^[A-Za-z0-9_.-]{3,30}$/.test(username);
+}
 
 // Make a new account. Gives back an error message, or "" if it worked.
-async function createAccount(username, email, password) {
-  var taken = await db.from("profiles").select("id").ilike("username", username);
-  if (taken.data != null && taken.data.length > 0) {
-    return "That username is taken.";
+async function createAccount(username, password) {
+  if (!isGoodUsername(username)) {
+    return "Usernames need 3 to 30 letters or numbers (you can also use _ . -).";
   }
-
   var result = await db.auth.signUp({
-    email: email,
+    email: usernameToEmail(username),
     password: password,
     options: { data: { username: username } }
   });
   if (result.error) {
     var message = result.error.message.toLowerCase();
-    if (message.indexOf("already registered") != -1) {
-      return "There is already an account with that email.";
-    }
-    if (message.indexOf("database error") != -1) {
+    // "already registered" means the username's email is used; "database error" means
+    // the username is already saved (any capitalization)
+    if (message.indexOf("already registered") != -1 || message.indexOf("database error") != -1) {
       return "That username is taken.";
     }
     return result.error.message;
   }
-  // Supabase hides whether an email is already used, so check for that here
   if (result.data.user != null && result.data.user.identities != null && result.data.user.identities.length == 0) {
-    return "There is already an account with that email.";
+    return "That username is taken.";
   }
-  // If email confirmation is turned on in Supabase, they have to click the link first
   if (result.data.session == null) {
-    return "Almost done! Check your email and click the link to confirm, then log in.";
+    return "Account made, but Supabase is still asking for email confirmation. Turn off \"Confirm email\" in Supabase.";
   }
   localStorage.setItem("branchesUser", username);
   return "";
 }
 
-// Log in. Gives back an error message, or "" if it worked.
-async function logIn(email, password) {
+// Log in with a username (or, for accounts made before usernames-only, their email).
+// Gives back an error message, or "" if it worked.
+async function logIn(name, password) {
+  var email = (name.indexOf("@") != -1) ? name : usernameToEmail(name);
   var result = await db.auth.signInWithPassword({ email: email, password: password });
   if (result.error) {
-    if (result.error.message.toLowerCase().indexOf("not confirmed") != -1) {
-      return "Please confirm your email first (check your inbox).";
-    }
-    return "That email and password do not match an account.";
+    return "That username and password do not match an account.";
   }
   localStorage.setItem("branchesUser", result.data.user.user_metadata.username);
   return "";

@@ -32,16 +32,6 @@
 
   <div class="layout">
     <main>
-      <!-- ===== SHOWN WHEN NOBODY IS LOGGED IN ===== -->
-      <div id="loggedOut" class="signin-note" hidden>
-        <h2>Log in to make your own sets</h2>
-        <p>Your sets are saved to your Branches account, so only you can see them.</p>
-        <div class="buttons">
-          <a class="button-link" href="../login.html?next=leaves">Log In</a>
-          <a class="button-link secondary-link" href="../create.html?next=leaves">Create Account</a>
-        </div>
-      </div>
-
       <form id="setForm" class="set-form" onsubmit="save(event)">
         <!-- ===== SET TITLE AND DESCRIPTION ===== -->
         <label for="titleInput">Title</label>
@@ -178,7 +168,7 @@
         alert("Could not load this set. Refresh to try again.");
         return;
       }
-      if (set == null || set.starter) {
+      if (set == null) {
         alert("That set does not exist, or it is not yours.");
         window.location.href = "index.html";
         return;
@@ -190,11 +180,7 @@
       }
     }
 
-    // Only show the set maker to someone who is logged in
-    if (currentUser() == "") {
-      document.getElementById("loggedOut").hidden = false;
-      document.getElementById("setForm").hidden = true;
-    } else if (setId == null) {
+    if (setId == null) {
       // A new set starts with three empty cards, like Quizlet
       document.getElementById("createNav").setAttribute("aria-current", "page");
       addRow("", "", null);

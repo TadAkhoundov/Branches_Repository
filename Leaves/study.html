@@ -227,12 +227,10 @@
       document.getElementById("setTitle").textContent = set.title;
       document.getElementById("setDescription").textContent = set.description;
 
-      // Only your own sets can be edited, not the starter sets
-      if (!set.starter) {
-        document.getElementById("editLink").href = "edit.html?set=" + set.id;
-        document.getElementById("editLink").hidden = false;
-        document.getElementById("deleteButton").hidden = false;
-      }
+      // You can only open your own sets, so you can always edit or delete this one
+      document.getElementById("editLink").href = "edit.html?set=" + set.id;
+      document.getElementById("editLink").hidden = false;
+      document.getElementById("deleteButton").hidden = false;
 
       for (var i = 0; i < set.cards.length; i++) {
         questions.push(set.cards[i].question);

@@ -37,9 +37,6 @@
         <h2 id="libraryTitle">Your Sets</h2>
         <a id="createButton" class="button-link" href="edit.html">+ Create Set</a>
       </div>
-      <p id="guestNote" class="guest-note" hidden>
-        These are starter sets. <a href="../login.html?next=leaves">Log in</a> to make your own.
-      </p>
       <p id="status" class="status">Loading sets...</p>
       <div id="setGrid" class="set-grid"></div>
     </main>
@@ -87,7 +84,7 @@
       }
 
       if (sets.length == 0) {
-        status.innerHTML = 'You have no sets yet. <a href="edit.html">Make your first set</a>!';
+        status.innerHTML = 'No card sets made yet. <a href="edit.html">Make your first set</a>!';
         return;
       }
       status.hidden = true;
@@ -98,13 +95,7 @@
       }
     }
 
-    if (currentUser() == "") {
-      document.getElementById("guestNote").hidden = false;
-      document.getElementById("libraryTitle").textContent = "Starter Sets";
-      document.getElementById("createButton").hidden = true;
-    } else {
-      document.getElementById("libraryTitle").textContent = currentUser() + "'s Sets";
-    }
+    document.getElementById("libraryTitle").textContent = currentUser() + "'s Sets";
     start();
   </script>
 

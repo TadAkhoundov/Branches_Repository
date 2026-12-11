@@ -31,8 +31,8 @@
             <h2>Welcome Back</h2>
             <form class="ask-form" onsubmit="submitLogIn(event)">
                 <label>
-                    Email
-                    <input type="email" id="emailInput" placeholder="you@example.com">
+                    Username
+                    <input type="text" id="usernameInput" placeholder="Your username" autocomplete="username">
                 </label>
                 <label>
                     Password
@@ -49,28 +49,23 @@
     <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
     <script>
-      // Checks the email and password, then logs you in.
+      // Checks the username and password, then logs you in.
       async function submitLogIn(event) {
         event.preventDefault();
-        var email = document.getElementById("emailInput").value.trim();
+        var username = document.getElementById("usernameInput").value.trim();
         var password = document.getElementById("passwordInput").value;
         var error = document.getElementById("formError");
-        if (email == "" || password == "") {
-          error.textContent = "Please enter your email and password.";
+        if (username == "" || password == "") {
+          error.textContent = "Please enter your username and password.";
           return;
         }
         error.textContent = "Logging in...";
-        var problem = await logIn(email, password);
+        var problem = await logIn(username, password);
         if (problem != "") {
           error.textContent = problem;
           return;
         }
-        window.location.href = (new URLSearchParams(window.location.search).get("next") == "leaves") ? "Leaves/index.html" : "boards.html";
-      }
-
-      // Coming from Leaves? Keep that going if you switch between Log In and Create Account
-      if (new URLSearchParams(window.location.search).get("next") == "leaves") {
-        document.getElementById("switchLink").href = "create.html?next=leaves";
+        window.location.href = pageAfterLogin();
       }
     </script>
 

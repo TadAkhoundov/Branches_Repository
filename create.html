@@ -32,11 +32,7 @@
             <form class="ask-form" onsubmit="submitCreate(event)">
                 <label>
                     Username
-                    <input type="text" id="usernameInput" maxlength="40" placeholder="Pick a username">
-                </label>
-                <label>
-                    Email
-                    <input type="email" id="emailInput" placeholder="you@example.com">
+                    <input type="text" id="usernameInput" maxlength="30" placeholder="Letters, numbers, _ . -" autocomplete="username">
                 </label>
                 <label>
                     Password
@@ -61,17 +57,12 @@
       async function submitCreate(event) {
         event.preventDefault();
         var username = document.getElementById("usernameInput").value.trim();
-        var email = document.getElementById("emailInput").value.trim();
         var password = document.getElementById("passwordInput").value;
         var confirmPassword = document.getElementById("confirmInput").value;
         var error = document.getElementById("formError");
 
-        if (username == "" || email == "" || password == "") {
+        if (username == "" || password == "") {
           error.textContent = "Please fill in every box.";
-          return;
-        }
-        if (email.indexOf("@") == -1) {
-          error.textContent = "Please enter a real email address.";
           return;
         }
         if (password.length < 6) {
@@ -83,17 +74,12 @@
           return;
         }
         error.textContent = "Making your account...";
-        var problem = await createAccount(username, email, password);
+        var problem = await createAccount(username, password);
         if (problem != "") {
           error.textContent = problem;
           return;
         }
-        window.location.href = (new URLSearchParams(window.location.search).get("next") == "leaves") ? "Leaves/index.html" : "index.html";
-      }
-
-      // Coming from Leaves? Keep that going if you switch between Log In and Create Account
-      if (new URLSearchParams(window.location.search).get("next") == "leaves") {
-        document.getElementById("switchLink").href = "login.html?next=leaves";
+        window.location.href = pageAfterLogin();
       }
     </script>
 
