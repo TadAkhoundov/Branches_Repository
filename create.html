@@ -53,10 +53,12 @@
         </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
     <script>
       // Checks the form, makes the account, and logs you in.
-      function submitCreate(event) {
+      async function submitCreate(event) {
         event.preventDefault();
         var username = document.getElementById("usernameInput").value.trim();
         var email = document.getElementById("emailInput").value.trim();
@@ -80,7 +82,8 @@
           error.textContent = "The two passwords do not match.";
           return;
         }
-        var problem = createAccount(username, email, password);
+        error.textContent = "Making your account...";
+        var problem = await createAccount(username, email, password);
         if (problem != "") {
           error.textContent = problem;
           return;

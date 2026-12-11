@@ -1,55 +1,78 @@
-// Saves and loads the questions so the Ask page and the Boards page can share them.
+// Saves and loads the questions and accounts using the Supabase database (set up in js/db.js),
+// so everyone who visits the site sees the same boards.
+// Talking to the database takes a moment, so these functions are "async": call them with await.
 
 // Each question is an object like this:
-// { id, className, unit, grade, title, body, author, time, answers: [ { author, body, time } ] }
+// { id, dbId, className, unit, grade, title, body, author, time, answers: [ { author, body, time } ] }
 
-// Load the saved list of questions from the browser (an empty list if nothing is saved yet)
-function loadPosts() {
-  var saved = localStorage.getItem("branchesPosts");
-  if (saved == null) {
-    return [];
+// Load every question (and its answers) from the database
+async function loadPosts() {
+  var result = await db.from("posts").select("*, answers(*)");
+  if (result.error) {
+    throw result.error;
   }
-  return JSON.parse(saved);
-}
-
-// Save the whole list to the browser so it stays after the page closes
-function savePosts(posts) {
-  localStorage.setItem("branchesPosts", JSON.stringify(posts));
-}
-
-// Add one new question to the saved list and give back its id
-function addPost(post) {
-  var posts = loadPosts();
-  post.id = "q" + Date.now();
-  post.time = Date.now();
-  post.answers = [];
-  posts.push(post);
-  savePosts(posts);
-  return post.id;
-}
-
-// Add an answer to the question with this id
-function addAnswer(postId, answer) {
-  var posts = loadPosts();
-  for (var i = 0; i < posts.length; i++) {
-    if (posts[i].id == postId) {
-      answer.time = Date.now();
-      posts[i].answers.push(answer);
+  var posts = [];
+  for (var i = 0; i < result.data.length; i++) {
+    var row = result.data[i];
+    var answers = [];
+    for (var j = 0; j < row.answers.length; j++) {
+      answers.push({
+        author: row.answers[j].author,
+        body: row.answers[j].body,
+        time: Date.parse(row.answers[j].created_at)
+      });
     }
+    answers.sort(function (a, b) { return a.time - b.time; });
+    posts.push({
+      id: "q" + row.id,
+      dbId: row.id,
+      className: row.class_name,
+      unit: row.unit,
+      grade: row.grade,
+      title: row.title,
+      body: row.body,
+      author: row.author,
+      time: Date.parse(row.created_at),
+      answers: answers
+    });
   }
-  savePosts(posts);
+  return posts;
 }
 
-// Remove the question with this id
-function deletePost(postId) {
-  var posts = loadPosts();
-  var kept = [];
-  for (var i = 0; i < posts.length; i++) {
-    if (posts[i].id != postId) {
-      kept.push(posts[i]);
-    }
+// Save one new question and give back its id (like "q12")
+async function addPost(post) {
+  var result = await db.from("posts").insert({
+    class_name: post.className,
+    unit: post.unit,
+    grade: post.grade,
+    title: post.title,
+    body: post.body,
+    author: post.author
+  }).select("id").single();
+  if (result.error) {
+    throw result.error;
   }
-  savePosts(kept);
+  return "q" + result.data.id;
+}
+
+// Add an answer to the question with this database id
+async function addAnswer(dbId, answer) {
+  var result = await db.from("answers").insert({
+    post_id: dbId,
+    author: answer.author,
+    body: answer.body
+  });
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// Remove the question with this database id (the database only lets the admin do this)
+async function deletePost(dbId) {
+  var result = await db.from("posts").delete().eq("id", dbId);
+  if (result.error) {
+    throw result.error;
+  }
 }
 
 // Turn a saved time into words like "5 min ago"
@@ -74,58 +97,54 @@ function timeAgo(time) {
 }
 
 // ===== Accounts =====
-// Accounts are saved in this browser only. This is a class project, so the
-// passwords are not protected the way a real website would protect them.
-
-// Load the saved list of accounts
-function loadAccounts() {
-  var saved = localStorage.getItem("branchesAccounts");
-  if (saved == null) {
-    return [];
-  }
-  return JSON.parse(saved);
-}
+// Supabase stores the emails and passwords safely. We keep the username in the browser
+// after logging in so every page can show it.
 
 // Make a new account. Gives back an error message, or "" if it worked.
-function createAccount(username, email, password) {
-  var accounts = loadAccounts();
-  for (var i = 0; i < accounts.length; i++) {
-    if (accounts[i].email.toLowerCase() == email.toLowerCase()) {
+async function createAccount(username, email, password) {
+  var taken = await db.from("profiles").select("id").ilike("username", username);
+  if (taken.data != null && taken.data.length > 0) {
+    return "That username is taken.";
+  }
+
+  var result = await db.auth.signUp({
+    email: email,
+    password: password,
+    options: { data: { username: username } }
+  });
+  if (result.error) {
+    var message = result.error.message.toLowerCase();
+    if (message.indexOf("already registered") != -1) {
       return "There is already an account with that email.";
     }
-    if (accounts[i].username.toLowerCase() == username.toLowerCase()) {
+    if (message.indexOf("database error") != -1) {
       return "That username is taken.";
     }
+    return result.error.message;
   }
-  accounts.push({ username: username, email: email, password: password });
-  localStorage.setItem("branchesAccounts", JSON.stringify(accounts));
+  // Supabase hides whether an email is already used, so check for that here
+  if (result.data.user != null && result.data.user.identities != null && result.data.user.identities.length == 0) {
+    return "There is already an account with that email.";
+  }
+  // If email confirmation is turned on in Supabase, they have to click the link first
+  if (result.data.session == null) {
+    return "Almost done! Check your email and click the link to confirm, then log in.";
+  }
   localStorage.setItem("branchesUser", username);
   return "";
 }
 
 // Log in. Gives back an error message, or "" if it worked.
-function logIn(email, password) {
-  var accounts = loadAccounts();
-  for (var i = 0; i < accounts.length; i++) {
-    if (accounts[i].email.toLowerCase() == email.toLowerCase() && accounts[i].password == password) {
-      localStorage.setItem("branchesUser", accounts[i].username);
-      return "";
+async function logIn(email, password) {
+  var result = await db.auth.signInWithPassword({ email: email, password: password });
+  if (result.error) {
+    if (result.error.message.toLowerCase().indexOf("not confirmed") != -1) {
+      return "Please confirm your email first (check your inbox).";
     }
+    return "That email and password do not match an account.";
   }
-  return "That email and password do not match an account.";
-}
-
-function logOut() {
-  localStorage.removeItem("branchesUser");
-}
-
-// The username of whoever is logged in, or "" if nobody is
-function currentUser() {
-  var user = localStorage.getItem("branchesUser");
-  if (user == null) {
-    return "";
-  }
-  return user;
+  localStorage.setItem("branchesUser", result.data.user.user_metadata.username);
+  return "";
 }
 
 // The one admin account. Only this user can delete questions.
@@ -149,9 +168,9 @@ function updateNavLogin() {
   }
   link.textContent = "Log Out (" + user + ")";
   link.removeAttribute("aria-current");
-  link.onclick = function (event) {
+  link.onclick = async function (event) {
     event.preventDefault();
-    logOut();
+    await logOut();
     window.location.href = "index.html";
   };
 }

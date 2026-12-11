@@ -1,54 +1,41 @@
-// Saves and loads the cards so both pages can use them.
+// Saves and loads the cards using the Supabase database (set up in ../js/db.js).
 // Every account has its own cards, so you only ever see the cards you made.
 
-// The starter cards, shown to new accounts and to people who are not logged in
+// The starter cards, shown to people who are not logged in
 var defaultQuestions = ["What does CPU stand for?", "What is 1 byte?", "What does RAM stand for?"];
 var defaultAnswers = ["Central Processing Unit", "8 bits", "Random Access Memory"];
 
-// The username of whoever is logged in on Branches, or "" if nobody is
-function currentUser() {
-  var user = localStorage.getItem("branchesUser");
-  if (user == null) {
-    return "";
-  }
-  return user;
-}
-
-// Each user's cards are saved under their own name, like "leavesQuestions:tad"
-function cardKey(listName) {
-  return listName + ":" + currentUser().toLowerCase();
-}
-
-// Load the logged-in user's saved lists (or the starter cards if they have none yet)
-function loadQuestions() {
+// Load the logged-in user's cards as a list like [ { id, question, answer } ]
+async function loadCards() {
   if (currentUser() == "") {
-    return defaultQuestions.slice();
+    var starters = [];
+    for (var i = 0; i < defaultQuestions.length; i++) {
+      starters.push({ id: null, question: defaultQuestions[i], answer: defaultAnswers[i] });
+    }
+    return starters;
   }
-  var saved = localStorage.getItem(cardKey("leavesQuestions"));
-  if (saved == null) {
-    return defaultQuestions.slice();
+  var result = await db.from("cards").select("id, question, answer").order("created_at");
+  if (result.error) {
+    throw result.error;
   }
-  return JSON.parse(saved);
+  return result.data;
 }
 
-function loadAnswers() {
-  if (currentUser() == "") {
-    return defaultAnswers.slice();
+// Save a new card for the logged-in user and give back its id
+async function addCardToDb(question, answer) {
+  var result = await db.from("cards").insert({ question: question, answer: answer }).select("id").single();
+  if (result.error) {
+    throw result.error;
   }
-  var saved = localStorage.getItem(cardKey("leavesAnswers"));
-  if (saved == null) {
-    return defaultAnswers.slice();
-  }
-  return JSON.parse(saved);
+  return result.data.id;
 }
 
-// Save both lists for the logged-in user so they stay after the page closes
-function saveCards(questions, answers) {
-  if (currentUser() == "") {
-    return;
+// Delete the card with this id
+async function deleteCardFromDb(id) {
+  var result = await db.from("cards").delete().eq("id", id);
+  if (result.error) {
+    throw result.error;
   }
-  localStorage.setItem(cardKey("leavesQuestions"), JSON.stringify(questions));
-  localStorage.setItem(cardKey("leavesAnswers"), JSON.stringify(answers));
 }
 
 // Add a Log In or Log Out button to the Leaves nav bar
@@ -65,9 +52,9 @@ function addNavLogin() {
   } else {
     link.textContent = "Log Out (" + user + ")";
     link.href = "index.html";
-    link.onclick = function (event) {
+    link.onclick = async function (event) {
       event.preventDefault();
-      localStorage.removeItem("branchesUser");
+      await logOut();
       window.location.href = "index.html";
     };
   }

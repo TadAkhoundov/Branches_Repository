@@ -75,10 +75,13 @@
     Leaves is a study extension of <a href="../index.html">Branches</a>.
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
   <script src="js/cards.js"></script>
   <script>
-    var questions = loadQuestions();
-    var answers = loadAnswers();
+    // The cards are loaded from the database at the bottom of this script
+    var questions = [];
+    var answers = [];
 
     var index = 0;
     var showingAnswer = false;
@@ -172,7 +175,23 @@
     if (currentUser() == "") {
       document.getElementById("guestNote").hidden = false;
     }
-    showCard();
+
+    // Load this account's cards, then show the first one
+    async function start() {
+      document.getElementById("frontText").textContent = "Loading cards...";
+      try {
+        var cards = await loadCards();
+        for (var i = 0; i < cards.length; i++) {
+          questions.push(cards[i].question);
+          answers.push(cards[i].answer);
+        }
+      } catch (problem) {
+        document.getElementById("frontText").textContent = "Could not load your cards. Refresh to try again.";
+        return;
+      }
+      showCard();
+    }
+    start();
   </script>
 
 </body>

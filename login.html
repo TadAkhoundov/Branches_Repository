@@ -45,10 +45,12 @@
         </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
     <script>
       // Checks the email and password, then logs you in.
-      function submitLogIn(event) {
+      async function submitLogIn(event) {
         event.preventDefault();
         var email = document.getElementById("emailInput").value.trim();
         var password = document.getElementById("passwordInput").value;
@@ -57,7 +59,8 @@
           error.textContent = "Please enter your email and password.";
           return;
         }
-        var problem = logIn(email, password);
+        error.textContent = "Logging in...";
+        var problem = await logIn(email, password);
         if (problem != "") {
           error.textContent = problem;
           return;

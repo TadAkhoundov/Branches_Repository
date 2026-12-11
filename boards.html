@@ -37,7 +37,7 @@
                 <h2 id="boardTitle">All Questions</h2>
                 <label>
                     Unit
-                    <select id="unitFilter" onchange="showQuestions()">
+                    <select id="unitFilter" onchange="showQuestions(allPosts)">
                         <option value="">All units</option>
                     </select>
                 </label>
@@ -50,6 +50,8 @@
         </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
     <script>
       // Shows the saved questions and lets people answer them.
@@ -75,8 +77,7 @@
       }
 
       // Left side: one button for every class that has questions
-      function showBoardList() {
-        var posts = loadPosts();
+      function showBoardList(posts) {
         var counts = {};
         var classNames = [];
         for (var i = 0; i < posts.length; i++) {
@@ -119,9 +120,8 @@
       }
 
       // Right side: the questions on this board, newest first
-      function showQuestions() {
+      function showQuestions(posts) {
         var unit = document.getElementById("unitFilter").value;
-        var posts = loadPosts();
         var shown = [];
         for (var i = 0; i < posts.length; i++) {
           var rightClass = (board == "" || posts[i].className == board);
@@ -181,9 +181,14 @@
         buttons.appendChild(makeElement("button", "", "Post Answer"));
         var deleteButton = makeElement("button", "delete-button", "Delete Question");
         deleteButton.type = "button";
-        deleteButton.onclick = function () {
+        deleteButton.onclick = async function () {
           if (isAdmin() && confirm("Delete this question and its answers?")) {
-            deletePost(post.id);
+            try {
+              await deletePost(post.dbId);
+            } catch (problem) {
+              error.textContent = "Could not delete the question. Try again.";
+              return;
+            }
             refresh();
           }
         };
@@ -193,7 +198,7 @@
         }
         form.appendChild(buttons);
 
-        form.onsubmit = function (event) {
+        form.onsubmit = async function (event) {
           event.preventDefault();
           var text = box.value.trim();
           if (text == "") {
@@ -204,7 +209,12 @@
           if (author == "") {
             author = "Anonymous";
           }
-          addAnswer(post.id, { author: author, body: text });
+          try {
+            await addAnswer(post.dbId, { author: author, body: text });
+          } catch (problem) {
+            error.textContent = "Could not post your answer. Try again.";
+            return;
+          }
           window.location.hash = post.id;
           refresh();
         };
@@ -226,9 +236,20 @@
         }
       }
 
-      function refresh() {
-        showBoardList();
-        showQuestions();
+      // The questions from the database, kept so the unit filter does not have to load them again
+      var allPosts = [];
+
+      // Load the newest questions from the database, then show them
+      async function refresh() {
+        try {
+          allPosts = await loadPosts();
+        } catch (problem) {
+          document.getElementById("boardTitle").textContent = "Could not load questions";
+          document.getElementById("boardCount").textContent = "Check your internet and refresh the page.";
+          return;
+        }
+        showBoardList(allPosts);
+        showQuestions(allPosts);
         highlightQuestion();
       }
 
