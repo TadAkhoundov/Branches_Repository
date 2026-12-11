@@ -1569,50 +1569,541 @@ main,
     height: 14px;
 }
 
-/* "Your Account" card on your own profile: name on the left, Log Out on the right */
-.account-card {
-    display: flex;
-    justify-content: space-between;
+/* ===== v1.3: Instagram-style profile ===== */
+
+/* Round profile picture (or a colored circle with a letter) */
+.avatar {
+    display: inline-flex;
     align-items: center;
-    gap: 16px;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #dddddd;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Names on the boards: tiny picture, then the username */
+.author-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    vertical-align: middle;
+}
+
+/* Profile top: big picture on the left, everything else on the right */
+.profile-hero {
+    padding: 28px 32px;
+}
+
+.hero-top {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.hero-avatar {
+    padding: 4px;
+    background: linear-gradient(135deg, teal, #7fb519);
+    border: none;
+    border-radius: 50%;
+    cursor: default;
+    flex-shrink: 0;
+}
+
+.hero-avatar .avatar {
+    border: 4px solid white;
+}
+
+.hero-avatar:not(:disabled) {
+    cursor: pointer;
+}
+
+.hero-avatar:not(:disabled):hover {
+    filter: brightness(1.08);
+}
+
+.hero-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.hero-row {
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
+    gap: 12px;
 }
 
-.account-card h2 {
-    margin-bottom: 4px;
-}
-
-.account-card .meta {
+.hero-row h1 {
     margin: 0;
-    color: #666666;
+    font-size: 26px;
+    font-weight: normal;
+    color: #004d4d;
+    overflow-wrap: anywhere;
 }
 
-.logout-button {
-    padding: 9px 20px;
-    background-color: white;
-    color: #b00020;
-    border: 1px solid #b00020;
-    border-radius: 6px;
+.hero-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.hero-buttons[hidden] {
+    display: none;
+}
+
+.hero-button {
+    padding: 7px 16px;
+    background-color: #eeeeee;
+    color: #222222;
+    border: none;
+    border-radius: 8px;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
 }
 
-.logout-button:hover {
+.hero-button:hover {
+    background-color: #dddddd;
+}
+
+.hero-button.logout {
+    color: #b00020;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    margin: 16px 0 12px;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    color: #333333;
+}
+
+.hero-stats strong {
+    color: black;
+}
+
+.hero-name {
+    margin: 0;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.hero-name[hidden] {
+    display: none;
+}
+
+.hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
+}
+
+.tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.grade-tag {
+    background-color: #e6f2f2;
+    color: #006666;
+}
+
+.level-tag {
+    background-color: #f1f7e3;
+    color: #4d7a0a;
+}
+
+.hero-bio {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.hero-bio:empty {
+    display: none;
+}
+
+.profile-hero .level-bar {
+    margin-top: 24px;
+}
+
+/* Questions / Answers tabs */
+.profile-tabs {
+    display: flex;
+    border-bottom: 1px solid lightgrey;
+    margin-bottom: 4px;
+}
+
+.profile-tab {
+    flex: 1;
+    padding: 12px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: #777777;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.profile-tab.active {
+    color: #004d4d;
+    border-bottom-color: teal;
+}
+
+/* Edit Profile popup */
+.editor {
+    width: min(460px, calc(100vw - 32px));
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    font-family: Georgia, serif;
+}
+
+.editor::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.editor form {
+    padding: 22px 24px;
+}
+
+.editor-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.editor-head h2 {
+    margin: 0;
+    color: #006666;
+}
+
+.editor-close {
+    padding: 0 6px;
+    background: none;
+    border: none;
+    color: #777777;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.editor-photo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background-color: #f4f6f6;
+    border-radius: 10px;
+}
+
+.editor-photo-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.photo-button {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: teal;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.photo-button:hover {
+    background-color: #006666;
+}
+
+/* "Change photo" is a label (it opens the file picker), so undo the form label look */
+.editor label.photo-button {
+    display: inline-block;
+    margin-bottom: 0;
+    color: white;
+    font-size: 13px;
+}
+
+.photo-button.remove {
+    background-color: transparent;
+    color: #b00020;
+    border: 1px solid #e0a5ae;
+}
+
+.photo-button.remove:hover {
     background-color: #fbeaea;
 }
 
-[data-theme="dark"] .account-card .meta {
-    color: #b5bdbd;
+.photo-button[hidden] {
+    display: none;
 }
 
-[data-theme="dark"] .logout-button {
-    background-color: transparent;
+.editor label {
+    display: block;
+    margin-bottom: 14px;
+    font-weight: bold;
+    font-size: 14px;
+    color: #004d4d;
+}
+
+.editor-row {
+    display: flex;
+    gap: 12px;
+}
+
+.editor-row label {
+    flex: 1;
+}
+
+.editor input[type="text"],
+.editor select,
+.editor textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 5px;
+    padding: 8px 10px;
+    border: 1px solid #bbbbbb;
+    border-radius: 6px;
+    background-color: #fafafa;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: normal;
+    color: black;
+}
+
+.editor textarea {
+    resize: vertical;
+}
+
+.editor input:focus,
+.editor select:focus,
+.editor textarea:focus {
+    outline: none;
+    border-color: teal;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
+}
+
+.bio-count {
+    display: block;
+    margin-top: 4px;
+    text-align: right;
+    font-weight: normal;
+    font-size: 12px;
+    color: #777777;
+}
+
+.editor-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.save-button {
+    padding: 7px 22px;
+    background-color: teal;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.save-button:hover {
+    background-color: #006666;
+}
+
+.save-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Leaderboard: picture, username, and real name */
+.leaderboard li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.leaderboard ol {
+    padding-left: 0;
+    list-style: none;
+    counter-reset: place;
+}
+
+.leaderboard li::before {
+    counter-increment: place;
+    content: counter(place);
+    width: 20px;
+    font-weight: bold;
+    color: #888888;
+}
+
+.leader-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.leader-name small {
+    display: block;
+    font-weight: normal;
+    font-size: 12px;
+    color: #777777;
+}
+
+.leaderboard .points {
+    float: none;
+}
+
+@media (max-width: 600px) {
+    .profile-hero {
+        padding: 20px 16px;
+    }
+
+    .hero-top {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+
+    .hero-avatar .avatar {
+        width: 110px !important;
+        height: 110px !important;
+    }
+
+    .hero-row,
+    .hero-stats,
+    .hero-tags {
+        justify-content: center;
+    }
+
+    .editor-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .editor input[type="text"],
+    .editor select,
+    .editor textarea {
+        font-size: 16px;
+    }
+}
+
+/* Dark mode for the profile */
+[data-theme="dark"] .hero-avatar .avatar {
+    border-color: #232929;
+}
+
+[data-theme="dark"] .hero-row h1,
+[data-theme="dark"] .profile-tab.active,
+[data-theme="dark"] .editor-head h2,
+[data-theme="dark"] .editor label:not(.photo-button) {
+    color: #7fd1d1;
+}
+
+[data-theme="dark"] .hero-button {
+    background-color: #364040;
+    color: #e4e4e4;
+}
+
+[data-theme="dark"] .hero-button:hover {
+    background-color: #445050;
+}
+
+[data-theme="dark"] .hero-button.logout {
     color: #ff8a9a;
-    border-color: #ff8a9a;
 }
 
-[data-theme="dark"] .logout-button:hover {
+[data-theme="dark"] .hero-stats,
+[data-theme="dark"] .hero-stats strong {
+    color: #e4e4e4;
+}
+
+[data-theme="dark"] .grade-tag {
+    background-color: #1d3333;
+    color: #7fd1d1;
+}
+
+[data-theme="dark"] .level-tag {
+    background-color: #1f2e1a;
+    color: #b8e09c;
+}
+
+[data-theme="dark"] .profile-tabs {
+    border-bottom-color: #364040;
+}
+
+[data-theme="dark"] .editor {
+    background-color: #232929;
+    color: #e4e4e4;
+}
+
+[data-theme="dark"] .editor-photo {
+    background-color: #1c2222;
+}
+
+[data-theme="dark"] .editor input[type="text"],
+[data-theme="dark"] .editor select,
+[data-theme="dark"] .editor textarea {
+    background-color: #1a1f1f;
+    border-color: #4a5555;
+    color: #e4e4e4;
+}
+
+[data-theme="dark"] .photo-button.remove {
+    color: #ff8a9a;
+    border-color: #6b3540;
+}
+
+[data-theme="dark"] .photo-button.remove:hover {
     background-color: #3a1f24;
+}
+
+[data-theme="dark"] .leader-name small,
+[data-theme="dark"] .bio-count,
+[data-theme="dark"] .editor-close {
+    color: #b5bdbd;
 }

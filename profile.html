@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Branches v1.2 - Profile</title>
+    <title>Branches v1.3 - Profile</title>
     <link rel="stylesheet" href="css/branches.css">
     <script src="js/theme.js"></script>
 </head>
@@ -20,16 +20,27 @@
         </div>
     </nav>
 
-  <!-- ===== HEADER: whose profile this is ===== -->
-    <header>
-        <h1 id="profileName">Profile</h1>
-        <p id="profileLevel">Loading...</p>
-    </header>
-
     <div class="profile-page">
-        <!-- ===== POINTS AND LEVEL ===== -->
-        <main class="profile-card">
-            <div class="stat-row" id="statRow"></div>
+        <!-- ===== PROFILE TOP: picture on the left, name, stats, and bio on the right ===== -->
+        <main class="profile-card profile-hero">
+            <div class="hero-top">
+                <button type="button" class="hero-avatar" id="heroAvatar" disabled aria-label="Profile picture"></button>
+                <div class="hero-info">
+                    <div class="hero-row">
+                        <h1 id="username">Loading...</h1>
+                        <div class="hero-buttons" id="ownButtons" hidden>
+                            <button type="button" class="hero-button" onclick="openEditor()">Edit Profile</button>
+                            <button type="button" class="hero-button logout" onclick="logOutHere()">Log Out</button>
+                        </div>
+                    </div>
+                    <ul class="hero-stats" id="heroStats"></ul>
+                    <p class="hero-name" id="heroName"></p>
+                    <p class="hero-tags" id="heroTags"></p>
+                    <p class="hero-bio" id="heroBio"></p>
+                </div>
+            </div>
+
+            <!-- Level progress -->
             <div class="level-bar"><div class="level-fill" id="levelFill"></div></div>
             <p class="level-note" id="levelNote"></p>
             <details class="points-help">
@@ -41,15 +52,6 @@
                     <li>Your answer is picked as best: <strong>+5</strong></li>
                 </ul>
             </details>
-        </main>
-
-        <!-- ===== YOUR ACCOUNT: log out (only on your own profile) ===== -->
-        <main class="profile-card account-card" id="accountCard" hidden>
-            <div>
-                <h2>Your Account</h2>
-                <p class="meta" id="accountName"></p>
-            </div>
-            <button type="button" class="logout-button" onclick="logOutHere()">Log Out</button>
         </main>
 
         <!-- ===== BADGES ===== -->
@@ -65,23 +67,88 @@
             <div id="reportList"></div>
         </main>
 
-        <!-- ===== QUESTIONS AND ANSWERS ===== -->
+        <!-- ===== QUESTIONS AND ANSWERS, in tabs ===== -->
         <main class="profile-card">
-            <h2 id="questionsTitle">Questions</h2>
-            <ul class="activity-list" id="questionList"></ul>
-        </main>
-
-        <main class="profile-card">
-            <h2 id="answersTitle">Answers</h2>
-            <ul class="activity-list" id="answerList"></ul>
+            <div class="profile-tabs" role="tablist">
+                <button type="button" role="tab" id="tabQuestions" class="profile-tab active" aria-selected="true" onclick="showTab('questions')">Questions</button>
+                <button type="button" role="tab" id="tabAnswers" class="profile-tab" aria-selected="false" onclick="showTab('answers')">Answers</button>
+            </div>
+            <ul class="activity-list" id="questionList" role="tabpanel"></ul>
+            <ul class="activity-list" id="answerList" role="tabpanel" hidden></ul>
         </main>
     </div>
+
+    <!-- ===== EDIT PROFILE POPUP (only for your own profile) ===== -->
+    <dialog id="editor" class="editor">
+        <form id="editorForm" onsubmit="saveProfile(event)">
+            <div class="editor-head">
+                <h2>Edit Profile</h2>
+                <button type="button" class="editor-close" onclick="closeEditor()" aria-label="Close">&times;</button>
+            </div>
+
+            <div class="editor-photo">
+                <span id="editorAvatar"></span>
+                <div>
+                    <strong id="editorUsername"></strong>
+                    <div class="editor-photo-buttons">
+                        <label class="photo-button">
+                            Change photo
+                            <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+                        </label>
+                        <button type="button" class="photo-button remove" id="removePhotoButton" onclick="removePhoto()">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-row">
+                <label>
+                    First name
+                    <input type="text" id="firstNameInput" maxlength="30" autocomplete="given-name">
+                </label>
+                <label>
+                    Last name
+                    <input type="text" id="lastNameInput" maxlength="30" autocomplete="family-name">
+                </label>
+            </div>
+
+            <label>
+                Grade
+                <select id="gradeSelect">
+                    <option value="">Choose your grade</option>
+                    <option>Freshman</option>
+                    <option>Sophomore</option>
+                    <option>Junior</option>
+                    <option>Senior</option>
+                </select>
+            </label>
+
+            <label>
+                Bio
+                <textarea id="bioInput" rows="3" maxlength="150" placeholder="A little about you, like your classes or what you're good at"></textarea>
+                <span class="bio-count" id="bioCount">0 / 150</span>
+            </label>
+
+            <p class="form-error" id="editorError" role="alert"></p>
+            <div class="editor-buttons">
+                <button type="button" class="hero-button" onclick="closeEditor()">Cancel</button>
+                <button type="submit" class="save-button" id="saveProfileButton">Save</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
     <script>
       // profile.html shows your own profile. profile.html?user=tad shows tad's.
+
+      var profileUsername = "";   // whose profile this is
+      var profileDetails = blankDetails();
+      var isMyProfile = false;
+
+      // While editing: a new picture waiting to be saved, or "remove" the current one
+      var newPhotoBlob = null;
+      var photoRemoved = false;
 
       function makeElement(tag, className, text) {
         var element = document.createElement(tag);
@@ -99,25 +166,57 @@
         return "boards.html?board=" + encodeURIComponent(post.className) + "#" + post.id;
       }
 
-      // One number in the row of stats at the top
-      function addStat(number, label) {
-        var box = makeElement("div", "stat", "");
-        box.appendChild(makeElement("strong", "", String(number)));
-        box.appendChild(makeElement("span", "", label));
-        document.getElementById("statRow").appendChild(box);
-      }
+      // ===== Top of the profile =====
 
-      function showStats(name, s) {
+      // Picture, username, stats, name, grade, and bio
+      function showHero(s) {
         var info = levelFor(s.points);
-        document.title = "Branches v1.2 - " + name;
-        document.getElementById("profileName").textContent = name;
-        document.getElementById("profileLevel").textContent = info.level.icon + " " + info.level.name + " · " + s.points + " points";
+        document.title = "Branches v1.3 - " + profileUsername;
+        document.getElementById("username").textContent = profileUsername;
 
-        addStat(s.points, "Points");
-        addStat(s.answers, "Answers");
-        addStat(s.upvotes, "Upvotes");
-        addStat(s.best, "Best answers");
-        addStat(s.questions, "Questions");
+        var avatarButton = document.getElementById("heroAvatar");
+        avatarButton.innerHTML = "";
+        avatarButton.appendChild(makeAvatar(profileUsername, profileDetails, 150));
+        if (isMyProfile) {
+          avatarButton.disabled = false;
+          avatarButton.title = "Change your profile picture";
+          avatarButton.setAttribute("aria-label", "Change your profile picture");
+          avatarButton.onclick = openEditor;
+        }
+
+        // Stats in a row, like posts / followers / following
+        var stats = document.getElementById("heroStats");
+        stats.innerHTML = "";
+        var numbers = [[s.points, "points"], [s.answers, "answers"], [s.questions, "questions"], [s.best, "best"]];
+        for (var i = 0; i < numbers.length; i++) {
+          var item = document.createElement("li");
+          item.appendChild(makeElement("strong", "", String(numbers[i][0])));
+          item.appendChild(document.createTextNode(" " + numbers[i][1]));
+          stats.appendChild(item);
+        }
+
+        var name = fullName(profileDetails);
+        var nameLine = document.getElementById("heroName");
+        nameLine.textContent = name;
+        nameLine.hidden = (name == "");
+
+        // Grade and level as little tags
+        var tags = document.getElementById("heroTags");
+        tags.innerHTML = "";
+        if (profileDetails.grade != "") {
+          tags.appendChild(makeElement("span", "tag grade-tag", profileDetails.grade));
+        }
+        tags.appendChild(makeElement("span", "tag level-tag", info.level.icon + " " + info.level.name));
+
+        var bio = document.getElementById("heroBio");
+        bio.textContent = profileDetails.bio;
+        if (profileDetails.bio == "" && isMyProfile) {
+          bio.innerHTML = "";
+          var addButton = makeElement("button", "link-button", "+ Add your name, grade, and bio");
+          addButton.type = "button";
+          addButton.onclick = openEditor;
+          bio.appendChild(addButton);
+        }
 
         // How far to the next level
         var note = document.getElementById("levelNote");
@@ -134,6 +233,7 @@
 
       function showBadges(s) {
         var grid = document.getElementById("badgeGrid");
+        grid.innerHTML = "";
         for (var i = 0; i < BADGES.length; i++) {
           var earned = BADGES[i].earned(s);
           var badge = makeElement("div", earned ? "badge earned" : "badge", "");
@@ -144,14 +244,26 @@
         }
       }
 
+      // ===== Questions and answers tabs =====
+
+      function showTab(which) {
+        var questions = (which == "questions");
+        document.getElementById("questionList").hidden = !questions;
+        document.getElementById("answerList").hidden = questions;
+        document.getElementById("tabQuestions").classList.toggle("active", questions);
+        document.getElementById("tabAnswers").classList.toggle("active", !questions);
+        document.getElementById("tabQuestions").setAttribute("aria-selected", String(questions));
+        document.getElementById("tabAnswers").setAttribute("aria-selected", String(!questions));
+      }
+
       // Their questions and answers, newest first
-      function showActivity(posts, ownerId, isMe) {
+      function showActivity(posts, ownerId) {
         var questions = [];
         var answers = [];
         for (var i = 0; i < posts.length; i++) {
           var post = posts[i];
           // Anonymous questions only show on your own profile
-          if (post.owner == ownerId && (isMe || post.author != "Anonymous")) {
+          if (post.owner == ownerId && (isMyProfile || post.author != "Anonymous")) {
             questions.push(post);
           }
           for (var j = 0; j < post.answers.length; j++) {
@@ -163,7 +275,7 @@
         questions.sort(function (a, b) { return b.time - a.time; });
         answers.sort(function (a, b) { return b.answer.time - a.answer.time; });
 
-        document.getElementById("questionsTitle").textContent = "Questions (" + questions.length + ")";
+        document.getElementById("tabQuestions").textContent = "Questions (" + questions.length + ")";
         var questionList = document.getElementById("questionList");
         for (var q = 0; q < questions.length; q++) {
           var item = document.createElement("li");
@@ -185,7 +297,7 @@
           questionList.appendChild(makeElement("li", "empty", "No questions yet."));
         }
 
-        document.getElementById("answersTitle").textContent = "Answers (" + answers.length + ")";
+        document.getElementById("tabAnswers").textContent = "Answers (" + answers.length + ")";
         var answerList = document.getElementById("answerList");
         for (var a = 0; a < answers.length; a++) {
           var row = document.createElement("li");
@@ -205,8 +317,158 @@
         }
       }
 
-      // Admin only: the list of reports, with buttons to dismiss them or delete what was reported
-      async function showReports(posts, names) {
+      // ===== Edit Profile popup =====
+
+      // Show the picture in the popup: the new one waiting to be saved, or the current one
+      function showEditorAvatar() {
+        var holder = document.getElementById("editorAvatar");
+        holder.innerHTML = "";
+        var preview = { firstName: "", lastName: "", avatarUrl: "" };
+        preview.firstName = document.getElementById("firstNameInput").value;
+        preview.lastName = document.getElementById("lastNameInput").value;
+        if (newPhotoBlob != null) {
+          preview.avatarUrl = URL.createObjectURL(newPhotoBlob);
+        } else if (!photoRemoved) {
+          preview.avatarUrl = profileDetails.avatarUrl;
+        }
+        holder.appendChild(makeAvatar(profileUsername, preview, 72));
+        document.getElementById("removePhotoButton").hidden = (preview.avatarUrl == "");
+      }
+
+      function openEditor() {
+        newPhotoBlob = null;
+        photoRemoved = false;
+        document.getElementById("editorUsername").textContent = profileUsername;
+        document.getElementById("firstNameInput").value = profileDetails.firstName;
+        document.getElementById("lastNameInput").value = profileDetails.lastName;
+        document.getElementById("gradeSelect").value = profileDetails.grade;
+        document.getElementById("bioInput").value = profileDetails.bio;
+        document.getElementById("editorError").textContent = "";
+        updateBioCount();
+        showEditorAvatar();
+        document.getElementById("editor").showModal();
+      }
+
+      function closeEditor() {
+        document.getElementById("editor").close();
+      }
+
+      function updateBioCount() {
+        document.getElementById("bioCount").textContent = document.getElementById("bioInput").value.length + " / 150";
+      }
+
+      function removePhoto() {
+        newPhotoBlob = null;
+        photoRemoved = true;
+        document.getElementById("photoInput").value = "";
+        showEditorAvatar();
+      }
+
+      // Crop the picture you picked to a square from the middle and shrink it to 400 x 400,
+      // so it loads fast and fits in the circle
+      function makeSquarePhoto(file) {
+        return new Promise(function (resolve, reject) {
+          var image = new Image();
+          var address = URL.createObjectURL(file);
+          image.onload = function () {
+            var side = Math.min(image.naturalWidth, image.naturalHeight);
+            var left = (image.naturalWidth - side) / 2;
+            var top = (image.naturalHeight - side) / 2;
+            var canvas = document.createElement("canvas");
+            canvas.width = 400;
+            canvas.height = 400;
+            canvas.getContext("2d").drawImage(image, left, top, side, side, 0, 0, 400, 400);
+            URL.revokeObjectURL(address);
+            canvas.toBlob(function (blob) {
+              if (blob == null) {
+                reject(new Error("Could not read that picture."));
+              } else {
+                resolve(blob);
+              }
+            }, "image/jpeg", 0.88);
+          };
+          image.onerror = function () {
+            URL.revokeObjectURL(address);
+            reject(new Error("That picture type isn't supported. Try a JPG or PNG."));
+          };
+          image.src = address;
+        });
+      }
+
+      document.getElementById("photoInput").addEventListener("change", async function () {
+        var file = this.files[0];
+        var error = document.getElementById("editorError");
+        error.textContent = "";
+        if (file == undefined) {
+          return;
+        }
+        if (file.size > 15 * 1024 * 1024) {
+          error.textContent = "That picture is too big. Pick one under 15 MB.";
+          return;
+        }
+        try {
+          newPhotoBlob = await makeSquarePhoto(file);
+          photoRemoved = false;
+        } catch (problem) {
+          error.textContent = problem.message;
+          return;
+        }
+        showEditorAvatar();
+      });
+
+      document.getElementById("bioInput").addEventListener("input", updateBioCount);
+      document.getElementById("firstNameInput").addEventListener("input", showEditorAvatar);
+
+      // Upload the new picture (if there is one), save the details, then update the page
+      async function saveProfile(event) {
+        event.preventDefault();
+        var error = document.getElementById("editorError");
+        var button = document.getElementById("saveProfileButton");
+        var oldUrl = profileDetails.avatarUrl;
+        var details = {
+          firstName: document.getElementById("firstNameInput").value.trim(),
+          lastName: document.getElementById("lastNameInput").value.trim(),
+          grade: document.getElementById("gradeSelect").value,
+          bio: document.getElementById("bioInput").value.trim(),
+          avatarUrl: oldUrl
+        };
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+        error.textContent = "";
+        try {
+          if (newPhotoBlob != null) {
+            details.avatarUrl = await uploadAvatar(newPhotoBlob);
+          } else if (photoRemoved) {
+            details.avatarUrl = "";
+          }
+          await saveProfileDetails(details);
+        } catch (problem) {
+          error.textContent = "Could not save your profile. Try again.";
+          button.disabled = false;
+          button.textContent = "Save";
+          return;
+        }
+
+        // The old picture is not needed anymore
+        if (details.avatarUrl != oldUrl) {
+          try {
+            await deleteAvatarFile(oldUrl);
+          } catch (problem) {
+            // Not a big deal if the old file stays
+          }
+        }
+
+        profileDetails = details;
+        button.disabled = false;
+        button.textContent = "Save";
+        closeEditor();
+        showHero(currentStats);
+      }
+
+      // ===== Reports (admin only) =====
+
+      async function showReports(names) {
         var reports;
         try {
           reports = await loadReports();
@@ -284,55 +546,62 @@
         window.location.href = "index.html";
       }
 
+      // ===== Start =====
+
+      var currentStats = null;
+
       async function start() {
         var wanted = new URLSearchParams(window.location.search).get("user");
         var posts;
         var names;
+        var allDetails;
         var me;
         try {
           posts = await loadPosts();
           names = await loadUsernames();
+          allDetails = await loadProfileDetails();
           me = await myUserId();
         } catch (problem) {
-          document.getElementById("profileLevel").textContent = "Could not load this profile. Refresh to try again.";
+          document.getElementById("username").textContent = "Could not load this profile";
+          document.getElementById("heroName").textContent = "Refresh to try again.";
           return;
         }
 
         // Find the account: yours, or the one whose username matches the link
         var ownerId = null;
-        var name = "";
         if (wanted == null || wanted.toLowerCase() == currentUser().toLowerCase()) {
           ownerId = me;
-          name = currentUser();
+          profileUsername = currentUser();
         } else {
           for (var id in names) {
             if (names[id].toLowerCase() == wanted.toLowerCase()) {
               ownerId = id;
-              name = names[id];
+              profileUsername = names[id];
             }
           }
         }
         if (ownerId == null) {
-          document.getElementById("profileName").textContent = "Profile not found";
-          document.getElementById("profileLevel").textContent = "There is no account named " + wanted + ".";
+          document.getElementById("username").textContent = "Profile not found";
+          document.getElementById("heroName").textContent = "There is no account named " + wanted + ".";
           return;
         }
 
+        isMyProfile = (ownerId == me);
+        if (allDetails[ownerId] != undefined) {
+          profileDetails = allDetails[ownerId];
+        }
         var all = computeStats(posts);
-        var s = all[ownerId];
-        if (s == undefined) {
-          s = { questions: 0, answers: 0, upvotes: 0, best: 0, points: 0 };
+        currentStats = all[ownerId];
+        if (currentStats == undefined) {
+          currentStats = { questions: 0, answers: 0, upvotes: 0, best: 0, points: 0 };
         }
-        var isMe = (ownerId == me);
-        showStats(name, s);
-        showBadges(s);
-        showActivity(posts, ownerId, isMe);
-        if (isMe) {
-          document.getElementById("accountName").textContent = "Logged in as " + currentUser();
-          document.getElementById("accountCard").hidden = false;
-        }
-        if (isMe && isAdmin()) {
-          showReports(posts, names);
+
+        document.getElementById("ownButtons").hidden = !isMyProfile;
+        showHero(currentStats);
+        showBadges(currentStats);
+        showActivity(posts, ownerId);
+        if (isMyProfile && isAdmin()) {
+          showReports(names);
         }
       }
       start();

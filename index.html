@@ -816,13 +816,21 @@
         }
         var posts;
         var names;
+        var details;
         var me;
         try {
           posts = await loadPosts();
           names = await loadUsernames();
+          details = await loadProfileDetails();
           me = await myUserId();
         } catch (problem) {
           return;
+        }
+        // Fill in your grade from your profile if you have not picked one yet
+        var gradeNumbers = { Freshman: "9th", Sophomore: "10th", Junior: "11th", Senior: "12th" };
+        var gradeBox = document.getElementById("gradeInput");
+        if (details[me] != undefined && gradeNumbers[details[me].grade] != undefined && gradeBox.value == "") {
+          gradeBox.value = gradeNumbers[details[me].grade];
         }
         var stats = computeStats(posts);
         var ranking = [];
@@ -848,7 +856,17 @@
           }
           var link = document.createElement("a");
           link.href = profileLink(ranking[i].name, false);
-          link.textContent = ranking[i].name;
+          link.className = "leader-name";
+          link.appendChild(makeAvatar(ranking[i].name, details[ranking[i].owner], 32));
+          var nameText = document.createElement("span");
+          nameText.textContent = ranking[i].name;
+          var realName = fullName(details[ranking[i].owner]);
+          if (realName != "") {
+            var small = document.createElement("small");
+            small.textContent = realName;
+            nameText.appendChild(small);
+          }
+          link.appendChild(nameText);
           var level = levelFor(ranking[i].points).level;
           var points = document.createElement("span");
           points.className = "points";
