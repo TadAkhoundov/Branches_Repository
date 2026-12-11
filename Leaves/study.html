@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Leaves - Study</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="../js/theme.js"></script>
 </head>
 <body>
 
@@ -38,6 +39,17 @@
         <h2>Flashcards</h2>
         <span id="counter" class="counter">Card 1 of 1</span>
       </div>
+
+      <!-- How many cards are in each pile, and which cards to study -->
+      <div class="piles">
+        <span class="pile-count know">✓ Know it: <strong id="knowCount">0</strong></span>
+        <span class="pile-count learning">↻ Still learning: <strong id="learningCount">0</strong></span>
+        <span class="pile-count fresh">New: <strong id="freshCount">0</strong></span>
+      </div>
+      <div class="study-mode" role="group" aria-label="Which cards to study">
+        <button type="button" id="modeAll" class="mode-button active" onclick="setMode('all')">All cards</button>
+        <button type="button" id="modeLearning" class="mode-button" onclick="setMode('learning')">Still learning + new</button>
+      </div>
       <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
 
       <!-- The card has two faces; flipping turns it around in 3D -->
@@ -60,12 +72,21 @@
         <button onclick="flip()">Flip</button>
         <button class="secondary" onclick="next()">Next &rarr;</button>
       </div>
+      <!-- After you flip a card, sort it into a pile -->
+      <div class="buttons pile-buttons">
+        <button class="pile-button learning" onclick="markCard('learning')">↻ Still learning</button>
+        <button class="pile-button know" onclick="markCard('know')">✓ Know it</button>
+      </div>
+      <div class="buttons extra">
+        <a id="quizLink" class="button-link quiz-link" href="quiz.html">Quiz me</a>
+      </div>
       <div class="buttons extra">
         <button class="text-button" onclick="shuffle()">Shuffle</button>
+        <button class="text-button" onclick="resetPiles()">Reset progress</button>
         <a id="editLink" class="text-button" href="edit.html" hidden>Edit set</a>
         <button id="deleteButton" class="text-button" onclick="removeSet()" hidden>Delete set</button>
       </div>
-      <p class="keys"><kbd>Space</kbd> flip &nbsp;&middot;&nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move</p>
+      <p class="keys"><kbd>Space</kbd> flip &nbsp;&middot;&nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move &nbsp;&middot;&nbsp; <kbd>1</kbd> still learning &nbsp;&middot;&nbsp; <kbd>2</kbd> know it</p>
 
       <!-- ===== EVERY TERM IN THE SET ===== -->
       <h2 class="terms-title">Terms in this set (<span id="termCount">0</span>)</h2>
@@ -84,55 +105,95 @@
   <script>
     // The cards are loaded from the database at the bottom of this script
     var setId = pageParam("set");
-    var questions = [];
-    var answers = [];
-
-    var index = 0;
+    var cards = [];      // every card in the set: { id, question, answer }
+    var piles = {};      // which pile each card is in (see cards.js)
+    var mode = "all";    // "all" cards, or only "learning" and new ones
+    var deck = [];       // the order to study in: positions in the cards list
+    var index = 0;       // where we are in the deck
     var showingAnswer = false;
+
+    // Build the deck for the mode you picked
+    function buildDeck() {
+      deck = [];
+      for (var i = 0; i < cards.length; i++) {
+        if (mode == "all" || piles[cards[i].id] != "know") {
+          deck.push(i);
+        }
+      }
+      index = 0;
+    }
+
+    // The card on the screen right now
+    function currentCard() {
+      return cards[deck[index]];
+    }
 
     // Put the current card on the screen and update the counter and progress bar
     function showCard() {
       var card = document.getElementById("card");
       card.classList.remove("flipped");
       showingAnswer = false;
+      showPileCounts();
 
-      if (questions.length == 0) {
-        document.getElementById("frontText").textContent = "This set has no cards yet.";
+      if (deck.length == 0) {
+        document.getElementById("frontText").textContent = (cards.length == 0)
+          ? "This set has no cards yet."
+          : "You know every card! 🎉 Switch to All cards to review them.";
         document.getElementById("backText").textContent = "";
         document.getElementById("counter").textContent = "0 cards";
-        document.getElementById("progressFill").style.width = "0%";
+        document.getElementById("progressFill").style.width = (cards.length == 0 ? "0%" : "100%");
         return;
       }
 
-      document.getElementById("frontText").textContent = questions[index];
+      var shown = currentCard();
+      document.getElementById("frontText").textContent = shown.question;
       // wait until the card has turned back over before changing the answer, so it is not spoiled
       setTimeout(function () {
-        document.getElementById("backText").textContent = answers[index];
+        document.getElementById("backText").textContent = shown.answer;
       }, 300);
 
-      document.getElementById("counter").textContent = "Card " + (index + 1) + " of " + questions.length;
-      document.getElementById("progressFill").style.width = ((index + 1) / questions.length * 100) + "%";
+      // A colored line on the card shows which pile it is in
+      card.classList.remove("pile-know", "pile-learning");
+      if (piles[shown.id] == "know") {
+        card.classList.add("pile-know");
+      } else if (piles[shown.id] == "learning") {
+        card.classList.add("pile-learning");
+      }
+
+      document.getElementById("counter").textContent = "Card " + (index + 1) + " of " + deck.length;
+      document.getElementById("progressFill").style.width = ((index + 1) / deck.length * 100) + "%";
+    }
+
+    function showPileCounts() {
+      var counts = countPiles(cards, piles);
+      document.getElementById("knowCount").textContent = counts.know;
+      document.getElementById("learningCount").textContent = counts.learning;
+      document.getElementById("freshCount").textContent = counts.fresh;
     }
 
     // Show every term and definition in a list under the flashcard
     function showTermList() {
       var list = document.getElementById("termList");
       list.innerHTML = "";
-      for (var i = 0; i < questions.length; i++) {
+      for (var i = 0; i < cards.length; i++) {
         var item = document.createElement("li");
+        var pile = piles[cards[i].id];
+        if (pile == "know" || pile == "learning") {
+          item.className = "pile-" + pile;
+        }
         var term = document.createElement("strong");
-        term.textContent = questions[i];
+        term.textContent = cards[i].question;
         var definition = document.createElement("span");
-        definition.textContent = answers[i];
+        definition.textContent = cards[i].answer;
         item.appendChild(term);
         item.appendChild(definition);
         list.appendChild(item);
       }
-      document.getElementById("termCount").textContent = questions.length;
+      document.getElementById("termCount").textContent = cards.length;
     }
 
     function flip() {
-      if (questions.length == 0) {
+      if (deck.length == 0) {
         return;
       }
       if (showingAnswer == false) {
@@ -145,37 +206,85 @@
     }
 
     function next() {
-      if (questions.length == 0) {
+      if (deck.length == 0) {
         return;
       }
       index = index + 1;
-      if (index >= questions.length) {
+      if (index >= deck.length) {
         index = 0;
       }
       showCard();
     }
 
     function previous() {
-      if (questions.length == 0) {
+      if (deck.length == 0) {
         return;
       }
       index = index - 1;
       if (index < 0) {
-        index = questions.length - 1;
+        index = deck.length - 1;
       }
       showCard();
     }
 
-    // Mix up the order of the cards (questions and answers stay together)
+    // Put the current card in a pile, then go to the next card.
+    // "Still learning" cards come back a few cards later, so you see them more often.
+    function markCard(pile) {
+      if (deck.length == 0) {
+        return;
+      }
+      var cardPosition = deck[index];
+      piles[cards[cardPosition].id] = pile;
+      savePiles(setId, piles);
+
+      if (pile == "learning") {
+        // Only add it again if it is not already coming up later
+        var later = deck.slice(index + 1);
+        if (later.indexOf(cardPosition) == -1 && cards.length > 1) {
+          var spot = Math.min(index + 4, deck.length);
+          deck.splice(spot, 0, cardPosition);
+        }
+        index = index + 1;
+      } else if (mode == "learning") {
+        // In "Still learning" mode, cards you know leave the deck
+        deck.splice(index, 1);
+      } else {
+        index = index + 1;
+      }
+      if (index >= deck.length) {
+        index = 0;
+      }
+      showTermList();
+      showCard();
+    }
+
+    // Study every card, or only the ones you don't know yet
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("modeAll").classList.toggle("active", mode == "all");
+      document.getElementById("modeLearning").classList.toggle("active", mode == "learning");
+      buildDeck();
+      showCard();
+    }
+
+    // Forget which pile every card is in
+    function resetPiles() {
+      if (!confirm("Move every card back to New?")) {
+        return;
+      }
+      piles = {};
+      savePiles(setId, piles);
+      showTermList();
+      setMode(mode);
+    }
+
+    // Mix up the order of the cards
     function shuffle() {
-      for (var i = questions.length - 1; i > 0; i--) {
+      for (var i = deck.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1));
-        var tempQuestion = questions[i];
-        var tempAnswer = answers[i];
-        questions[i] = questions[j];
-        answers[i] = answers[j];
-        questions[j] = tempQuestion;
-        answers[j] = tempAnswer;
+        var temp = deck[i];
+        deck[i] = deck[j];
+        deck[j] = temp;
       }
       index = 0;
       showCard();
@@ -195,7 +304,7 @@
       window.location.href = "index.html";
     }
 
-    // Keyboard shortcuts: Space flips, arrow keys move between cards
+    // Keyboard shortcuts: Space flips, arrow keys move, 1 and 2 sort the card into a pile
     document.addEventListener("keydown", function (event) {
       if (event.key == " ") {
         event.preventDefault();
@@ -204,6 +313,10 @@
         next();
       } else if (event.key == "ArrowLeft") {
         previous();
+      } else if (event.key == "1") {
+        markCard("learning");
+      } else if (event.key == "2") {
+        markCard("know");
       }
     });
 
@@ -225,18 +338,22 @@
 
       document.title = "Leaves - " + set.title;
       document.getElementById("setTitle").textContent = set.title;
-      document.getElementById("setDescription").textContent = set.description;
+      var description = set.description;
+      if (set.class_name) {
+        description = (description == "" ? "" : description + " · ") + "Class: " + set.class_name;
+      }
+      document.getElementById("setDescription").textContent = description;
 
       // You can only open your own sets, so you can always edit or delete this one
       document.getElementById("editLink").href = "edit.html?set=" + set.id;
       document.getElementById("editLink").hidden = false;
       document.getElementById("deleteButton").hidden = false;
+      document.getElementById("quizLink").href = "quiz.html?set=" + set.id;
 
-      for (var i = 0; i < set.cards.length; i++) {
-        questions.push(set.cards[i].question);
-        answers.push(set.cards[i].answer);
-      }
+      cards = set.cards;
+      piles = loadPiles(setId);
       showTermList();
+      buildDeck();
       showCard();
     }
     start();

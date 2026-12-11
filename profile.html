@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branches v1.2 - Profile</title>
+    <link rel="stylesheet" href="css/branches.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== TOP NAV BAR ===== -->
+    <nav class="navbar">
+        <a href="index.html"><img src="images/BranchesLogo.png" alt="Branches logo"></a>
+        <div class="nav-links">
+            <a href="about.html">About</a>
+            <a href="boards.html">Boards</a>
+            <a href="Leaves/index.html" class="nav-leaves"><img src="Leaves/images/LeavesLogo.png" alt="">Leaves</a>
+            <a id="navLogin" href="login.html">Log In</a>
+        </div>
+    </nav>
+
+  <!-- ===== HEADER: whose profile this is ===== -->
+    <header>
+        <h1 id="profileName">Profile</h1>
+        <p id="profileLevel">Loading...</p>
+    </header>
+
+    <div class="profile-page">
+        <!-- ===== POINTS AND LEVEL ===== -->
+        <main class="profile-card">
+            <div class="stat-row" id="statRow"></div>
+            <div class="level-bar"><div class="level-fill" id="levelFill"></div></div>
+            <p class="level-note" id="levelNote"></p>
+            <details class="points-help">
+                <summary>How do I earn points?</summary>
+                <ul>
+                    <li>Ask a question (not anonymously): <strong>+1</strong></li>
+                    <li>Answer a question: <strong>+2</strong></li>
+                    <li>Each upvote on your answers: <strong>+1</strong></li>
+                    <li>Your answer is picked as best: <strong>+5</strong></li>
+                </ul>
+            </details>
+        </main>
+
+        <!-- ===== BADGES ===== -->
+        <main class="profile-card">
+            <h2>Badges</h2>
+            <div class="badge-grid" id="badgeGrid"></div>
+        </main>
+
+        <!-- ===== REPORTS (only the admin sees this) ===== -->
+        <main class="profile-card" id="reportsCard" hidden>
+            <h2>Reports</h2>
+            <p class="intro">Questions and answers people flagged. Only you can see this.</p>
+            <div id="reportList"></div>
+        </main>
+
+        <!-- ===== QUESTIONS AND ANSWERS ===== -->
+        <main class="profile-card">
+            <h2 id="questionsTitle">Questions</h2>
+            <ul class="activity-list" id="questionList"></ul>
+        </main>
+
+        <main class="profile-card">
+            <h2 id="answersTitle">Answers</h2>
+            <ul class="activity-list" id="answerList"></ul>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/db.js"></script>
+    <script src="js/questions.js"></script>
+    <script>
+      // profile.html shows your own profile. profile.html?user=tad shows tad's.
+
+      function makeElement(tag, className, text) {
+        var element = document.createElement(tag);
+        if (className != "") {
+          element.className = className;
+        }
+        if (text != "") {
+          element.textContent = text;
+        }
+        return element;
+      }
+
+      // A link to a question on its board
+      function questionLink(post) {
+        return "boards.html?board=" + encodeURIComponent(post.className) + "#" + post.id;
+      }
+
+      // One number in the row of stats at the top
+      function addStat(number, label) {
+        var box = makeElement("div", "stat", "");
+        box.appendChild(makeElement("strong", "", String(number)));
+        box.appendChild(makeElement("span", "", label));
+        document.getElementById("statRow").appendChild(box);
+      }
+
+      function showStats(name, s) {
+        var info = levelFor(s.points);
+        document.title = "Branches v1.2 - " + name;
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profileLevel").textContent = info.level.icon + " " + info.level.name + " · " + s.points + " points";
+
+        addStat(s.points, "Points");
+        addStat(s.answers, "Answers");
+        addStat(s.upvotes, "Upvotes");
+        addStat(s.best, "Best answers");
+        addStat(s.questions, "Questions");
+
+        // How far to the next level
+        var note = document.getElementById("levelNote");
+        var fill = document.getElementById("levelFill");
+        if (info.next == null) {
+          fill.style.width = "100%";
+          note.textContent = "Top level reached. You're a whole forest!";
+        } else {
+          var progress = (s.points - info.level.min) / (info.next.min - info.level.min);
+          fill.style.width = Math.round(progress * 100) + "%";
+          note.textContent = (info.next.min - s.points) + " more points to " + info.next.icon + " " + info.next.name;
+        }
+      }
+
+      function showBadges(s) {
+        var grid = document.getElementById("badgeGrid");
+        for (var i = 0; i < BADGES.length; i++) {
+          var earned = BADGES[i].earned(s);
+          var badge = makeElement("div", earned ? "badge earned" : "badge", "");
+          badge.appendChild(makeElement("span", "badge-icon", BADGES[i].icon));
+          badge.appendChild(makeElement("strong", "", BADGES[i].name));
+          badge.appendChild(makeElement("span", "badge-about", earned ? "Earned!" : BADGES[i].about));
+          grid.appendChild(badge);
+        }
+      }
+
+      // Their questions and answers, newest first
+      function showActivity(posts, ownerId, isMe) {
+        var questions = [];
+        var answers = [];
+        for (var i = 0; i < posts.length; i++) {
+          var post = posts[i];
+          // Anonymous questions only show on your own profile
+          if (post.owner == ownerId && (isMe || post.author != "Anonymous")) {
+            questions.push(post);
+          }
+          for (var j = 0; j < post.answers.length; j++) {
+            if (post.answers[j].owner == ownerId) {
+              answers.push({ post: post, answer: post.answers[j] });
+            }
+          }
+        }
+        questions.sort(function (a, b) { return b.time - a.time; });
+        answers.sort(function (a, b) { return b.answer.time - a.answer.time; });
+
+        document.getElementById("questionsTitle").textContent = "Questions (" + questions.length + ")";
+        var questionList = document.getElementById("questionList");
+        for (var q = 0; q < questions.length; q++) {
+          var item = document.createElement("li");
+          var link = makeElement("a", "", questions[q].title);
+          link.href = questionLink(questions[q]);
+          item.appendChild(link);
+          if (questions[q].bestAnswer != null) {
+            item.appendChild(makeElement("span", "solved-badge", "✓ Solved"));
+          }
+          var details = questions[q].className + " · " + questions[q].answers.length +
+            (questions[q].answers.length == 1 ? " answer" : " answers") + " · " + timeAgo(questions[q].time);
+          if (questions[q].author == "Anonymous") {
+            details = details + " · posted anonymously (only you see this)";
+          }
+          item.appendChild(makeElement("p", "meta", details));
+          questionList.appendChild(item);
+        }
+        if (questions.length == 0) {
+          questionList.appendChild(makeElement("li", "empty", "No questions yet."));
+        }
+
+        document.getElementById("answersTitle").textContent = "Answers (" + answers.length + ")";
+        var answerList = document.getElementById("answerList");
+        for (var a = 0; a < answers.length; a++) {
+          var row = document.createElement("li");
+          var questionTitle = makeElement("a", "", "On: " + answers[a].post.title);
+          questionTitle.href = questionLink(answers[a].post);
+          row.appendChild(questionTitle);
+          if (answers[a].answer.id == answers[a].post.bestAnswer) {
+            row.appendChild(makeElement("span", "solved-badge", "✓ Best answer"));
+          }
+          var body = answers[a].answer.body;
+          row.appendChild(makeElement("p", "snippet", body.length > 200 ? body.substring(0, 200) + "..." : body));
+          row.appendChild(makeElement("p", "meta", "▲ " + answers[a].answer.votes + " · " + timeAgo(answers[a].answer.time)));
+          answerList.appendChild(row);
+        }
+        if (answers.length == 0) {
+          answerList.appendChild(makeElement("li", "empty", "No answers yet."));
+        }
+      }
+
+      // Admin only: the list of reports, with buttons to dismiss them or delete what was reported
+      async function showReports(posts, names) {
+        var reports;
+        try {
+          reports = await loadReports();
+        } catch (problem) {
+          return;
+        }
+        document.getElementById("reportsCard").hidden = false;
+        var list = document.getElementById("reportList");
+        list.innerHTML = "";
+        if (reports.length == 0) {
+          list.appendChild(makeElement("p", "empty", "No reports. All clear!"));
+          return;
+        }
+        for (var i = 0; i < reports.length; i++) {
+          list.appendChild(makeReport(reports[i], names));
+        }
+      }
+
+      function makeReport(r, names) {
+        var box = makeElement("div", "report", "");
+        var what = (r.answer_id == null ? "Question" : "Answer");
+        box.appendChild(makeElement("span", "report-kind", what));
+        var title = makeElement("a", "", r.posts == null ? "(deleted question)" : r.posts.title);
+        if (r.posts != null) {
+          title.href = "boards.html?board=" + encodeURIComponent(r.posts.class_name) + "#q" + r.post_id;
+        }
+        box.appendChild(title);
+        if (r.answers != null) {
+          box.appendChild(makeElement("p", "snippet", r.answers.author + ": " + r.answers.body));
+        }
+        var reporter = (names[r.reporter] == undefined ? "someone" : names[r.reporter]);
+        box.appendChild(makeElement("p", "meta", "Reason: " + r.reason + " · reported by " + reporter + " · " + timeAgo(Date.parse(r.created_at))));
+
+        var tools = makeElement("div", "tools", "");
+        var dismiss = makeElement("button", "tool-button", "Dismiss");
+        dismiss.type = "button";
+        dismiss.onclick = async function () {
+          try {
+            await dismissReport(r.id);
+          } catch (problem) {
+            alert("Could not dismiss the report. Try again.");
+            return;
+          }
+          box.remove();
+        };
+        tools.appendChild(dismiss);
+
+        var remove = makeElement("button", "tool-button danger", "Delete " + what.toLowerCase());
+        remove.type = "button";
+        remove.onclick = async function () {
+          if (!confirm("Delete this " + what.toLowerCase() + "? This cannot be undone.")) {
+            return;
+          }
+          try {
+            if (r.answer_id == null) {
+              await deletePost(r.post_id);
+            } else {
+              await deleteAnswer(r.answer_id);
+            }
+          } catch (problem) {
+            alert("Could not delete it. Try again.");
+            return;
+          }
+          // Deleting it also deletes its reports
+          box.remove();
+        };
+        tools.appendChild(remove);
+        box.appendChild(tools);
+        return box;
+      }
+
+      async function start() {
+        var wanted = new URLSearchParams(window.location.search).get("user");
+        var posts;
+        var names;
+        var me;
+        try {
+          posts = await loadPosts();
+          names = await loadUsernames();
+          me = await myUserId();
+        } catch (problem) {
+          document.getElementById("profileLevel").textContent = "Could not load this profile. Refresh to try again.";
+          return;
+        }
+
+        // Find the account: yours, or the one whose username matches the link
+        var ownerId = null;
+        var name = "";
+        if (wanted == null || wanted.toLowerCase() == currentUser().toLowerCase()) {
+          ownerId = me;
+          name = currentUser();
+        } else {
+          for (var id in names) {
+            if (names[id].toLowerCase() == wanted.toLowerCase()) {
+              ownerId = id;
+              name = names[id];
+            }
+          }
+        }
+        if (ownerId == null) {
+          document.getElementById("profileName").textContent = "Profile not found";
+          document.getElementById("profileLevel").textContent = "There is no account named " + wanted + ".";
+          return;
+        }
+
+        var all = computeStats(posts);
+        var s = all[ownerId];
+        if (s == undefined) {
+          s = { questions: 0, answers: 0, upvotes: 0, best: 0, points: 0 };
+        }
+        var isMe = (ownerId == me);
+        showStats(name, s);
+        showBadges(s);
+        showActivity(posts, ownerId, isMe);
+        if (isMe && isAdmin()) {
+          showReports(posts, names);
+        }
+      }
+      start();
+    </script>
+
+</body>
+</html>

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Leaves - Create Set</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="../js/theme.js"></script>
 </head>
 <body>
 
@@ -40,6 +41,10 @@
         <label for="descriptionInput">Description (optional)</label>
         <input type="text" id="descriptionInput" maxlength="500" placeholder="What is this set about?">
 
+        <label for="classInput">Class (optional)</label>
+        <input type="text" id="classInput" maxlength="100" placeholder="Like Biology. Your set shows up on that class's Branches board.">
+        <p id="fromQuestionNote" class="from-question" hidden></p>
+
         <!-- ===== THE CARDS ===== -->
         <div id="cardRows"></div>
         <button type="button" class="add-card" onclick="addRow('', '', null)">+ Add Card</button>
@@ -59,9 +64,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/db.js"></script>
+  <script src="../js/questions.js"></script>
   <script src="js/cards.js"></script>
   <script>
     // edit.html makes a new set. edit.html?set=7 edits set 7.
+    // edit.html?class=Biology starts a new set for that class.
+    // edit.html?question=12 starts a new set from question 12 on the Boards.
     var setId = pageParam("set");
     // ids of saved cards that were removed while editing, so they can be deleted when you save
     var removedIds = [];
@@ -116,6 +124,7 @@
 
       var title = document.getElementById("titleInput").value.trim();
       var description = document.getElementById("descriptionInput").value.trim();
+      var className = document.getElementById("classInput").value.trim();
       if (title == "") {
         alert("Give your set a title.");
         return;
@@ -150,7 +159,7 @@
       button.disabled = true;
       button.textContent = "Saving...";
       try {
-        var savedId = await saveSet(setId, title, description, cards, removedIds.concat(emptySavedIds));
+        var savedId = await saveSet(setId, title, description, className, cards, removedIds.concat(emptySavedIds));
         window.location.href = "study.html?set=" + savedId;
       } catch (problem) {
         alert("Could not save your set. Try again.");
@@ -175,17 +184,61 @@
       }
       document.getElementById("titleInput").value = set.title;
       document.getElementById("descriptionInput").value = set.description;
+      document.getElementById("classInput").value = (set.class_name == null ? "" : set.class_name);
       for (var i = 0; i < set.cards.length; i++) {
         addRow(set.cards[i].question, set.cards[i].answer, set.cards[i].id);
       }
     }
 
+    // Start a new set from a question on the Boards: the question is the term,
+    // and the best (or most upvoted) answer is the definition
+    async function loadFromQuestion(questionId) {
+      var post;
+      try {
+        post = await loadPost(questionId);
+      } catch (problem) {
+        post = null;
+      }
+      if (post == null) {
+        addRow("", "", null);
+        addRow("", "", null);
+        addRow("", "", null);
+        return;
+      }
+      document.getElementById("titleInput").value = (post.className + " - " + post.title).substring(0, 100);
+      document.getElementById("descriptionInput").value = (post.unit + " question from the " + post.className + " board").substring(0, 500);
+      document.getElementById("classInput").value = post.className;
+
+      var definition = "";
+      if (post.answers.length > 0) {
+        definition = post.answers[0].body.substring(0, 1000);
+      }
+      addRow(post.title.substring(0, 1000), definition, null);
+      addRow("", "", null);
+      addRow("", "", null);
+
+      var note = document.getElementById("fromQuestionNote");
+      note.textContent = (post.answers.length == 0)
+        ? "Made from \"" + post.title + "\". It has no answers yet, so write the definition yourself."
+        : "Made from \"" + post.title + "\" using its " + (post.bestAnswer != null ? "best" : "top") + " answer. Change anything you like.";
+      note.hidden = false;
+    }
+
     if (setId == null) {
-      // A new set starts with three empty cards, like Quizlet
       document.getElementById("createNav").setAttribute("aria-current", "page");
-      addRow("", "", null);
-      addRow("", "", null);
-      addRow("", "", null);
+      var classParam = pageParam("class");
+      if (classParam != null) {
+        document.getElementById("classInput").value = classParam;
+      }
+      var questionParam = pageParam("question");
+      if (questionParam != null) {
+        loadFromQuestion(questionParam);
+      } else {
+        // A new set starts with three empty cards, like Quizlet
+        addRow("", "", null);
+        addRow("", "", null);
+        addRow("", "", null);
+      }
       document.getElementById("titleInput").focus();
     } else {
       document.title = "Leaves - Edit Set";

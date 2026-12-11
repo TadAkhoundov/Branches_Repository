@@ -3,40 +3,91 @@
 // Talking to the database takes a moment, so these functions are "async": call them with await.
 
 // Each question is an object like this:
-// { id, dbId, className, unit, grade, title, body, author, time, answers: [ { author, body, time } ] }
+// { id, dbId, owner, mine, className, unit, grade, title, body, author, time, bestAnswer,
+//   answers: [ { id, owner, mine, author, body, time, votes, myVote } ] }
+// owner is the database id of the account that posted it; mine is true if that is you.
+// bestAnswer is the id of the answer the asker picked as best, or null.
+
+// What to ask the database for: every question, its answers, and who upvoted each answer
+var POST_COLUMNS = "*, answers(*, votes(voter))";
+
+// Turn one row from the database into a question object
+function convertPost(row, me) {
+  var answers = [];
+  for (var j = 0; j < row.answers.length; j++) {
+    var a = row.answers[j];
+    var votes = (a.votes == undefined ? [] : a.votes);
+    var myVote = false;
+    for (var k = 0; k < votes.length; k++) {
+      if (votes[k].voter == me) {
+        myVote = true;
+      }
+    }
+    answers.push({
+      id: a.id,
+      owner: a.owner,
+      mine: (me != null && a.owner == me),
+      author: a.author,
+      body: a.body,
+      time: Date.parse(a.created_at),
+      votes: votes.length,
+      myVote: myVote
+    });
+  }
+  var post = {
+    id: "q" + row.id,
+    dbId: row.id,
+    owner: row.owner,
+    mine: (me != null && row.owner == me),
+    className: row.class_name,
+    unit: row.unit,
+    grade: row.grade,
+    title: row.title,
+    body: row.body,
+    author: row.author,
+    time: Date.parse(row.created_at),
+    bestAnswer: (row.best_answer == undefined ? null : row.best_answer),
+    answers: answers
+  };
+  sortAnswers(post);
+  return post;
+}
+
+// Put a question's answers in order: the best answer first, then most upvotes, then oldest
+function sortAnswers(post) {
+  post.answers.sort(function (a, b) {
+    if (a.id == post.bestAnswer) { return -1; }
+    if (b.id == post.bestAnswer) { return 1; }
+    if (a.votes != b.votes) { return b.votes - a.votes; }
+    return a.time - b.time;
+  });
+}
 
 // Load every question (and its answers) from the database
 async function loadPosts() {
-  var result = await db.from("posts").select("*, answers(*)");
+  var me = await myUserId();
+  var result = await db.from("posts").select(POST_COLUMNS);
   if (result.error) {
     throw result.error;
   }
   var posts = [];
   for (var i = 0; i < result.data.length; i++) {
-    var row = result.data[i];
-    var answers = [];
-    for (var j = 0; j < row.answers.length; j++) {
-      answers.push({
-        author: row.answers[j].author,
-        body: row.answers[j].body,
-        time: Date.parse(row.answers[j].created_at)
-      });
-    }
-    answers.sort(function (a, b) { return a.time - b.time; });
-    posts.push({
-      id: "q" + row.id,
-      dbId: row.id,
-      className: row.class_name,
-      unit: row.unit,
-      grade: row.grade,
-      title: row.title,
-      body: row.body,
-      author: row.author,
-      time: Date.parse(row.created_at),
-      answers: answers
-    });
+    posts.push(convertPost(result.data[i], me));
   }
   return posts;
+}
+
+// Load one question by its database id, or null if it is not there
+async function loadPost(dbId) {
+  var me = await myUserId();
+  var result = await db.from("posts").select(POST_COLUMNS).eq("id", dbId).maybeSingle();
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.data == null) {
+    return null;
+  }
+  return convertPost(result.data, me);
 }
 
 // Save one new question and give back its id (like "q12")
@@ -73,6 +124,175 @@ async function deletePost(dbId) {
   if (result.error) {
     throw result.error;
   }
+}
+
+// Remove one answer (the database only lets the admin do this)
+async function deleteAnswer(answerId) {
+  var result = await db.from("answers").delete().eq("id", answerId);
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// ===== Upvotes and best answers =====
+
+// Upvote an answer
+async function addVote(answerId) {
+  var result = await db.from("votes").insert({ answer_id: answerId });
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// Take back your upvote (the database only lets you remove your own)
+async function removeVote(answerId) {
+  var result = await db.from("votes").delete().eq("answer_id", answerId);
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// Mark an answer as the best one for a question (answerId null takes it away).
+// Only the person who asked can do this.
+async function setBestAnswer(postDbId, answerId) {
+  var result = await db.from("posts").update({ best_answer: answerId }).eq("id", postDbId).select("id");
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.data.length == 0) {
+    throw new Error("Only the person who asked can pick the best answer.");
+  }
+}
+
+// ===== Reports =====
+
+// Flag a question (answerId null) or one of its answers for the admin to look at
+async function reportContent(postDbId, answerId, reason) {
+  var result = await db.from("reports").insert({ post_id: postDbId, answer_id: answerId, reason: reason });
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// Every report, newest first (only the admin can see them)
+async function loadReports() {
+  var result = await db.from("reports")
+    .select("id, post_id, answer_id, reason, reporter, created_at, posts(title, class_name), answers(body, author)")
+    .order("created_at", { ascending: false });
+  if (result.error) {
+    throw result.error;
+  }
+  return result.data;
+}
+
+// Remove a report without deleting what was reported
+async function dismissReport(reportId) {
+  var result = await db.from("reports").delete().eq("id", reportId);
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// ===== Usernames, points, and badges =====
+
+// Every account's username, as an object like { "<account id>": "tad" }.
+// Gives back an empty object if the usernames cannot be loaded.
+async function loadUsernames() {
+  var names = {};
+  var result = await db.from("profiles").select("id, username");
+  if (result.error) {
+    return names;
+  }
+  for (var i = 0; i < result.data.length; i++) {
+    names[result.data[i].id] = result.data[i].username;
+  }
+  return names;
+}
+
+// How to earn points
+var POINTS_PER_QUESTION = 1;
+var POINTS_PER_ANSWER = 2;
+var POINTS_PER_UPVOTE = 1;
+var POINTS_PER_BEST_ANSWER = 5;
+
+// Count what every account has done, as an object like
+// { "<account id>": { questions, answers, upvotes, best, points } }
+function computeStats(posts) {
+  var stats = {};
+  function statsFor(owner) {
+    if (stats[owner] == undefined) {
+      stats[owner] = { questions: 0, answers: 0, upvotes: 0, best: 0, points: 0 };
+    }
+    return stats[owner];
+  }
+
+  for (var i = 0; i < posts.length; i++) {
+    var post = posts[i];
+    // Anonymous questions do not count, so nobody can tell who asked them
+    if (post.owner != null && post.author != "Anonymous") {
+      statsFor(post.owner).questions = statsFor(post.owner).questions + 1;
+    }
+    for (var j = 0; j < post.answers.length; j++) {
+      var answer = post.answers[j];
+      if (answer.owner == null) {
+        continue;
+      }
+      var s = statsFor(answer.owner);
+      s.answers = s.answers + 1;
+      s.upvotes = s.upvotes + answer.votes;
+      // Picking your own answer to your own question does not count
+      if (answer.id == post.bestAnswer && answer.owner != post.owner) {
+        s.best = s.best + 1;
+      }
+    }
+  }
+
+  for (var owner in stats) {
+    var t = stats[owner];
+    t.points = t.questions * POINTS_PER_QUESTION + t.answers * POINTS_PER_ANSWER +
+      t.upvotes * POINTS_PER_UPVOTE + t.best * POINTS_PER_BEST_ANSWER;
+  }
+  return stats;
+}
+
+// Levels go up as you earn points, from a seed to a whole forest
+var LEVELS = [
+  { name: "Seed", icon: "🌰", min: 0 },
+  { name: "Sprout", icon: "🌱", min: 10 },
+  { name: "Sapling", icon: "🌿", min: 25 },
+  { name: "Branch", icon: "🪴", min: 50 },
+  { name: "Tree", icon: "🌳", min: 100 },
+  { name: "Forest", icon: "🌲", min: 250 }
+];
+
+// The level for a number of points, plus the next level (null at the top)
+function levelFor(points) {
+  var level = LEVELS[0];
+  var next = null;
+  for (var i = 0; i < LEVELS.length; i++) {
+    if (points >= LEVELS[i].min) {
+      level = LEVELS[i];
+      next = (i + 1 < LEVELS.length ? LEVELS[i + 1] : null);
+    }
+  }
+  return { level: level, next: next };
+}
+
+// Badges, and the rule for earning each one
+var BADGES = [
+  { name: "First Answer", icon: "💬", about: "Answer a question", earned: function (s) { return s.answers >= 1; } },
+  { name: "Helper", icon: "🤝", about: "Answer 10 questions", earned: function (s) { return s.answers >= 10; } },
+  { name: "Super Helper", icon: "🦸", about: "Answer 50 questions", earned: function (s) { return s.answers >= 50; } },
+  { name: "Liked", icon: "👍", about: "Get 5 upvotes", earned: function (s) { return s.upvotes >= 5; } },
+  { name: "Crowd Favorite", icon: "🔥", about: "Get 25 upvotes", earned: function (s) { return s.upvotes >= 25; } },
+  { name: "Problem Solver", icon: "✅", about: "Have an answer picked as best", earned: function (s) { return s.best >= 1; } },
+  { name: "Expert", icon: "🎓", about: "Have 5 answers picked as best", earned: function (s) { return s.best >= 5; } },
+  { name: "Curious", icon: "❓", about: "Ask 5 questions", earned: function (s) { return s.questions >= 5; } }
+];
+
+// A profile page link for a username
+function profileLink(username, folderUp) {
+  return (folderUp ? "../" : "") + "profile.html?user=" + encodeURIComponent(username);
 }
 
 // Turn a saved time into words like "5 min ago"
@@ -171,6 +391,18 @@ function updateNavLogin() {
   var link = document.getElementById("navLogin");
   if (link == null) {
     return;
+  }
+  // "My Profile" button just before Log Out
+  if (document.getElementById("navProfile") == null) {
+    var profile = document.createElement("a");
+    profile.id = "navProfile";
+    profile.href = "profile.html";
+    profile.textContent = "My Profile";
+    if (/\/profile(\.html)?$/i.test(window.location.pathname) &&
+        new URLSearchParams(window.location.search).get("user") == null) {
+      profile.setAttribute("aria-current", "page");
+    }
+    link.parentNode.insertBefore(profile, link);
   }
   link.textContent = "Log Out (" + user + ")";
   link.removeAttribute("aria-current");
