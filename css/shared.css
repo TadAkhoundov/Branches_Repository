@@ -217,24 +217,49 @@ summary:focus-visible {
     object-fit: cover;
 }
 
-/* Phones: logo and account on the first row, page links on a second row */
+/* Phones: a slim first row (logo left, buttons right) and the page links as
+   tabs that stretch across the whole second row, with a green line under the page you're on */
 @media (max-width: 720px) {
     .navbar {
         flex-wrap: wrap;
-        gap: 6px 12px;
-        padding: 8px 12px;
+        gap: 0 10px;
+        min-height: 0;
+        padding: 8px 14px 0;
+    }
+
+    .navbar img {
+        height: 32px;
+    }
+
+    .navbar .logo img {
+        height: 28px;
     }
 
     .nav-links {
         order: 3;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
+        width: calc(100% + 28px);
+        margin: 8px -14px 0;
+        gap: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .nav-links a {
-        padding: 6px 10px;
+        flex: 1;
+        justify-content: center;
+        padding: 11px 4px 9px;
         font-size: 14px;
+        white-space: nowrap;
+        border-radius: 0;
+        border-bottom: 3px solid transparent;
+    }
+
+    .nav-links a:hover {
+        background-color: transparent;
+    }
+
+    .nav-links a[aria-current="page"] {
+        background-color: transparent;
+        border-bottom-color: #a6d14a;
     }
 
     .nav-actions {
@@ -356,10 +381,6 @@ textarea:focus {
 
 /* Small phones: the account button is just your picture circle, so the whole top row fits on one line */
 @media (max-width: 480px) {
-    .navbar {
-        gap: 6px 8px;
-    }
-
     .nav-actions {
         gap: 6px;
     }
