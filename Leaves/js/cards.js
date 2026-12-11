@@ -140,22 +140,23 @@ function countPiles(cards, piles) {
   return counts;
 }
 
-// Add "My Profile" to the Leaves nav bar (or "Log In" if nobody is logged in).
+// Add "My Profile" to the right side of the Leaves nav bar (or "Log In" if nobody is logged in).
 // Logging out is done from the profile page.
 function addNavLogin() {
-  var navLinks = document.querySelector(".nav-links");
-  if (navLinks == null) {
+  var navRight = document.querySelector(".nav-actions");
+  if (navRight == null) {
     return;
   }
   var link = document.createElement("a");
+  link.className = "nav-account";
   if (currentUser() == "") {
     link.textContent = "Log In";
     link.href = "../login.html";
   } else {
-    link.textContent = "My Profile";
+    showProfileLink(link);
     link.href = "../profile.html";
   }
-  navLinks.insertBefore(link, navLinks.querySelector(".back-link"));
+  navRight.appendChild(link);
 }
 
 document.addEventListener("DOMContentLoaded", addNavLogin);

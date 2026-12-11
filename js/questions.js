@@ -502,7 +502,7 @@ function updateNavLogin() {
   if (link == null) {
     return;
   }
-  link.textContent = "My Profile";
+  showProfileLink(link);
   link.href = "profile.html";
   link.removeAttribute("aria-current");
   if (/\/profile(\.html)?$/i.test(window.location.pathname) &&

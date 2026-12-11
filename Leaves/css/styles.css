@@ -3,91 +3,13 @@
 /* Whole page */
 body {
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: inherit;
   background-color: lightgrey;
   color: black;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   box-shadow: inset 0 0 0 2px darkgrey;
-}
-
-/* Top bar: logos on the left, buttons on the right */
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  background-color: #006666;
-  padding: 8px 20px;
-  border: 2px solid #004d4d;
-}
-
-/* Leaves logo in the top left */
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.logo {
-  display: flex;
-  flex-direction: column; /* puts the title under the logo */
-  align-items: center;
-  gap: 2px;
-  color: #7fb519; /* leaf green, like the BRANCHES text under its logo */
-  font-family: Arial, sans-serif;
-  font-size: 9px; /* matches the BRANCHES text in the Branches logo */
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.logo img {
-  height: 44px;
-  display: block;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-}
-
-.nav-links a {
-  margin-left: 10px;
-  padding: 6px 14px;
-  background-color: teal;
-  color: white;
-  text-decoration: none;
-  border-radius: 6px;
-}
-
-.nav-links a:hover {
-  filter: brightness(1.1);
-}
-
-/* Button being pressed, and the button for the page you are on */
-.nav-links a:active,
-.nav-links a[aria-current="page"] {
-  background-color: lightgrey;
-  color: teal;
-}
-
-/* "Back to Branches" button: outlined so it looks different from the Leaves pages */
-.nav-links a.back-link {
-  margin-left: 18px;
-  background-color: transparent;
-  border: 1px solid #c5d64d;
-  color: #e8f2c8;
-}
-
-.nav-links a.back-link:hover {
-  background-color: #7fb519;
-  border-color: #7fb519;
-  color: white;
 }
 
 /* Page title area */
@@ -116,7 +38,7 @@ header .eyebrow {
   border: 1px solid #c5d64d;
   color: #e8f2c8;
   border-radius: 999px;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
@@ -243,7 +165,7 @@ main {
   position: absolute;
   top: 14px;
   left: 18px;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
@@ -277,7 +199,7 @@ main {
   color: white;
   border: 1px solid teal;
   border-radius: 6px;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 16px;
   text-decoration: none;
   cursor: pointer;
@@ -314,7 +236,7 @@ main {
   background: none;
   border: none;
   color: #4d7a0a;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 14px;
   text-decoration: underline;
   cursor: pointer;
@@ -339,7 +261,7 @@ kbd {
   border: 1px solid #cccccc;
   border-bottom-width: 2px;
   border-radius: 4px;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 12px;
 }
 
@@ -362,7 +284,7 @@ kbd {
   width: 100%;
   box-sizing: border-box;
   padding: 8px;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 16px;
   border: 1px solid darkgrey;
   border-radius: 6px;
@@ -419,7 +341,7 @@ main > h2 {
   color: teal;
   border: 1px solid teal;
   border-radius: 6px;
-  font-family: Georgia, serif;
+  font-family: inherit;
   cursor: pointer;
 }
 
@@ -453,10 +375,6 @@ footer a:hover {
 
 /* Small screens: smaller card text and stacked nav */
 @media (max-width: 600px) {
-  .navbar {
-    justify-content: center;
-  }
-
   .face p {
     font-size: 19px;
   }
@@ -473,25 +391,6 @@ footer a:hover {
 
 /* ===== Phones ===== */
 @media (max-width: 600px) {
-  /* Logo on top, buttons centered under it */
-  .navbar {
-    flex-direction: column;
-    padding: 8px 10px;
-  }
-
-  .nav-links {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .nav-links a,
-  .nav-links a.back-link {
-    margin-left: 0;
-    padding: 6px 10px;
-    font-size: 14px;
-  }
-
   header {
     padding: 14px 12px;
   }
@@ -602,7 +501,7 @@ footer a:hover {
   background-color: #e6f2f2;
   color: #006666;
   border-radius: 999px;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 12px;
   font-weight: bold;
 }
@@ -676,7 +575,7 @@ footer a:hover {
   width: 100%;
   box-sizing: border-box;
   padding: 8px;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 16px;
   border: 1px solid darkgrey;
   border-radius: 6px;
@@ -715,7 +614,7 @@ footer a:hover {
 }
 
 .card-number {
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-weight: bold;
   color: #006666;
 }
@@ -727,7 +626,7 @@ footer a:hover {
 
 .card-row-fields label {
   flex: 1;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1px;
@@ -749,7 +648,7 @@ footer a:hover {
   color: #a33;
   border: 1px solid #d9b3b3;
   border-radius: 6px;
-  font-family: Georgia, serif;
+  font-family: inherit;
   cursor: pointer;
 }
 
@@ -766,7 +665,7 @@ footer a:hover {
   color: teal;
   border: 2px dashed #9cc;
   border-radius: 8px;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 16px;
   cursor: pointer;
 }
@@ -807,39 +706,6 @@ footer a:hover {
 
 /* ===== v1.2: piles, quiz, classes, dark mode ===== */
 
-/* Moon / sun button at the end of the nav bar */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 10px;
-  padding: 6px 12px;
-  background-color: #004d4d;
-  color: white;
-  border: 1px solid #4d9999;
-  border-radius: 6px;
-  font-family: Georgia, serif;
-  font-size: 15px;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
-}
-
-.theme-toggle svg {
-  display: block;
-  flex-shrink: 0;
-}
-
-.theme-toggle:hover {
-  background-color: teal;
-  border-color: #7fd1d1;
-}
-
-.theme-toggle:focus-visible {
-  outline: 2px solid #c5d64d;
-  outline-offset: 2px;
-}
-
 /* Class name on a set tile */
 .class-tag {
   display: inline-block;
@@ -848,7 +714,7 @@ footer a:hover {
   background-color: #f1f7e3;
   color: #4d7a0a;
   border-radius: 999px;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 12px;
   font-weight: bold;
 }
@@ -907,7 +773,7 @@ footer a:hover {
   background-color: white;
   color: teal;
   border: 1px solid teal;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 14px;
   cursor: pointer;
 }
@@ -1014,7 +880,7 @@ footer a:hover {
   color: #222222;
   border: 2px solid lightgrey;
   border-radius: 8px;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 16px;
   text-align: left;
   overflow-wrap: anywhere;
@@ -1049,7 +915,7 @@ footer a:hover {
   background-color: #e6f2f2;
   color: #006666;
   border-radius: 50%;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 12px;
   font-weight: bold;
   text-align: center;
@@ -1255,10 +1121,6 @@ footer a:hover {
 }
 
 @media (max-width: 600px) {
-  .theme-toggle {
-    margin-left: 0;
-  }
-
   .quiz-term p {
     font-size: 19px;
   }

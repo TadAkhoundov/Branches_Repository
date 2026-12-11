@@ -3,20 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Branches v1.0 - Create Account</title>
+    <title>Create Account · Branches</title>
     <link rel="stylesheet" href="css/branches.css">
+    <link rel="stylesheet" href="css/shared.css">
     <script src="js/theme.js"></script>
 </head>
 <body>
 
   <!-- ===== TOP NAV BAR ===== -->
     <nav class="navbar">
-        <a href="index.html"><img src="images/BranchesLogo.png" alt="Branches logo"></a>
+        <a href="index.html" class="nav-logo"><img src="images/BranchesLogo.png" alt="Branches home"></a>
+        <!-- Main pages -->
         <div class="nav-links">
-            <a href="about.html">About</a>
+            <a href="index.html">Ask</a>
             <a href="boards.html">Boards</a>
             <a href="Leaves/index.html" class="nav-leaves"><img src="Leaves/images/LeavesLogo.png" alt="">Leaves</a>
-            <a id="navLogin" href="login.html">Log In</a>
+            <a href="about.html">About</a>
+        </div>
+        <!-- Right side: dark mode button (added by theme.js) and your account -->
+        <div class="nav-actions">
+            <a id="navLogin" class="nav-account" href="login.html">Log In</a>
         </div>
     </nav>
 
