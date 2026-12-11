@@ -353,3 +353,30 @@ textarea:focus {
 [data-theme="dark"] textarea {
     border-color: #3a4646;
 }
+
+/* Small phones: the account button is just your picture circle, so the whole top row fits on one line */
+@media (max-width: 480px) {
+    .navbar {
+        gap: 6px 8px;
+    }
+
+    .nav-actions {
+        gap: 6px;
+    }
+
+    .nav-account:has(.nav-initial) {
+        gap: 0;
+        padding: 3px;
+        font-size: 0; /* hides the words "My Profile" but screen readers still read them */
+    }
+
+    .nav-account .nav-initial {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+    }
+
+    .nav-actions a.back-link {
+        padding: 6px 8px;
+    }
+}

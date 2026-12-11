@@ -126,7 +126,7 @@
         '<div class="card-row-top"><span class="card-number"></span>' +
         '<button type="button" class="remove-card" title="Delete card">Delete</button></div>' +
         '<div class="card-row-fields">' +
-        '<label>Term<textarea class="term" rows="2" maxlength="1000"></textarea></label>' +
+        '<label>Term<textarea class="term" rows="1" maxlength="1000"></textarea></label>' +
         '<label>Definition<textarea class="definition" rows="2" maxlength="1000"></textarea></label>' +
         '</div>';
       row.querySelector(".term").value = question;
@@ -135,11 +135,34 @@
         removeRow(row);
       };
       document.getElementById("cardRows").appendChild(row);
+      fitToText(row.querySelector(".term"));
+      fitToText(row.querySelector(".definition"));
       numberRows();
       if (question == "" && id == null) {
         row.querySelector(".term").focus();
       }
     }
+
+    // Make a term or definition box as tall as its text, so nothing is hidden (handy on phones)
+    function fitToText(box) {
+      box.style.height = "auto";
+      box.style.height = (box.scrollHeight + 2) + "px";
+    }
+
+    // Grow the box while you type
+    document.addEventListener("input", function (event) {
+      if (event.target.matches(".card-row textarea")) {
+        fitToText(event.target);
+      }
+    });
+
+    // Re-fit every box when the screen changes size, like turning a phone sideways
+    window.addEventListener("resize", function () {
+      var boxes = document.querySelectorAll(".card-row textarea");
+      for (var i = 0; i < boxes.length; i++) {
+        fitToText(boxes[i]);
+      }
+    });
 
     // Take a card row off the page
     function removeRow(row) {

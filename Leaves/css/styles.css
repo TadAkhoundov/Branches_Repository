@@ -1279,3 +1279,59 @@ footer a:hover {
 [data-theme="dark"] .import-preview .missing {
   color: #ff8a9a;
 }
+
+/* ===== Phones: more room and bigger buttons ===== */
+@media (max-width: 600px) {
+  /* Less empty space around the white panel, so the cards get the width */
+  .layout {
+    padding: 10px;
+  }
+
+  main {
+    padding: 16px 14px;
+  }
+
+  .card-row {
+    padding: 10px 10px 12px;
+  }
+
+  /* Rows of buttons stretch across the screen, big enough to tap with a thumb */
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .buttons button,
+  .buttons .button-link {
+    flex: 1;
+    margin: 0;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .buttons [hidden] {
+    display: none;
+  }
+
+  /* Shuffle, Reset progress, Edit set, Delete set: a neat wrapped row of links */
+  .buttons.extra {
+    flex-wrap: wrap;
+    gap: 2px 18px;
+  }
+
+  .buttons.extra .text-button {
+    flex: 0 0 auto;
+    padding: 8px 2px;
+  }
+
+  .flashcard {
+    height: 240px;
+    margin: 16px auto;
+  }
+
+  /* Keyboard shortcuts don't matter on a phone */
+  .keys {
+    display: none;
+  }
+}
