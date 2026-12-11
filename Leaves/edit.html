@@ -212,6 +212,10 @@
         if (piece == "") {
           continue;
         }
+        // Skip date headings in notes, like "2026-11-30 - Monday", "12/1/2026", or "Tuesday"
+        if (isDateHeading(piece)) {
+          continue;
+        }
         // Only split at the FIRST separator, so definitions can still have commas, dashes, etc.
         var spot = separator == "" ? -1 : piece.indexOf(separator);
         if (spot == -1) {
@@ -233,10 +237,24 @@
       return cards;
     }
 
+    // True for a line that is only a date and/or a day of the week, like the headings in daily notes:
+    // "2026-11-30 - Monday", "Monday, Dec 1", "12/1/2026", "Dec. 1, 2026", or just "Tuesday"
+    function isDateHeading(line) {
+      var words = line.toLowerCase()
+        .replace(/\d{4}-\d{1,2}-\d{1,2}/g, " ")          // 2026-11-30
+        .replace(/\d{1,2}\/\d{1,2}(\/\d{2,4})?/g, " ")    // 12/1 or 12/1/2026
+        .replace(/\b(mon|tues?|wed|thu(rs?)?|fri|sat|sun)(day|nesday|urday)?\b\.?/g, " ")
+        .replace(/\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\b\.?/g, " ")
+        .replace(/\b\d{1,4}(st|nd|rd|th)?\b/g, " ")       // 1, 30th, 2026
+        .replace(/[\s,.\-–—()]+/g, "");
+      // Nothing left once the dates, days, and months are taken out, and it had a digit or a day name in it
+      return words == "" && /\d|day\b/i.test(line);
+    }
+
     // After pasting, guess which separators the text uses, like Quizlet does
     function guessSeparators() {
       var text = document.getElementById("importText").value;
-      var lines = text.split("\n").filter(function (line) { return line.trim() != ""; });
+      var lines = text.split("\n").filter(function (line) { return line.trim() != "" && !isDateHeading(line.trim()); });
       var termGuess = "comma";
       if (text.indexOf("\t") != -1) {
         termGuess = "tab";
