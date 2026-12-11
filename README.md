@@ -13,7 +13,7 @@ Branches is a website where students post questions they're stuck on and help ea
 - `about.html`: about the team
 - `extensions.html`: cards for each Branches extension (copy the template in the file to add one)
 - `profile.html`: Instagram-style profile with a round picture, name, grade, bio, points, level, badges, and your questions and answers (`profile.html?user=name` for someone else; the admin also sees reports here)
-- `Leaves/`: Leaves, a Branches extension for study card sets (`index.html` your sets, `study.html` flashcards for one set, `edit.html` create or edit a set, `quiz.html` multiple-choice quiz for one set)
+- `Leaves/`: Leaves, a Branches extension for study card sets (`index.html` your sets, `study.html` flashcards for one set, `edit.html` create or edit a set (with "Import from text" to paste notes and turn them into cards), `quiz.html` multiple-choice quiz for one set)
 - `Grove/`: Grove, a Branches extension with Lizardpoint-style map quizzes for AP Human Geography (`index.html` pick a region and mode, `play.html` the map quiz; `js/grove.js` has every country, capital, and region). Map shapes load from the world-atlas package on jsDelivr, so it needs internet. Best scores are saved in the browser.
 
 ## Styles
