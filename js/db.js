@@ -33,6 +33,16 @@ async function checkLogin() {
 
 checkLogin();
 
+// The database id of whoever is logged in, or null if nobody is.
+// Questions and answers save this id as their "owner", so it tells us which ones are yours.
+async function myUserId() {
+  var result = await db.auth.getSession();
+  if (result.data.session == null) {
+    return null;
+  }
+  return result.data.session.user.id;
+}
+
 // You have to be logged in to use most of Branches. Anyone who is not gets sent to the Log In page,
 // and after they log in they come back to the page they wanted.
 // The home page, About page, and Leaves "My Sets" page can be seen without an account;
@@ -84,16 +94,17 @@ function promptLogin(message) {
   var box = document.createElement("div");
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-modal", "true");
-  box.style.cssText = "background:white; border-radius:10px; padding:28px; max-width:380px; width:100%;" +
+  var dark = document.documentElement.getAttribute("data-theme") == "dark";
+  box.style.cssText = "background:" + (dark ? "#262b2b" : "white") + "; border-radius:10px; padding:28px; max-width:380px; width:100%;" +
     "text-align:center; font-family:Georgia, serif; box-shadow:0 8px 30px rgba(0,0,0,0.3);";
 
   var heading = document.createElement("h2");
   heading.textContent = "You need an account";
-  heading.style.cssText = "margin:0 0 10px; color:teal;";
+  heading.style.cssText = "margin:0 0 10px; color:" + (dark ? "#5fc4c4" : "teal") + ";";
 
   var text = document.createElement("p");
   text.textContent = message;
-  text.style.cssText = "margin:0 0 20px; color:#333333;";
+  text.style.cssText = "margin:0 0 20px; color:" + (dark ? "#dddddd" : "#333333") + ";";
 
   var buttonStyle = "display:block; padding:12px; margin-bottom:10px; border-radius:6px; font-size:17px;" +
     "font-weight:bold; text-decoration:none; border:2px solid teal;";

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Branches v1.1</title>
     <link rel="stylesheet" href="css/branches.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
    
@@ -532,6 +533,16 @@
 
     </div>
 
+  <!-- ===== LEADERBOARD: the students with the most points (shown when logged in) ===== -->
+    <div class="leaderboard-wrap" id="leaderboardWrap" hidden>
+        <section class="leaderboard">
+            <h2>🏆 Top Helpers</h2>
+            <p class="intro">Earn points by answering questions, getting upvotes, and having your answer picked as best.</p>
+            <ol id="leaderboardList"></ol>
+            <p class="leaderboard-me" id="leaderboardMe"></p>
+        </section>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
@@ -796,6 +807,68 @@
         }
       }
       showNameBox();
+
+      // ===== Leaderboard =====
+      // Sorts every account by points and shows the top 5
+      async function showLeaderboard() {
+        if (currentUser() == "") {
+          return;
+        }
+        var posts;
+        var names;
+        var me;
+        try {
+          posts = await loadPosts();
+          names = await loadUsernames();
+          me = await myUserId();
+        } catch (problem) {
+          return;
+        }
+        var stats = computeStats(posts);
+        var ranking = [];
+        for (var owner in stats) {
+          if (names[owner] != undefined && stats[owner].points > 0) {
+            ranking.push({ owner: owner, name: names[owner], points: stats[owner].points });
+          }
+        }
+        ranking.sort(function (a, b) { return b.points - a.points; });
+
+        var list = document.getElementById("leaderboardList");
+        var myPlace = -1;
+        for (var i = 0; i < ranking.length; i++) {
+          if (ranking[i].owner == me) {
+            myPlace = i;
+          }
+          if (i >= 5) {
+            continue;
+          }
+          var item = document.createElement("li");
+          if (ranking[i].owner == me) {
+            item.className = "me";
+          }
+          var link = document.createElement("a");
+          link.href = profileLink(ranking[i].name, false);
+          link.textContent = ranking[i].name;
+          var level = levelFor(ranking[i].points).level;
+          var points = document.createElement("span");
+          points.className = "points";
+          points.textContent = level.icon + " " + ranking[i].points + " pts";
+          item.appendChild(link);
+          item.appendChild(points);
+          list.appendChild(item);
+        }
+        if (ranking.length == 0) {
+          var none = document.createElement("li");
+          none.textContent = "Nobody has points yet. Answer a question to be first!";
+          list.appendChild(none);
+        }
+        var myPoints = (stats[me] == undefined ? 0 : stats[me].points);
+        document.getElementById("leaderboardMe").textContent = (myPlace == -1)
+          ? "You have " + myPoints + " points. Answer a question to get on the board!"
+          : "You're #" + (myPlace + 1) + " with " + myPoints + " points.";
+        document.getElementById("leaderboardWrap").hidden = false;
+      }
+      showLeaderboard();
     </script>
 
 </body>

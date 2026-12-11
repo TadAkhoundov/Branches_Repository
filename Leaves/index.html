@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Leaves - A Branches Extension</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="../js/theme.js"></script>
 </head>
 <body>
 
@@ -69,6 +70,12 @@
 
       tile.appendChild(title);
       tile.appendChild(count);
+      if (set.className) {
+        var classTag = document.createElement("span");
+        classTag.className = "class-tag";
+        classTag.textContent = set.className;
+        tile.appendChild(classTag);
+      }
       tile.appendChild(description);
       return tile;
     }

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaves - Quiz</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Leaves logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <span>Leaves</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">My Sets</a>
+      <a href="edit.html">+ Create Set</a>
+      <a href="../index.html" class="back-link">&larr; Branches</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER: the set's title ===== -->
+  <header>
+    <p class="eyebrow">Quiz</p>
+    <h1 id="setTitle">Loading...</h1>
+    <p>Pick the right definition for each term.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <p class="back-to-sets"><a id="backLink" href="index.html">&larr; Back to flashcards</a></p>
+
+      <!-- ===== ONE QUESTION AT A TIME ===== -->
+      <div id="quizArea">
+        <div class="study-top">
+          <h2>Question <span id="questionNumber">1</span></h2>
+          <span id="score" class="counter">Score: 0</span>
+        </div>
+        <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+
+        <div class="quiz-term">
+          <span class="face-label">Term</span>
+          <p id="termText">Loading...</p>
+        </div>
+        <div id="choices" class="choices"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <div class="buttons">
+          <button id="nextButton" onclick="nextQuestion()" hidden>Next &rarr;</button>
+        </div>
+        <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> pick an answer &nbsp;&middot;&nbsp; <kbd>Enter</kbd> next</p>
+      </div>
+
+      <!-- ===== RESULTS AT THE END ===== -->
+      <div id="results" class="results" hidden>
+        <h2>Your score</h2>
+        <p class="big-score" id="bigScore"></p>
+        <p id="resultMessage"></p>
+        <div class="buttons">
+          <button id="retryMissedButton" onclick="startQuiz(missed)">Retry missed</button>
+          <button class="secondary" onclick="startQuiz(cards)">Quiz again</button>
+          <a id="studyLink" class="button-link secondary-link" href="index.html">Back to flashcards</a>
+        </div>
+        <h2 class="terms-title" id="missedTitle">Ones you missed</h2>
+        <ul id="missedList" class="term-list"></ul>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Leaves is a study extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="js/cards.js"></script>
+  <script>
+    // quiz.html?set=7 quizzes you on set 7 with multiple choice questions
+    var setId = pageParam("set");
+    var cards = [];      // every card in the set
+    var piles = {};      // Know it / Still learning, shared with the study page
+    var quiz = [];       // the cards in this round, in a random order
+    var position = 0;    // which question we are on
+    var score = 0;
+    var missed = [];     // cards answered wrong this round
+    var answered = false;
+
+    // Mix up a list (a copy, so the original stays the same)
+    function shuffled(list) {
+      var copy = list.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    // Up to 4 choices: the right definition plus wrong ones from other cards
+    function makeChoices(card) {
+      var wrong = [];
+      var others = shuffled(cards);
+      for (var i = 0; i < others.length && wrong.length < 3; i++) {
+        var answer = others[i].answer;
+        if (answer != card.answer && wrong.indexOf(answer) == -1) {
+          wrong.push(answer);
+        }
+      }
+      return shuffled(wrong.concat([card.answer]));
+    }
+
+    function startQuiz(list) {
+      quiz = shuffled(list);
+      position = 0;
+      score = 0;
+      missed = [];
+      document.getElementById("results").hidden = true;
+      document.getElementById("quizArea").hidden = false;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      var card = quiz[position];
+      document.getElementById("questionNumber").textContent = (position + 1) + " of " + quiz.length;
+      document.getElementById("score").textContent = "Score: " + score;
+      document.getElementById("progressFill").style.width = (position / quiz.length * 100) + "%";
+      document.getElementById("termText").textContent = card.question;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextButton").hidden = true;
+
+      var box = document.getElementById("choices");
+      box.innerHTML = "";
+      var choices = makeChoices(card);
+      for (var i = 0; i < choices.length; i++) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        var number = document.createElement("span");
+        number.className = "choice-number";
+        number.textContent = i + 1;
+        button.appendChild(number);
+        button.appendChild(document.createTextNode(choices[i]));
+        button.dataset.answer = choices[i];
+        button.onclick = function () {
+          pick(this);
+        };
+        box.appendChild(button);
+      }
+    }
+
+    // Check the answer you clicked, color the choices, and update the card's pile
+    function pick(button) {
+      if (answered) {
+        return;
+      }
+      answered = true;
+      var card = quiz[position];
+      var right = (button.dataset.answer == card.answer);
+
+      var buttons = document.querySelectorAll(".choice");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+        if (buttons[i].dataset.answer == card.answer) {
+          buttons[i].classList.add("right");
+        }
+      }
+      var feedback = document.getElementById("feedback");
+      if (right) {
+        score = score + 1;
+        feedback.textContent = "Correct! 🎉";
+        feedback.className = "feedback right";
+        piles[card.id] = "know";
+      } else {
+        button.classList.add("wrong");
+        feedback.textContent = "Not quite. The right answer is highlighted in green.";
+        feedback.className = "feedback wrong";
+        missed.push(card);
+        piles[card.id] = "learning";
+      }
+      savePiles(setId, piles);
+      document.getElementById("score").textContent = "Score: " + score;
+      var next = document.getElementById("nextButton");
+      next.textContent = (position + 1 < quiz.length ? "Next →" : "See results");
+      next.hidden = false;
+      next.focus();
+    }
+
+    function nextQuestion() {
+      position = position + 1;
+      if (position < quiz.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("quizArea").hidden = true;
+      document.getElementById("results").hidden = false;
+      var percent = Math.round(score / quiz.length * 100);
+      document.getElementById("bigScore").textContent = score + " / " + quiz.length + " (" + percent + "%)";
+
+      var message;
+      if (percent == 100) {
+        message = "Perfect score! You know this set. 🌳";
+      } else if (percent >= 80) {
+        message = "Great job! Just a few to review.";
+      } else if (percent >= 50) {
+        message = "Good start. Retry the ones you missed.";
+      } else {
+        message = "Keep going! Study the flashcards, then try again.";
+      }
+      document.getElementById("resultMessage").textContent = message;
+
+      document.getElementById("retryMissedButton").hidden = (missed.length == 0);
+      document.getElementById("missedTitle").hidden = (missed.length == 0);
+      var list = document.getElementById("missedList");
+      list.innerHTML = "";
+      for (var i = 0; i < missed.length; i++) {
+        var item = document.createElement("li");
+        var term = document.createElement("strong");
+        term.textContent = missed[i].question;
+        var definition = document.createElement("span");
+        definition.textContent = missed[i].answer;
+        item.appendChild(term);
+        item.appendChild(definition);
+        list.appendChild(item);
+      }
+    }
+
+    // Keyboard: 1 to 4 picks a choice, Enter goes on
+    document.addEventListener("keydown", function (event) {
+      if (document.getElementById("quizArea").hidden) {
+        return;
+      }
+      var number = parseInt(event.key);
+      var buttons = document.querySelectorAll(".choice");
+      if (number >= 1 && number <= buttons.length) {
+        pick(buttons[number - 1]);
+      } else if (event.key == "Enter" && answered && document.activeElement.id != "nextButton") {
+        nextQuestion();
+      }
+    });
+
+    async function start() {
+      var set;
+      try {
+        set = await loadSet(setId);
+      } catch (problem) {
+        document.getElementById("setTitle").textContent = "Something went wrong";
+        document.getElementById("termText").textContent = "Could not load this set. Refresh to try again.";
+        return;
+      }
+      if (set == null) {
+        document.getElementById("setTitle").textContent = "Set not found";
+        document.getElementById("termText").textContent = "This set does not exist, or it is not yours.";
+        return;
+      }
+      document.title = "Leaves - Quiz: " + set.title;
+      document.getElementById("setTitle").textContent = set.title;
+      document.getElementById("backLink").href = "study.html?set=" + set.id;
+      document.getElementById("studyLink").href = "study.html?set=" + set.id;
+
+      cards = set.cards;
+      piles = loadPiles(setId);
+
+      // A quiz needs at least two different definitions to choose from
+      var definitions = [];
+      for (var i = 0; i < cards.length; i++) {
+        if (definitions.indexOf(cards[i].answer) == -1) {
+          definitions.push(cards[i].answer);
+        }
+      }
+      if (definitions.length < 2) {
+        document.getElementById("termText").textContent = "Add at least 2 cards with different definitions to take a quiz.";
+        return;
+      }
+      startQuiz(cards);
+    }
+    start();
+  </script>
+
+</body>
+</html>

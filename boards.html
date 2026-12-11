@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Branches v1.1 - Boards</title>
+    <title>Branches v1.2 - Boards</title>
     <link rel="stylesheet" href="css/branches.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
 
@@ -27,10 +28,20 @@
 
   <!-- ===== BOARDS: class list on the left, questions on the right ===== -->
     <div class="layout boards">
-        <aside class="board-list">
-            <h2>Classes</h2>
-            <ul id="boardList"></ul>
-        </aside>
+        <div class="board-side">
+            <aside class="board-list">
+                <h2>Classes</h2>
+                <ul id="boardList"></ul>
+            </aside>
+
+            <!-- Your Leaves card sets for the class that is open (filled in by the script) -->
+            <aside class="board-list board-leaves" id="leavesPanel" hidden>
+                <h2><img src="Leaves/images/LeavesLogo.png" alt=""> Leaves</h2>
+                <p class="side-note">Your card sets for this class</p>
+                <ul id="leavesList"></ul>
+                <a id="newSetLink" class="side-button" href="Leaves/edit.html">+ New set for this class</a>
+            </aside>
+        </div>
 
         <main>
             <div class="board-top">
@@ -42,11 +53,18 @@
                     </select>
                 </label>
             </div>
+
+            <!-- Search: shows only the questions that have every word you type -->
+            <div class="board-search">
+                <input type="search" id="searchInput" placeholder="Search questions..." aria-label="Search questions" autocomplete="off">
+            </div>
+
             <p class="intro" id="boardCount"></p>
             <div id="questionList"></div>
             <p class="empty" id="emptyMessage" hidden>
                 No questions here yet. <a href="index.html">Ask the first one!</a>
             </p>
+            <p class="empty" id="noMatchMessage" hidden></p>
         </main>
     </div>
 
@@ -54,7 +72,7 @@
     <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
     <script>
-      // Shows the saved questions and lets people answer them.
+      // Shows the saved questions and lets people answer, upvote, pick the best answer, and report.
 
       // Which class board is open ("" means all classes). It comes from the link, like boards.html?board=AP%20Biology
       var params = new URLSearchParams(window.location.search);
@@ -62,6 +80,14 @@
       if (board == null) {
         board = "";
       }
+
+      // The questions from the database, kept so the filters do not have to load them again
+      var allPosts = [];
+      // Every account's username and points, used to link names to profiles
+      var usernames = {};
+      var stats = {};
+      // Questions whose answers are open, like { 12: true }
+      var openQuestions = {};
 
       // Make a page element with some text in it.
       // textContent is used so anything people type shows up as plain text.
@@ -110,6 +136,31 @@
         return item;
       }
 
+      // Left side, under the classes: your Leaves card sets for this class
+      async function showLeavesPanel() {
+        if (board == "" || currentUser() == "") {
+          return;
+        }
+        var result = await db.from("sets").select("id, title").eq("class_name", board).order("created_at", { ascending: false });
+        if (result.error) {
+          return;
+        }
+        var list = document.getElementById("leavesList");
+        list.innerHTML = "";
+        for (var i = 0; i < result.data.length; i++) {
+          var item = document.createElement("li");
+          var link = makeElement("a", "", result.data[i].title);
+          link.href = "Leaves/study.html?set=" + result.data[i].id;
+          item.appendChild(link);
+          list.appendChild(item);
+        }
+        if (result.data.length == 0) {
+          list.appendChild(makeElement("li", "side-note", "None yet."));
+        }
+        document.getElementById("newSetLink").href = "Leaves/edit.html?class=" + encodeURIComponent(board);
+        document.getElementById("leavesPanel").hidden = false;
+      }
+
       // Fill the unit drop-down with Unit 1 to Unit 10
       function fillUnitFilter() {
         var select = document.getElementById("unitFilter");
@@ -119,23 +170,54 @@
         }
       }
 
+      // The words typed in the search box, in lowercase
+      function searchWords() {
+        var typed = document.getElementById("searchInput").value.toLowerCase();
+        return typed.split(" ").filter(function (word) { return word != ""; });
+      }
+
+      // True if a question has every search word in its title, details, unit, or answers
+      function matchesSearch(post, words) {
+        var text = (post.title + " " + post.body + " " + post.unit + " " + post.className + " " + post.author).toLowerCase();
+        for (var i = 0; i < post.answers.length; i++) {
+          text = text + " " + post.answers[i].body.toLowerCase();
+        }
+        for (var j = 0; j < words.length; j++) {
+          if (text.indexOf(words[j]) == -1) {
+            return false;
+          }
+        }
+        return true;
+      }
+
       // Right side: the questions on this board, newest first
       function showQuestions(posts) {
         var unit = document.getElementById("unitFilter").value;
+        var words = searchWords();
         var shown = [];
+        var onBoard = 0;
         for (var i = 0; i < posts.length; i++) {
           var rightClass = (board == "" || posts[i].className == board);
           var rightUnit = (unit == "" || posts[i].unit == unit);
           if (rightClass && rightUnit) {
-            shown.push(posts[i]);
+            onBoard = onBoard + 1;
+            if (matchesSearch(posts[i], words)) {
+              shown.push(posts[i]);
+            }
           }
         }
         shown.sort(function (a, b) { return b.time - a.time; });
 
         document.getElementById("boardTitle").textContent = (board == "" ? "All Questions" : board);
-        document.getElementById("boardCount").textContent =
-          shown.length + (shown.length == 1 ? " question" : " questions");
-        document.getElementById("emptyMessage").hidden = (shown.length > 0);
+        var count = shown.length + (shown.length == 1 ? " question" : " questions");
+        if (words.length > 0) {
+          count = count + " matching \"" + document.getElementById("searchInput").value.trim() + "\"";
+        }
+        document.getElementById("boardCount").textContent = count;
+        document.getElementById("emptyMessage").hidden = (onBoard > 0);
+        var noMatch = document.getElementById("noMatchMessage");
+        noMatch.hidden = !(onBoard > 0 && shown.length == 0);
+        noMatch.textContent = "No questions match your search. Try different words.";
 
         var list = document.getElementById("questionList");
         list.innerHTML = "";
@@ -144,28 +226,240 @@
         }
       }
 
+      // Draw one question again after it changes (a vote, a best answer), without reloading the page
+      function redrawQuestion(post) {
+        var old = document.getElementById(post.id);
+        if (old != null) {
+          old.replaceWith(makeQuestionCard(post));
+        }
+      }
+
+      // A name that links to that person's profile, if the name is their username.
+      // Anonymous posts and made-up names stay plain text.
+      function makeAuthor(name, owner) {
+        var username = usernames[owner];
+        if (name == "Anonymous" || username == undefined || username.toLowerCase() != name.toLowerCase()) {
+          return document.createTextNode(name);
+        }
+        var link = makeElement("a", "author-link", name);
+        link.href = profileLink(username, false);
+        if (stats[owner] != undefined) {
+          link.title = stats[owner].points + " points · " + levelFor(stats[owner].points).level.name;
+        }
+        return link;
+      }
+
+      // The grey line under a title: pieces of text with the author's name (maybe a link) in it
+      function makeMeta(before, name, owner, after) {
+        var meta = makeElement("p", "meta", "");
+        meta.appendChild(document.createTextNode(before));
+        meta.appendChild(makeAuthor(name, owner));
+        meta.appendChild(document.createTextNode(after));
+        return meta;
+      }
+
+      // Long text is cut to a few lines with a "Show more" button
+      function makeLongText(className, text, limit) {
+        var holder = makeElement("div", "", "");
+        var paragraph = makeElement("p", className, text);
+        holder.appendChild(paragraph);
+        var lines = text.split("\n").length;
+        if (text.length > limit || lines > 5) {
+          paragraph.classList.add("clamped");
+          var more = makeElement("button", "link-button", "Show more");
+          more.type = "button";
+          more.onclick = function () {
+            var clamped = paragraph.classList.toggle("clamped");
+            more.textContent = (clamped ? "Show more" : "Show less");
+          };
+          holder.appendChild(more);
+        }
+        return holder;
+      }
+
+      // Ask why, then send a report about a question (answer null) or an answer
+      async function report(post, answer, button) {
+        var reason = prompt("Why are you reporting this? (for example: rude, spam, wrong class)");
+        if (reason == null) {
+          return;
+        }
+        reason = reason.trim();
+        if (reason == "") {
+          reason = "No reason given";
+        }
+        try {
+          await reportContent(post.dbId, (answer == null ? null : answer.id), reason.substring(0, 300));
+        } catch (problem) {
+          alert("Could not send your report. Try again.");
+          return;
+        }
+        button.textContent = "Reported";
+        button.disabled = true;
+      }
+
+      // Upvote an answer, or take the upvote back if you already gave one
+      async function toggleVote(post, answer) {
+        var adding = !answer.myVote;
+        answer.myVote = adding;
+        answer.votes = answer.votes + (adding ? 1 : -1);
+        redrawQuestion(post);
+        try {
+          if (adding) {
+            await addVote(answer.id);
+          } else {
+            await removeVote(answer.id);
+          }
+        } catch (problem) {
+          // Put it back the way it was
+          answer.myVote = !adding;
+          answer.votes = answer.votes + (adding ? -1 : 1);
+          redrawQuestion(post);
+          alert("Could not save your upvote. Try again.");
+        }
+      }
+
+      // Pick an answer as the best one, or un-pick it
+      async function toggleBest(post, answer) {
+        var before = post.bestAnswer;
+        post.bestAnswer = (before == answer.id ? null : answer.id);
+        sortAnswers(post);
+        redrawQuestion(post);
+        try {
+          await setBestAnswer(post.dbId, post.bestAnswer);
+        } catch (problem) {
+          post.bestAnswer = before;
+          sortAnswers(post);
+          redrawQuestion(post);
+          alert("Could not save the best answer. Try again.");
+        }
+      }
+
+      // One answer: upvote button on the left, text on the right
+      function makeAnswer(post, answer) {
+        var isBest = (answer.id == post.bestAnswer);
+        var box = makeElement("div", isBest ? "answer best" : "answer", "");
+
+        // Upvote
+        var voteBox = makeElement("div", "vote", "");
+        var voteButton = makeElement("button", answer.myVote ? "vote-button voted" : "vote-button", "▲");
+        voteButton.type = "button";
+        if (answer.mine) {
+          voteButton.disabled = true;
+          voteButton.title = "You can't upvote your own answer";
+        } else {
+          voteButton.title = (answer.myVote ? "Take back your upvote" : "Upvote this answer");
+          voteButton.onclick = function () { toggleVote(post, answer); };
+        }
+        voteButton.setAttribute("aria-label", voteButton.title);
+        voteBox.appendChild(voteButton);
+        voteBox.appendChild(makeElement("span", "vote-count", String(answer.votes)));
+        box.appendChild(voteBox);
+
+        var main = makeElement("div", "answer-main", "");
+        if (isBest) {
+          main.appendChild(makeElement("span", "best-label", "✓ Best answer"));
+        }
+        main.appendChild(makeLongText("answer-body", answer.body, 400));
+        main.appendChild(makeMeta("", answer.author, answer.owner, " · " + timeAgo(answer.time)));
+
+        // Small buttons under the answer
+        var tools = makeElement("div", "tools", "");
+        if (post.mine) {
+          var bestButton = makeElement("button", "tool-button best-button", isBest ? "Unmark best answer" : "✓ Mark as best answer");
+          bestButton.type = "button";
+          bestButton.onclick = function () { toggleBest(post, answer); };
+          tools.appendChild(bestButton);
+        }
+        if (!answer.mine) {
+          var reportButton = makeElement("button", "tool-button", "Report");
+          reportButton.type = "button";
+          reportButton.onclick = function () { report(post, answer, reportButton); };
+          tools.appendChild(reportButton);
+        }
+        if (isAdmin()) {
+          var deleteButton = makeElement("button", "tool-button danger", "Delete answer");
+          deleteButton.type = "button";
+          deleteButton.onclick = async function () {
+            if (!confirm("Delete this answer?")) {
+              return;
+            }
+            try {
+              await deleteAnswer(answer.id);
+            } catch (problem) {
+              alert("Could not delete the answer. Try again.");
+              return;
+            }
+            refresh();
+          };
+          tools.appendChild(deleteButton);
+        }
+        main.appendChild(tools);
+        box.appendChild(main);
+        return box;
+      }
+
       // One question: title, details, answers, and a box to answer
       function makeQuestionCard(post) {
-        var card = makeElement("article", "question", "");
+        var solved = (post.bestAnswer != null);
+        var card = makeElement("article", solved ? "question solved" : "question", "");
         card.id = post.id;
 
-        card.appendChild(makeElement("h3", "", post.title));
-
-        var details = post.unit + " · " + post.grade + " grade · " + post.author + " · " + timeAgo(post.time);
-        if (board == "") {
-          details = post.className + " · " + details;
+        var head = makeElement("div", "question-head", "");
+        head.appendChild(makeElement("h3", "", post.title));
+        if (solved) {
+          head.appendChild(makeElement("span", "solved-badge", "✓ Solved"));
         }
-        card.appendChild(makeElement("p", "meta", details));
-        card.appendChild(makeElement("p", "question-body", post.body));
+        card.appendChild(head);
 
-        // Answers
-        var answerTitle = post.answers.length + (post.answers.length == 1 ? " answer" : " answers");
-        card.appendChild(makeElement("h4", "", answerTitle));
-        for (var i = 0; i < post.answers.length; i++) {
-          var answer = makeElement("div", "answer", "");
-          answer.appendChild(makeElement("p", "", post.answers[i].body));
-          answer.appendChild(makeElement("p", "meta", post.answers[i].author + " · " + timeAgo(post.answers[i].time)));
-          card.appendChild(answer);
+        var before = post.unit + " · " + post.grade + " grade · ";
+        if (board == "") {
+          before = post.className + " · " + before;
+        }
+        card.appendChild(makeMeta(before, post.author, post.owner, " · " + timeAgo(post.time)));
+        card.appendChild(makeLongText("question-body", post.body, 300));
+
+        // Small buttons under the question
+        var tools = makeElement("div", "tools", "");
+        var cardsLink = makeElement("a", "tool-button leaves-button", "");
+        var leaf = document.createElement("img");
+        leaf.src = "Leaves/images/LeavesLogo.png";
+        leaf.alt = "";
+        cardsLink.appendChild(leaf);
+        cardsLink.appendChild(document.createTextNode("Make flashcards"));
+        cardsLink.href = "Leaves/edit.html?question=" + post.dbId;
+        cardsLink.title = "Make a Leaves card set from this question";
+        tools.appendChild(cardsLink);
+        if (!post.mine) {
+          var reportButton = makeElement("button", "tool-button", "Report");
+          reportButton.type = "button";
+          reportButton.onclick = function () { report(post, null, reportButton); };
+          tools.appendChild(reportButton);
+        }
+        card.appendChild(tools);
+
+        // Answers: hidden behind a button until you open them
+        var count = post.answers.length;
+        if (count == 0) {
+          card.appendChild(makeElement("h4", "", "No answers yet. Be the first!"));
+        } else {
+          var open = (openQuestions[post.dbId] == true);
+          var toggle = makeElement("button", "answers-toggle", "");
+          toggle.type = "button";
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.textContent = (open ? "Hide " : "Show ") + count + (count == 1 ? " answer" : " answers") + (open ? " ▴" : " ▾");
+          toggle.onclick = function () {
+            openQuestions[post.dbId] = !open;
+            redrawQuestion(post);
+          };
+          card.appendChild(toggle);
+
+          if (open) {
+            var answerList = makeElement("div", "answer-list", "");
+            for (var i = 0; i < post.answers.length; i++) {
+              answerList.appendChild(makeAnswer(post, post.answers[i]));
+            }
+            card.appendChild(answerList);
+          }
         }
 
         // Answer box
@@ -179,21 +473,21 @@
 
         var buttons = makeElement("div", "answer-buttons", "");
         buttons.appendChild(makeElement("button", "", "Post Answer"));
-        var deleteButton = makeElement("button", "delete-button", "Delete Question");
-        deleteButton.type = "button";
-        deleteButton.onclick = async function () {
-          if (isAdmin() && confirm("Delete this question and its answers?")) {
-            try {
-              await deletePost(post.dbId);
-            } catch (problem) {
-              error.textContent = "Could not delete the question. Try again.";
-              return;
-            }
-            refresh();
-          }
-        };
         // Only the admin account can delete questions
         if (isAdmin()) {
+          var deleteButton = makeElement("button", "delete-button", "Delete Question");
+          deleteButton.type = "button";
+          deleteButton.onclick = async function () {
+            if (confirm("Delete this question and its answers?")) {
+              try {
+                await deletePost(post.dbId);
+              } catch (problem) {
+                error.textContent = "Could not delete the question. Try again.";
+                return;
+              }
+              refresh();
+            }
+          };
           buttons.appendChild(deleteButton);
         }
         form.appendChild(buttons);
@@ -215,6 +509,7 @@
             error.textContent = "Could not post your answer. Try again.";
             return;
           }
+          openQuestions[post.dbId] = true;
           window.location.hash = post.id;
           refresh();
         };
@@ -223,9 +518,14 @@
         return card;
       }
 
+      // The question named at the end of the link (#q12), or "" if none
+      function linkedQuestion() {
+        return window.location.hash.substring(1);
+      }
+
       // If the link ends in #questionId, scroll to that question and highlight it
       function highlightQuestion() {
-        var id = window.location.hash.substring(1);
+        var id = linkedQuestion();
         if (id == "") {
           return;
         }
@@ -236,25 +536,40 @@
         }
       }
 
-      // The questions from the database, kept so the unit filter does not have to load them again
-      var allPosts = [];
-
       // Load the newest questions from the database, then show them
       async function refresh() {
         try {
           allPosts = await loadPosts();
+          usernames = await loadUsernames();
         } catch (problem) {
           document.getElementById("boardTitle").textContent = "Could not load questions";
           document.getElementById("boardCount").textContent = "Check your internet and refresh the page.";
           return;
+        }
+        stats = computeStats(allPosts);
+        // A linked question opens with its answers showing
+        var linked = linkedQuestion();
+        if (linked.charAt(0) == "q") {
+          openQuestions[linked.substring(1)] = true;
         }
         showBoardList(allPosts);
         showQuestions(allPosts);
         highlightQuestion();
       }
 
+      // The search box says which board you are searching, and filters as you type
+      var searchInput = document.getElementById("searchInput");
+      searchInput.placeholder = (board == "" ? "Search all questions..." : "Search " + board + " questions...");
+      searchInput.addEventListener("input", function () {
+        showQuestions(allPosts);
+      });
+      if (params.get("search") != null) {
+        searchInput.value = params.get("search");
+      }
+
       fillUnitFilter();
       refresh();
+      showLeavesPanel();
     </script>
 
 </body>
