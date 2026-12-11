@@ -33,12 +33,15 @@ async function checkLogin() {
 
 checkLogin();
 
-// You have to be logged in to use Branches. Anyone who is not gets sent to the Log In page,
+// You have to be logged in to use most of Branches. Anyone who is not gets sent to the Log In page,
 // and after they log in they come back to the page they wanted.
+// The home page, About page, and Leaves "My Sets" page can be seen without an account;
+// trying to post or make a set there shows a "log in or create an account" popup instead.
 function requireLogin() {
   var path = window.location.pathname;
   var onLoginPage = /\/(login|create)(\.html)?$/i.test(path);
-  if (onLoginPage || currentUser() != "") {
+  var openPage = /\/((index|about)(\.html)?)?$/i.test(path);
+  if (onLoginPage || openPage || currentUser() != "") {
     return;
   }
   sessionStorage.setItem("branchesNext", window.location.href);
@@ -57,6 +60,86 @@ function pageAfterLogin() {
     return next;
   }
   return "index.html";
+}
+
+// Shows a popup asking the visitor to log in or make an account.
+// After they do, they come back to this page.
+function promptLogin(message) {
+  sessionStorage.setItem("branchesNext", window.location.href);
+  var inLeaves = /\/Leaves\//i.test(window.location.pathname);
+  var up = inLeaves ? "../" : "";
+
+  var old = document.getElementById("loginPrompt");
+  if (old != null) {
+    old.remove();
+  }
+
+  // Dark see-through background that covers the page
+  var overlay = document.createElement("div");
+  overlay.id = "loginPrompt";
+  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex;" +
+    "align-items:center; justify-content:center; z-index:1000; padding:16px;";
+
+  // The white box in the middle
+  var box = document.createElement("div");
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.style.cssText = "background:white; border-radius:10px; padding:28px; max-width:380px; width:100%;" +
+    "text-align:center; font-family:Georgia, serif; box-shadow:0 8px 30px rgba(0,0,0,0.3);";
+
+  var heading = document.createElement("h2");
+  heading.textContent = "You need an account";
+  heading.style.cssText = "margin:0 0 10px; color:teal;";
+
+  var text = document.createElement("p");
+  text.textContent = message;
+  text.style.cssText = "margin:0 0 20px; color:#333333;";
+
+  var buttonStyle = "display:block; padding:12px; margin-bottom:10px; border-radius:6px; font-size:17px;" +
+    "font-weight:bold; text-decoration:none; border:2px solid teal;";
+
+  var loginButton = document.createElement("a");
+  loginButton.href = up + "login.html";
+  loginButton.textContent = "Log In";
+  loginButton.style.cssText = buttonStyle + "background:teal; color:white;";
+
+  var createButton = document.createElement("a");
+  createButton.href = up + "create.html";
+  createButton.textContent = "Create an Account";
+  createButton.style.cssText = buttonStyle + "background:white; color:teal;";
+
+  var cancelButton = document.createElement("button");
+  cancelButton.type = "button";
+  cancelButton.textContent = "Not now";
+  cancelButton.style.cssText = "background:none; border:none; color:#666666; cursor:pointer;" +
+    "font-family:inherit; font-size:15px; text-decoration:underline;";
+
+  function close() {
+    overlay.remove();
+    sessionStorage.removeItem("branchesNext");
+    document.removeEventListener("keydown", onKey);
+  }
+  function onKey(event) {
+    if (event.key == "Escape") {
+      close();
+    }
+  }
+  cancelButton.onclick = close;
+  overlay.onclick = function (event) {
+    if (event.target == overlay) {
+      close();
+    }
+  };
+  document.addEventListener("keydown", onKey);
+
+  box.appendChild(heading);
+  box.appendChild(text);
+  box.appendChild(loginButton);
+  box.appendChild(createButton);
+  box.appendChild(cancelButton);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  loginButton.focus();
 }
 
 requireLogin();

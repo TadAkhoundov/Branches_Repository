@@ -733,6 +733,18 @@
         if (!anonymous && name == "") { missing.push("your name"); }
 
         var error = document.getElementById("formError");
+
+        // You need an account to post. Save what they typed so it is still here when they come back.
+        if (currentUser() == "") {
+          sessionStorage.setItem("branchesDraft", JSON.stringify({
+            className: document.getElementById("classInput").value,
+            unit: unit, grade: grade, title: title, body: body,
+            anonymous: anonymous, name: name
+          }));
+          promptLogin("Log in or create an account to post your question. What you typed will be saved.");
+          return;
+        }
+
         if (missing.length > 0) {
           error.textContent = "Please add " + missing.join(", ") + ".";
           return;
@@ -766,6 +778,22 @@
       // If someone is logged in, fill in their username for them
       if (currentUser() != "") {
         document.getElementById("nameInput").value = currentUser();
+      }
+
+      // Put back a question they started before logging in
+      var draft = sessionStorage.getItem("branchesDraft");
+      if (draft != null && currentUser() != "") {
+        sessionStorage.removeItem("branchesDraft");
+        draft = JSON.parse(draft);
+        document.getElementById("classInput").value = draft.className;
+        document.getElementById("unitInput").value = draft.unit;
+        document.getElementById("gradeInput").value = draft.grade;
+        document.getElementById("titleInput").value = draft.title;
+        document.getElementById("bodyInput").value = draft.body;
+        document.getElementById("anonInput").checked = draft.anonymous;
+        if (draft.name != "") {
+          document.getElementById("nameInput").value = draft.name;
+        }
       }
       showNameBox();
     </script>
