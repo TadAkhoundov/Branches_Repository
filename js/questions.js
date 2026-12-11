@@ -8,8 +8,10 @@
 // owner is the database id of the account that posted it; mine is true if that is you.
 // bestAnswer is the id of the answer the asker picked as best, or null.
 
-// What to ask the database for: every question, its answers, and who upvoted each answer
-var POST_COLUMNS = "*, answers(*, votes(voter))";
+// What to ask the database for: every question, its answers, and who upvoted each answer.
+// "answers!answers_post_id_fkey" means "the answers that belong to this question". It has to be
+// named because posts.best_answer is a second link between questions and answers.
+var POST_COLUMNS = "*, answers!answers_post_id_fkey(*, votes(voter))";
 
 // Turn one row from the database into a question object
 function convertPost(row, me) {
