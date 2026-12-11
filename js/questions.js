@@ -209,6 +209,114 @@ async function loadUsernames() {
   return names;
 }
 
+// ===== Profile details: picture, name, grade, and bio =====
+
+// The grades you can pick on the Edit Profile screen
+var GRADES = ["Freshman", "Sophomore", "Junior", "Senior"];
+
+// Everyone's profile details, as an object like
+// { "<account id>": { firstName, lastName, grade, bio, avatarUrl } }.
+// Gives back an empty object if they cannot be loaded.
+async function loadProfileDetails() {
+  var details = {};
+  var result = await db.from("profile_details").select("id, first_name, last_name, grade, bio, avatar_url");
+  if (result.error) {
+    return details;
+  }
+  for (var i = 0; i < result.data.length; i++) {
+    var row = result.data[i];
+    details[row.id] = {
+      firstName: row.first_name,
+      lastName: row.last_name,
+      grade: row.grade,
+      bio: row.bio,
+      avatarUrl: row.avatar_url
+    };
+  }
+  return details;
+}
+
+// An empty set of details, for accounts that never edited their profile
+function blankDetails() {
+  return { firstName: "", lastName: "", grade: "", bio: "", avatarUrl: "" };
+}
+
+// Save your own profile details (makes the row the first time)
+async function saveProfileDetails(details) {
+  var me = await myUserId();
+  var result = await db.from("profile_details").upsert({
+    id: me,
+    first_name: details.firstName,
+    last_name: details.lastName,
+    grade: details.grade,
+    bio: details.bio,
+    avatar_url: details.avatarUrl,
+    updated_at: new Date().toISOString()
+  });
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// Upload a new profile picture (a JPEG blob) to your own folder and give back its web address.
+// Every upload gets a new file name, so browsers never show an old cached picture.
+async function uploadAvatar(blob) {
+  var me = await myUserId();
+  var path = me + "/" + Date.now() + ".jpg";
+  var result = await db.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
+  if (result.error) {
+    throw result.error;
+  }
+  return db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+}
+
+// Delete an old profile picture file, given its web address (nothing happens if it is not one of ours)
+async function deleteAvatarFile(url) {
+  var marker = "/storage/v1/object/public/avatars/";
+  var spot = url.indexOf(marker);
+  if (url == "" || spot == -1) {
+    return;
+  }
+  await db.storage.from("avatars").remove([url.substring(spot + marker.length)]);
+}
+
+// "First Last" if they set a name, otherwise ""
+function fullName(details) {
+  if (details == undefined) {
+    return "";
+  }
+  return (details.firstName + " " + details.lastName).trim();
+}
+
+// A round profile picture. With no picture, it shows the first letter of their name on a color
+// that is always the same for the same username.
+function makeAvatar(username, details, size) {
+  var circle = document.createElement("span");
+  circle.className = "avatar";
+  circle.style.width = size + "px";
+  circle.style.height = size + "px";
+  circle.style.fontSize = Math.round(size * 0.42) + "px";
+
+  if (details != undefined && details.avatarUrl != "") {
+    var image = document.createElement("img");
+    image.src = details.avatarUrl;
+    image.alt = "";
+    image.loading = "lazy";
+    circle.appendChild(image);
+    return circle;
+  }
+
+  var colors = ["#008080", "#2f7d5a", "#4d7a0a", "#1f6f8b", "#6a5acd", "#b05a2a", "#a0306a", "#3f6b9e"];
+  var total = 0;
+  for (var i = 0; i < username.length; i++) {
+    total = total + username.charCodeAt(i);
+  }
+  circle.style.backgroundColor = colors[total % colors.length];
+  var name = fullName(details);
+  circle.textContent = (name != "" ? name : username).charAt(0).toUpperCase();
+  return circle;
+}
+
 // How to earn points
 var POINTS_PER_QUESTION = 1;
 var POINTS_PER_ANSWER = 2;

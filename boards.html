@@ -85,6 +85,7 @@
       var allPosts = [];
       // Every account's username and points, used to link names to profiles
       var usernames = {};
+      var profileDetails = {};
       var stats = {};
       // Questions whose answers are open, like { 12: true }
       var openQuestions = {};
@@ -241,11 +242,16 @@
         if (name == "Anonymous" || username == undefined || username.toLowerCase() != name.toLowerCase()) {
           return document.createTextNode(name);
         }
-        var link = makeElement("a", "author-link", name);
+        // Small round picture, then the username
+        var link = makeElement("a", "author-link", "");
         link.href = profileLink(username, false);
+        link.appendChild(makeAvatar(username, profileDetails[owner], 20));
+        link.appendChild(document.createTextNode(name));
+        var hover = fullName(profileDetails[owner]);
         if (stats[owner] != undefined) {
-          link.title = stats[owner].points + " points · " + levelFor(stats[owner].points).level.name;
+          hover = (hover == "" ? "" : hover + " · ") + stats[owner].points + " points · " + levelFor(stats[owner].points).level.name;
         }
+        link.title = hover;
         return link;
       }
 
@@ -541,6 +547,7 @@
         try {
           allPosts = await loadPosts();
           usernames = await loadUsernames();
+          profileDetails = await loadProfileDetails();
         } catch (problem) {
           document.getElementById("boardTitle").textContent = "Could not load questions";
           document.getElementById("boardCount").textContent = "Check your internet and refresh the page.";
