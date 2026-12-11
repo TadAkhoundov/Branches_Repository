@@ -101,8 +101,26 @@
                             Change photo
                             <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
                         </label>
+                        <button type="button" class="photo-button" id="adjustPhotoButton" onclick="adjustCurrentPhoto()">Adjust</button>
                         <button type="button" class="photo-button remove" id="removePhotoButton" onclick="removePhoto()">Remove</button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Photo adjuster: drag the picture to move it, use the slider (or scroll) to zoom -->
+            <div class="cropper" id="cropper" hidden>
+                <p class="cropper-tip">Drag to move. Use the slider or scroll to zoom.</p>
+                <div class="crop-frame" id="cropFrame">
+                    <img id="cropImage" alt="" draggable="false">
+                </div>
+                <div class="crop-zoom">
+                    <span aria-hidden="true">&minus;</span>
+                    <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+                    <span aria-hidden="true">+</span>
+                </div>
+                <div class="crop-buttons">
+                    <button type="button" class="hero-button" onclick="cancelCrop()">Cancel</button>
+                    <button type="button" class="photo-button" onclick="finishCrop()">Use photo</button>
                 </div>
             </div>
 
@@ -339,11 +357,14 @@
         }
         holder.appendChild(makeAvatar(profileUsername, preview, 72));
         document.getElementById("removePhotoButton").hidden = (preview.avatarUrl == "");
+        document.getElementById("adjustPhotoButton").hidden = (preview.avatarUrl == "");
       }
 
       function openEditor() {
         newPhotoBlob = null;
         photoRemoved = false;
+        cropSource = "";
+        document.getElementById("cropper").hidden = true;
         document.getElementById("editorUsername").textContent = profileUsername;
         document.getElementById("firstNameInput").value = profileDetails.firstName;
         document.getElementById("lastNameInput").value = profileDetails.lastName;
@@ -366,42 +387,182 @@
       function removePhoto() {
         newPhotoBlob = null;
         photoRemoved = true;
+        cropSource = "";
+        document.getElementById("cropper").hidden = true;
         document.getElementById("photoInput").value = "";
         showEditorAvatar();
       }
 
-      // Crop the picture you picked to a square from the middle and shrink it to 400 x 400,
-      // so it loads fast and fits in the circle
-      function makeSquarePhoto(file) {
+      // ===== Photo adjuster =====
+      // The picture sits inside a round frame. You drag it to move it and zoom with the slider.
+      // "Use photo" saves exactly what is inside the frame as a 400 x 400 picture.
+
+      var cropSource = "";   // address of the full picture being adjusted
+      var crop = { x: 0, y: 0, zoom: 1, baseScale: 1, width: 0, height: 0 };
+
+      function frameSize() {
+        return document.getElementById("cropFrame").clientWidth;
+      }
+
+      // Keep the picture covering the whole frame (no empty edges)
+      function clampCrop() {
+        var size = frameSize();
+        var scale = crop.baseScale * crop.zoom;
+        var shownWidth = crop.width * scale;
+        var shownHeight = crop.height * scale;
+        crop.x = Math.min(0, Math.max(size - shownWidth, crop.x));
+        crop.y = Math.min(0, Math.max(size - shownHeight, crop.y));
+      }
+
+      function drawCrop() {
+        clampCrop();
+        var scale = crop.baseScale * crop.zoom;
+        var image = document.getElementById("cropImage");
+        image.style.width = (crop.width * scale) + "px";
+        image.style.height = (crop.height * scale) + "px";
+        image.style.transform = "translate(" + crop.x + "px, " + crop.y + "px)";
+      }
+
+      // Zoom in or out, keeping the point (px, py) inside the frame still
+      function zoomCropTo(newZoom, px, py) {
+        newZoom = Math.min(4, Math.max(1, newZoom));
+        var oldScale = crop.baseScale * crop.zoom;
+        var newScale = crop.baseScale * newZoom;
+        crop.x = px - (px - crop.x) * (newScale / oldScale);
+        crop.y = py - (py - crop.y) * (newScale / oldScale);
+        crop.zoom = newZoom;
+        document.getElementById("cropZoom").value = newZoom;
+        drawCrop();
+      }
+
+      // Open the adjuster with a picture (a file you picked or your current photo)
+      function startCrop(address) {
+        var image = document.getElementById("cropImage");
+        var error = document.getElementById("editorError");
+        image.onload = function () {
+          document.getElementById("cropper").hidden = false;
+          var size = frameSize();
+          crop.width = image.naturalWidth;
+          crop.height = image.naturalHeight;
+          crop.baseScale = size / Math.min(crop.width, crop.height);
+          crop.zoom = 1;
+          crop.x = (size - crop.width * crop.baseScale) / 2;
+          crop.y = (size - crop.height * crop.baseScale) / 2;
+          document.getElementById("cropZoom").value = 1;
+          drawCrop();
+        };
+        image.onerror = function () {
+          error.textContent = "That picture type isn't supported. Try a JPG or PNG.";
+          document.getElementById("cropper").hidden = true;
+        };
+        cropSource = address;
+        image.crossOrigin = "anonymous";
+        image.src = address;
+      }
+
+      // "Adjust" moves or zooms the picture you already have
+      function adjustCurrentPhoto() {
+        if (cropSource != "") {
+          startCrop(cropSource);
+        } else if (!photoRemoved && profileDetails.avatarUrl != "") {
+          startCrop(profileDetails.avatarUrl);
+        }
+      }
+
+      function cancelCrop() {
+        document.getElementById("cropper").hidden = true;
+      }
+
+      // Turn what is inside the frame into a 400 x 400 picture
+      function cropToBlob() {
         return new Promise(function (resolve, reject) {
-          var image = new Image();
-          var address = URL.createObjectURL(file);
-          image.onload = function () {
-            var side = Math.min(image.naturalWidth, image.naturalHeight);
-            var left = (image.naturalWidth - side) / 2;
-            var top = (image.naturalHeight - side) / 2;
-            var canvas = document.createElement("canvas");
-            canvas.width = 400;
-            canvas.height = 400;
-            canvas.getContext("2d").drawImage(image, left, top, side, side, 0, 0, 400, 400);
-            URL.revokeObjectURL(address);
+          var image = document.getElementById("cropImage");
+          var size = frameSize();
+          var scale = crop.baseScale * crop.zoom;
+          var canvas = document.createElement("canvas");
+          canvas.width = 400;
+          canvas.height = 400;
+          try {
+            canvas.getContext("2d").drawImage(image, -crop.x / scale, -crop.y / scale, size / scale, size / scale, 0, 0, 400, 400);
             canvas.toBlob(function (blob) {
               if (blob == null) {
                 reject(new Error("Could not read that picture."));
               } else {
                 resolve(blob);
               }
-            }, "image/jpeg", 0.88);
-          };
-          image.onerror = function () {
-            URL.revokeObjectURL(address);
-            reject(new Error("That picture type isn't supported. Try a JPG or PNG."));
-          };
-          image.src = address;
+            }, "image/jpeg", 0.9);
+          } catch (problem) {
+            reject(new Error("Could not adjust that picture. Try choosing it again."));
+          }
         });
       }
 
-      document.getElementById("photoInput").addEventListener("change", async function () {
+      // "Use photo": keep what is inside the frame (it is uploaded when you press Save)
+      async function finishCrop() {
+        try {
+          newPhotoBlob = await cropToBlob();
+        } catch (problem) {
+          document.getElementById("editorError").textContent = problem.message;
+          return;
+        }
+        photoRemoved = false;
+        document.getElementById("cropper").hidden = true;
+        showEditorAvatar();
+      }
+
+      // Dragging (mouse, finger, or pen)
+      (function () {
+        var frame = document.getElementById("cropFrame");
+        var dragging = false;
+        var lastX = 0;
+        var lastY = 0;
+        frame.addEventListener("pointerdown", function (event) {
+          dragging = true;
+          lastX = event.clientX;
+          lastY = event.clientY;
+          frame.setPointerCapture(event.pointerId);
+          frame.classList.add("dragging");
+        });
+        frame.addEventListener("pointermove", function (event) {
+          if (!dragging) {
+            return;
+          }
+          crop.x = crop.x + (event.clientX - lastX);
+          crop.y = crop.y + (event.clientY - lastY);
+          lastX = event.clientX;
+          lastY = event.clientY;
+          drawCrop();
+        });
+        function stop() {
+          dragging = false;
+          frame.classList.remove("dragging");
+        }
+        frame.addEventListener("pointerup", stop);
+        frame.addEventListener("pointercancel", stop);
+        // Scroll wheel or trackpad pinch zooms toward the mouse
+        frame.addEventListener("wheel", function (event) {
+          event.preventDefault();
+          var box = frame.getBoundingClientRect();
+          zoomCropTo(crop.zoom * Math.exp(-event.deltaY * 0.002), event.clientX - box.left, event.clientY - box.top);
+        }, { passive: false });
+        document.getElementById("cropZoom").addEventListener("input", function () {
+          var size = frameSize();
+          zoomCropTo(Number(this.value), size / 2, size / 2);
+        });
+        // Arrow keys move it a little, for keyboard users
+        frame.tabIndex = 0;
+        frame.addEventListener("keydown", function (event) {
+          var moves = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] };
+          if (moves[event.key] != undefined) {
+            event.preventDefault();
+            crop.x = crop.x + moves[event.key][0];
+            crop.y = crop.y + moves[event.key][1];
+            drawCrop();
+          }
+        });
+      })();
+
+      document.getElementById("photoInput").addEventListener("change", function () {
         var file = this.files[0];
         var error = document.getElementById("editorError");
         error.textContent = "";
@@ -412,14 +573,11 @@
           error.textContent = "That picture is too big. Pick one under 15 MB.";
           return;
         }
-        try {
-          newPhotoBlob = await makeSquarePhoto(file);
-          photoRemoved = false;
-        } catch (problem) {
-          error.textContent = problem.message;
-          return;
+        if (cropSource.indexOf("blob:") == 0) {
+          URL.revokeObjectURL(cropSource);
         }
-        showEditorAvatar();
+        startCrop(URL.createObjectURL(file));
+        this.value = "";
       });
 
       document.getElementById("bioInput").addEventListener("input", updateBioCount);
@@ -443,6 +601,11 @@
         button.textContent = "Saving...";
         error.textContent = "";
         try {
+          // Still adjusting the photo? Use it the way it looks now.
+          if (!document.getElementById("cropper").hidden) {
+            newPhotoBlob = await cropToBlob();
+            document.getElementById("cropper").hidden = true;
+          }
           if (newPhotoBlob != null) {
             details.avatarUrl = await uploadAvatar(newPhotoBlob);
           } else if (photoRemoved) {
@@ -466,6 +629,7 @@
         }
 
         profileDetails = details;
+        setNavAvatar(details.avatarUrl);
         button.disabled = false;
         button.textContent = "Save";
         closeEditor();
@@ -603,6 +767,9 @@
         }
 
         document.getElementById("ownButtons").hidden = !isMyProfile;
+        if (isMyProfile) {
+          setNavAvatar(profileDetails.avatarUrl);
+        }
         showHero(currentStats);
         showBadges(currentStats);
         showActivity(posts, ownerId);

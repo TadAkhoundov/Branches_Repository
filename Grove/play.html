@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map Quiz · Grove</title>
+  <link rel="icon" href="images/GroveLogo.svg">
+  <link rel="stylesheet" href="css/grove.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body class="play-page">
+
+  <!-- ===== Top Nav Bar ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/GroveLogo.svg" alt="Grove logo">
+        <span>Grove</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Regions</a>
+      <a href="play.html?region=world&amp;mode=learn&amp;ask=countries" id="worldLink">World Map</a>
+    </div>
+    <div class="nav-actions">
+      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+    </div>
+  </nav>
+
+  <div class="play">
+
+    <!-- ===== Question bar: what to find, your answer, and your stats ===== -->
+    <section class="quiz-bar">
+      <div class="quiz-left">
+        <p class="quiz-title" id="quizTitle">Grove</p>
+        <p class="prompt" id="prompt" aria-live="polite">Loading the map...</p>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+
+        <!-- Type mode -->
+        <form class="type-form" id="typeForm" hidden>
+          <input type="text" id="typeInput" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type the name, then press Enter">
+          <button type="submit" class="grove-button">Check</button>
+        </form>
+
+        <!-- Multiple choice mode -->
+        <div class="choices" id="choices" hidden></div>
+      </div>
+
+      <div class="quiz-stats" id="quizStats">
+        <div><strong id="progress">0 / 0</strong><span>done</span></div>
+        <div><strong id="score">–</strong><span>first try</span></div>
+        <div><strong id="timer">0:00</strong><span>time</span></div>
+      </div>
+    </section>
+
+    <!-- ===== The map ===== -->
+    <section class="map-wrap" id="mapWrap">
+      <svg id="map" viewBox="0 0 1000 620" role="img" aria-label="Map"></svg>
+      <div class="map-controls">
+        <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
+        <button type="button" id="zoomReset" aria-label="Fit whole region" title="Fit whole region">&#8634;</button>
+      </div>
+      <div class="map-tooltip" id="tooltip" hidden></div>
+      <ul class="legend map-legend" id="mapLegend">
+        <li><span class="swatch first"></span> 1st try</li>
+        <li><span class="swatch second"></span> 2nd</li>
+        <li><span class="swatch third"></span> 3rd</li>
+        <li><span class="swatch missed"></span> Missed</li>
+      </ul>
+    </section>
+
+    <!-- ===== Buttons under the map ===== -->
+    <section class="tool-row">
+      <button type="button" class="grove-button light" id="skipButton">Skip for now</button>
+      <button type="button" class="grove-button light" id="restartButton">Start over</button>
+      <label class="toggle"><input type="checkbox" id="labelsToggle"> Show names on the map</label>
+      <a class="grove-button light" href="index.html">Other regions</a>
+    </section>
+
+    <!-- ===== Study mode: list of every country in the region ===== -->
+    <section class="study-list" id="studyList" hidden>
+      <h2>Countries in this region</h2>
+      <p>Click one to find it on the map.</p>
+      <ol id="studyItems"></ol>
+    </section>
+  </div>
+
+  <!-- ===== Results popup ===== -->
+  <dialog class="results" id="results">
+    <h2 id="resultsTitle">Finished!</h2>
+    <p class="big-score"><span id="resultsScore">0%</span> on the first try</p>
+    <p id="resultsTime"></p>
+    <p class="new-best" id="newBest" hidden>New best score!</p>
+    <ul class="legend results-legend" id="resultsBreakdown"></ul>
+    <div id="missedBox">
+      <h3>Practice these</h3>
+      <ul class="missed-list" id="missedList"></ul>
+    </div>
+    <div class="results-buttons">
+      <button type="button" class="grove-button" id="practiceMissed">Practice missed</button>
+      <button type="button" class="grove-button light" id="playAgain">Play again</button>
+      <a class="grove-button light" href="index.html">Other regions</a>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="js/grove.js"></script>
+  <script src="js/play.js"></script>
+</body>
+</html>

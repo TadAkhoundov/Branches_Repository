@@ -207,6 +207,14 @@ summary:focus-visible {
     font-size: 12px;
     font-weight: 700;
     border-radius: 50%;
+    overflow: hidden;
+}
+
+/* Your profile picture inside the circle (same picture as on your profile page) */
+.navbar .nav-initial img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* Phones: logo and account on the first row, page links on a second row */

@@ -2135,3 +2135,79 @@ main,
 [data-theme="dark"] .extension-second:hover {
     background-color: #2c3636;
 }
+
+/* ===== Photo adjuster (Edit Profile popup) ===== */
+/* A round frame you drag the picture around in, with a zoom slider under it */
+.cropper {
+    margin-bottom: 16px;
+    padding: 14px;
+    background-color: #f4f6f6;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.cropper[hidden] {
+    display: none;
+}
+
+.cropper-tip {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: #4a5a5a;
+}
+
+.crop-frame {
+    position: relative;
+    width: min(240px, 70vw);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 50%;
+    background-color: #1c2626;
+    box-shadow: 0 0 0 3px teal;
+    cursor: grab;
+    touch-action: none;
+}
+
+.crop-frame.dragging {
+    cursor: grabbing;
+}
+
+.crop-frame img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    user-select: none;
+    pointer-events: none;
+    transform-origin: 0 0;
+}
+
+.crop-zoom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0;
+    font-weight: bold;
+    color: teal;
+}
+
+.crop-zoom input {
+    width: 180px;
+    accent-color: teal;
+}
+
+.crop-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+[data-theme="dark"] .cropper {
+    background-color: #1c2222;
+}
+
+[data-theme="dark"] .cropper-tip {
+    color: #a9b6b6;
+}
