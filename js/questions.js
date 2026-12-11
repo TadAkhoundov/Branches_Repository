@@ -142,18 +142,18 @@ function updateNavLogin() {
   if (user == "") {
     return;
   }
-  var links = document.querySelectorAll(".nav-links a");
-  for (var i = 0; i < links.length; i++) {
-    if (links[i].getAttribute("href") == "login.html") {
-      links[i].textContent = "Log Out (" + user + ")";
-      links[i].removeAttribute("aria-current");
-      links[i].onclick = function (event) {
-        event.preventDefault();
-        logOut();
-        window.location.href = "index.html";
-      };
-    }
+  // Found by its id, because some hosts (like Netlify) rewrite "login.html" to "/login"
+  var link = document.getElementById("navLogin");
+  if (link == null) {
+    return;
   }
+  link.textContent = "Log Out (" + user + ")";
+  link.removeAttribute("aria-current");
+  link.onclick = function (event) {
+    event.preventDefault();
+    logOut();
+    window.location.href = "index.html";
+  };
 }
 
 document.addEventListener("DOMContentLoaded", updateNavLogin);
