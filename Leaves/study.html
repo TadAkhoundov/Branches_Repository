@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaves - Study</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Leaves logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <span>Leaves</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">My Sets</a>
+      <a href="edit.html">+ Create Set</a>
+      <a href="../index.html" class="back-link">&larr; Branches</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER: the set's title ===== -->
+  <header>
+    <p class="eyebrow">Card Set</p>
+    <h1 id="setTitle">Loading...</h1>
+    <p id="setDescription"></p>
+  </header>
+
+  <!-- ===== FLASHCARD PANEL ===== -->
+  <div class="layout">
+    <main>
+      <p class="back-to-sets"><a href="index.html">&larr; All sets</a></p>
+      <div class="study-top">
+        <h2>Flashcards</h2>
+        <span id="counter" class="counter">Card 1 of 1</span>
+      </div>
+      <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+
+      <!-- The card has two faces; flipping turns it around in 3D -->
+      <div id="card" class="flashcard" onclick="flip()">
+        <div class="flashcard-inner">
+          <div class="face front">
+            <span class="face-label">Term</span>
+            <p id="frontText">Loading cards...</p>
+            <span class="face-hint">Click to flip</span>
+          </div>
+          <div class="face back">
+            <span class="face-label">Definition</span>
+            <p id="backText"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="secondary" onclick="previous()">&larr; Back</button>
+        <button onclick="flip()">Flip</button>
+        <button class="secondary" onclick="next()">Next &rarr;</button>
+      </div>
+      <div class="buttons extra">
+        <button class="text-button" onclick="shuffle()">Shuffle</button>
+        <a id="editLink" class="text-button" href="edit.html" hidden>Edit set</a>
+        <button id="deleteButton" class="text-button" onclick="removeSet()" hidden>Delete set</button>
+      </div>
+      <p class="keys"><kbd>Space</kbd> flip &nbsp;&middot;&nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move</p>
+
+      <!-- ===== EVERY TERM IN THE SET ===== -->
+      <h2 class="terms-title">Terms in this set (<span id="termCount">0</span>)</h2>
+      <ul id="termList" class="term-list"></ul>
+    </main>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Leaves is a study extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="js/cards.js"></script>
+  <script>
+    // The cards are loaded from the database at the bottom of this script
+    var setId = pageParam("set");
+    var questions = [];
+    var answers = [];
+
+    var index = 0;
+    var showingAnswer = false;
+
+    // Put the current card on the screen and update the counter and progress bar
+    function showCard() {
+      var card = document.getElementById("card");
+      card.classList.remove("flipped");
+      showingAnswer = false;
+
+      if (questions.length == 0) {
+        document.getElementById("frontText").textContent = "This set has no cards yet.";
+        document.getElementById("backText").textContent = "";
+        document.getElementById("counter").textContent = "0 cards";
+        document.getElementById("progressFill").style.width = "0%";
+        return;
+      }
+
+      document.getElementById("frontText").textContent = questions[index];
+      // wait until the card has turned back over before changing the answer, so it is not spoiled
+      setTimeout(function () {
+        document.getElementById("backText").textContent = answers[index];
+      }, 300);
+
+      document.getElementById("counter").textContent = "Card " + (index + 1) + " of " + questions.length;
+      document.getElementById("progressFill").style.width = ((index + 1) / questions.length * 100) + "%";
+    }
+
+    // Show every term and definition in a list under the flashcard
+    function showTermList() {
+      var list = document.getElementById("termList");
+      list.innerHTML = "";
+      for (var i = 0; i < questions.length; i++) {
+        var item = document.createElement("li");
+        var term = document.createElement("strong");
+        term.textContent = questions[i];
+        var definition = document.createElement("span");
+        definition.textContent = answers[i];
+        item.appendChild(term);
+        item.appendChild(definition);
+        list.appendChild(item);
+      }
+      document.getElementById("termCount").textContent = questions.length;
+    }
+
+    function flip() {
+      if (questions.length == 0) {
+        return;
+      }
+      if (showingAnswer == false) {
+        document.getElementById("card").classList.add("flipped");
+        showingAnswer = true;
+      } else {
+        document.getElementById("card").classList.remove("flipped");
+        showingAnswer = false;
+      }
+    }
+
+    function next() {
+      if (questions.length == 0) {
+        return;
+      }
+      index = index + 1;
+      if (index >= questions.length) {
+        index = 0;
+      }
+      showCard();
+    }
+
+    function previous() {
+      if (questions.length == 0) {
+        return;
+      }
+      index = index - 1;
+      if (index < 0) {
+        index = questions.length - 1;
+      }
+      showCard();
+    }
+
+    // Mix up the order of the cards (questions and answers stay together)
+    function shuffle() {
+      for (var i = questions.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tempQuestion = questions[i];
+        var tempAnswer = answers[i];
+        questions[i] = questions[j];
+        answers[i] = answers[j];
+        questions[j] = tempQuestion;
+        answers[j] = tempAnswer;
+      }
+      index = 0;
+      showCard();
+    }
+
+    // Delete this whole set, then go back to the list of sets
+    async function removeSet() {
+      if (!confirm("Delete this set and all its cards? This cannot be undone.")) {
+        return;
+      }
+      try {
+        await deleteSet(setId);
+      } catch (problem) {
+        alert("Could not delete the set. Try again.");
+        return;
+      }
+      window.location.href = "index.html";
+    }
+
+    // Keyboard shortcuts: Space flips, arrow keys move between cards
+    document.addEventListener("keydown", function (event) {
+      if (event.key == " ") {
+        event.preventDefault();
+        flip();
+      } else if (event.key == "ArrowRight") {
+        next();
+      } else if (event.key == "ArrowLeft") {
+        previous();
+      }
+    });
+
+    // Load the set from the address (study.html?set=7), then show the first card
+    async function start() {
+      var set;
+      try {
+        set = await loadSet(setId);
+      } catch (problem) {
+        document.getElementById("setTitle").textContent = "Something went wrong";
+        document.getElementById("frontText").textContent = "Could not load this set. Refresh to try again.";
+        return;
+      }
+      if (set == null) {
+        document.getElementById("setTitle").textContent = "Set not found";
+        document.getElementById("frontText").textContent = "This set does not exist, or it is not yours.";
+        return;
+      }
+
+      document.title = "Leaves - " + set.title;
+      document.getElementById("setTitle").textContent = set.title;
+      document.getElementById("setDescription").textContent = set.description;
+
+      // Only your own sets can be edited, not the starter sets
+      if (!set.starter) {
+        document.getElementById("editLink").href = "edit.html?set=" + set.id;
+        document.getElementById("editLink").hidden = false;
+        document.getElementById("deleteButton").hidden = false;
+      }
+
+      for (var i = 0; i < set.cards.length; i++) {
+        questions.push(set.cards[i].question);
+        answers.push(set.cards[i].answer);
+      }
+      showTermList();
+      showCard();
+    }
+    start();
+  </script>
+
+</body>
+</html>

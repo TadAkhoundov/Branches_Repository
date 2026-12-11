@@ -683,3 +683,54 @@ main,
         flex-wrap: wrap;
     }
 }
+
+/* Class suggestions that drop down under the Class box as you type */
+.class-picker {
+    position: relative;
+}
+
+.class-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    margin: 4px 0 0 0;
+    padding: 4px 0;
+    list-style: none;
+    background-color: white;
+    border: 1px solid teal;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.class-suggestions li {
+    padding: 8px 12px;
+    font-weight: normal;
+    color: black;
+    cursor: pointer;
+}
+
+.class-suggestions li:hover,
+.class-suggestions li.active {
+    background-color: #e0f2f2;
+    color: #004d4d;
+}
+
+.class-suggestions li.no-match {
+    color: #777777;
+    font-style: italic;
+    cursor: default;
+}
+
+.class-suggestions li.no-match:hover {
+    background-color: white;
+}
+
+/* Red outline when what you typed is not a class from the list */
+.home .ask-form input.not-a-class {
+    border-color: #cc3333;
+    box-shadow: 0 0 0 3px rgba(204, 51, 51, 0.15);
+}

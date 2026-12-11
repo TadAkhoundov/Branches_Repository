@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaves - Create Set</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Leaves logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <span>Leaves</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">My Sets</a>
+      <a id="createNav" href="edit.html">+ Create Set</a>
+      <a href="../index.html" class="back-link">&larr; Branches</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <p class="eyebrow">A Branches Extension</p>
+    <h1 id="pageTitle">Create a New Set</h1>
+    <p>Give your set a title, then add a term and definition for each card.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <!-- ===== SHOWN WHEN NOBODY IS LOGGED IN ===== -->
+      <div id="loggedOut" class="signin-note" hidden>
+        <h2>Log in to make your own sets</h2>
+        <p>Your sets are saved to your Branches account, so only you can see them.</p>
+        <div class="buttons">
+          <a class="button-link" href="../login.html?next=leaves">Log In</a>
+          <a class="button-link secondary-link" href="../create.html?next=leaves">Create Account</a>
+        </div>
+      </div>
+
+      <form id="setForm" class="set-form" onsubmit="save(event)">
+        <!-- ===== SET TITLE AND DESCRIPTION ===== -->
+        <label for="titleInput">Title</label>
+        <input type="text" id="titleInput" maxlength="100" placeholder='Enter a title, like "Biology - Chapter 3"' required>
+
+        <label for="descriptionInput">Description (optional)</label>
+        <input type="text" id="descriptionInput" maxlength="500" placeholder="What is this set about?">
+
+        <!-- ===== THE CARDS ===== -->
+        <div id="cardRows"></div>
+        <button type="button" class="add-card" onclick="addRow('', '', null)">+ Add Card</button>
+
+        <div class="buttons save-row">
+          <a id="cancelLink" class="button-link secondary-link" href="index.html">Cancel</a>
+          <button type="submit" id="saveButton">Create Set</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Leaves is a study extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="js/cards.js"></script>
+  <script>
+    // edit.html makes a new set. edit.html?set=7 edits set 7.
+    var setId = pageParam("set");
+    // ids of saved cards that were removed while editing, so they can be deleted when you save
+    var removedIds = [];
+
+    // Add one card row (term and definition boxes) to the bottom of the list.
+    // id is the card's database id, or null for a new card.
+    function addRow(question, answer, id) {
+      var row = document.createElement("div");
+      row.className = "card-row";
+      if (id != null) {
+        row.dataset.id = id;
+      }
+      row.innerHTML =
+        '<div class="card-row-top"><span class="card-number"></span>' +
+        '<button type="button" class="remove-card" title="Delete card">Delete</button></div>' +
+        '<div class="card-row-fields">' +
+        '<label>Term<textarea class="term" rows="2" maxlength="1000"></textarea></label>' +
+        '<label>Definition<textarea class="definition" rows="2" maxlength="1000"></textarea></label>' +
+        '</div>';
+      row.querySelector(".term").value = question;
+      row.querySelector(".definition").value = answer;
+      row.querySelector(".remove-card").onclick = function () {
+        removeRow(row);
+      };
+      document.getElementById("cardRows").appendChild(row);
+      numberRows();
+      if (question == "" && id == null) {
+        row.querySelector(".term").focus();
+      }
+    }
+
+    // Take a card row off the page
+    function removeRow(row) {
+      if (row.dataset.id) {
+        removedIds.push(Number(row.dataset.id));
+      }
+      row.remove();
+      numberRows();
+    }
+
+    // Write 1, 2, 3... on the card rows
+    function numberRows() {
+      var numbers = document.querySelectorAll(".card-number");
+      for (var i = 0; i < numbers.length; i++) {
+        numbers[i].textContent = i + 1;
+      }
+    }
+
+    // Save the set and its cards, then open it to study
+    async function save(event) {
+      event.preventDefault(); // stops the page from reloading
+
+      var title = document.getElementById("titleInput").value.trim();
+      var description = document.getElementById("descriptionInput").value.trim();
+      if (title == "") {
+        alert("Give your set a title.");
+        return;
+      }
+
+      // Read every card row. Rows left completely empty are skipped.
+      var cards = [];
+      var emptySavedIds = [];
+      var rows = document.querySelectorAll(".card-row");
+      for (var i = 0; i < rows.length; i++) {
+        var question = rows[i].querySelector(".term").value.trim();
+        var answer = rows[i].querySelector(".definition").value.trim();
+        var id = rows[i].dataset.id ? Number(rows[i].dataset.id) : null;
+        if (question == "" && answer == "") {
+          if (id != null) {
+            emptySavedIds.push(id);
+          }
+          continue;
+        }
+        if (question == "" || answer == "") {
+          alert("Card " + (i + 1) + " needs both a term and a definition.");
+          return;
+        }
+        cards.push({ id: id, question: question, answer: answer });
+      }
+      if (cards.length == 0) {
+        alert("Add at least one card to your set.");
+        return;
+      }
+
+      var button = document.getElementById("saveButton");
+      button.disabled = true;
+      button.textContent = "Saving...";
+      try {
+        var savedId = await saveSet(setId, title, description, cards, removedIds.concat(emptySavedIds));
+        window.location.href = "study.html?set=" + savedId;
+      } catch (problem) {
+        alert("Could not save your set. Try again.");
+        button.disabled = false;
+        button.textContent = setId == null ? "Create Set" : "Save Changes";
+      }
+    }
+
+    // Fill in the form with a set that already exists
+    async function loadForEditing() {
+      var set;
+      try {
+        set = await loadSet(setId);
+      } catch (problem) {
+        alert("Could not load this set. Refresh to try again.");
+        return;
+      }
+      if (set == null || set.starter) {
+        alert("That set does not exist, or it is not yours.");
+        window.location.href = "index.html";
+        return;
+      }
+      document.getElementById("titleInput").value = set.title;
+      document.getElementById("descriptionInput").value = set.description;
+      for (var i = 0; i < set.cards.length; i++) {
+        addRow(set.cards[i].question, set.cards[i].answer, set.cards[i].id);
+      }
+    }
+
+    // Only show the set maker to someone who is logged in
+    if (currentUser() == "") {
+      document.getElementById("loggedOut").hidden = false;
+      document.getElementById("setForm").hidden = true;
+    } else if (setId == null) {
+      // A new set starts with three empty cards, like Quizlet
+      document.getElementById("createNav").setAttribute("aria-current", "page");
+      addRow("", "", null);
+      addRow("", "", null);
+      addRow("", "", null);
+      document.getElementById("titleInput").focus();
+    } else {
+      document.title = "Leaves - Edit Set";
+      document.getElementById("pageTitle").textContent = "Edit Set";
+      document.getElementById("saveButton").textContent = "Save Changes";
+      document.getElementById("cancelLink").href = "study.html?set=" + setId;
+      loadForEditing();
+    }
+  </script>
+
+</body>
+</html>

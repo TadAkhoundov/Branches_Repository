@@ -554,3 +554,274 @@ footer a:hover {
     overflow-wrap: anywhere;
   }
 }
+
+/* ===== Card sets (library, study, and create/edit pages) ===== */
+
+/* "Your Sets" title on the left, Create button on the right */
+.library-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.library-top h2 {
+  margin: 0;
+}
+
+.library-top .button-link {
+  margin: 0;
+}
+
+.status {
+  color: #555555;
+}
+
+.status a {
+  color: teal;
+}
+
+/* Grid of set tiles */
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.set-tile {
+  display: block;
+  padding: 16px 18px;
+  background-color: white;
+  border: 1px solid lightgrey;
+  border-bottom: 4px solid lightgrey;
+  border-radius: 10px;
+  color: #333333;
+  text-decoration: none;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+
+.set-tile:hover {
+  border-bottom-color: #7fb519;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.set-tile:active {
+  transform: scale(0.98);
+}
+
+.set-tile h3 {
+  margin: 0 0 8px;
+  color: #006666;
+  overflow-wrap: anywhere;
+}
+
+.term-count {
+  display: inline-block;
+  padding: 2px 10px;
+  background-color: #e6f2f2;
+  color: #006666;
+  border-radius: 999px;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.set-tile p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #666666;
+}
+
+/* "All sets" link above the flashcard */
+.back-to-sets {
+  max-width: 540px;
+  margin: 0 auto 10px;
+  font-size: 14px;
+}
+
+.back-to-sets a {
+  color: teal;
+}
+
+/* List of every term under the flashcard */
+.terms-title {
+  max-width: 640px;
+  margin: 36px auto 12px;
+}
+
+.term-list {
+  list-style: none;
+  padding: 0;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.term-list li {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid lightgrey;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.term-list strong {
+  flex: 1;
+  padding-right: 16px;
+  border-right: 2px solid #e6f2f2;
+}
+
+.term-list span {
+  flex: 2;
+  color: #444444;
+}
+
+/* Create / edit form */
+.set-form {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.set-form > label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.set-form input,
+.set-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  border: 1px solid darkgrey;
+  border-radius: 6px;
+}
+
+.set-form textarea {
+  resize: vertical;
+}
+
+.set-form input:focus,
+.set-form textarea:focus {
+  outline: none;
+  border-color: teal;
+  box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
+}
+
+#cardRows {
+  margin-top: 24px;
+}
+
+/* One card: number and Delete on top, term and definition side by side */
+.card-row {
+  margin-bottom: 14px;
+  padding: 12px 14px 16px;
+  background-color: #f7f9f9;
+  border: 1px solid lightgrey;
+  border-left: 4px solid teal;
+  border-radius: 8px;
+}
+
+.card-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.card-number {
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  color: #006666;
+}
+
+.card-row-fields {
+  display: flex;
+  gap: 14px;
+}
+
+.card-row-fields label {
+  flex: 1;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #777777;
+}
+
+.card-row-fields textarea {
+  display: block;
+  margin-top: 4px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: black;
+}
+
+.remove-card {
+  padding: 4px 10px;
+  background-color: white;
+  color: #a33;
+  border: 1px solid #d9b3b3;
+  border-radius: 6px;
+  font-family: Georgia, serif;
+  cursor: pointer;
+}
+
+.remove-card:hover {
+  background-color: #fbeeee;
+}
+
+/* Big dashed "+ Add Card" button */
+.add-card {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background-color: white;
+  color: teal;
+  border: 2px dashed #9cc;
+  border-radius: 8px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.add-card:hover {
+  border-color: teal;
+  background-color: #e6f2f2;
+}
+
+.save-row {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.buttons button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .card-row-fields,
+  .term-list li {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .term-list strong {
+    padding-right: 0;
+    padding-bottom: 8px;
+    border-right: none;
+    border-bottom: 2px solid #e6f2f2;
+  }
+
+  .save-row {
+    text-align: center;
+  }
+}

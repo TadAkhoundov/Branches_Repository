@@ -11,7 +11,7 @@ Branches is a website where students post questions they're stuck on and help ea
 - `create.html`: ask a question
 - `login.html`: log in / make an account
 - `about.html`: about the team
-- `Leaves/`: Leaves, a Branches extension for study cards
+- `Leaves/`: Leaves, a Branches extension for study card sets (`index.html` your sets, `study.html` flashcards for one set, `edit.html` create or edit a set)
 
 ## Run it
 
