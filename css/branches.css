@@ -1523,6 +1523,25 @@ main,
     overflow-wrap: anywhere;
 }
 
+/* "Admin" / "Moderator" tag next to the username */
+.role-tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.role-tag.admin {
+    background: #c0392b;
+}
+
+.role-tag.moderator {
+    background: #2e7dd7;
+}
+
 .hero-buttons {
     display: flex;
     gap: 8px;
