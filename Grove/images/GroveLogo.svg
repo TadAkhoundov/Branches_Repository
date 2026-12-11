@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 450">
+<!-- Grove logo: three leaves sprouting from one stem out of the globe, in the Branches greens -->
+<defs><clipPath id="c"><rect width="400" height="450"/></clipPath></defs>
+<g clip-path="url(#c)">
+<circle cx="200" cy="520" r="175" fill="#52b8a8"/>
+<g fill="none" stroke="#fff" stroke-width="8">
+<ellipse cx="200" cy="520" rx="73.5" ry="175"/>
+<line x1="200" y1="345" x2="200" y2="520"/>
+<path d="M60.0,415.0 Q200,437.75 340.0,415.0"/>
+<path d="M30.25,476.25 Q200,502.5 369.75,476.25"/>
+</g>
+<circle cx="200" cy="520" r="183" fill="none" stroke="#fff" stroke-width="12"/>
+</g>
+<path d="M200,352 C196,330 200,312 200,300" fill="none" stroke="#7fb518" stroke-width="11" stroke-linecap="round"/>
+<path d="M200,322 C188,318 176,312 168,302" fill="none" stroke="#c5d64d" stroke-width="9" stroke-linecap="round"/>
+<path d="M200,322 C212,318 224,312 232,302" fill="none" stroke="#52b8a8" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(168,302) rotate(-34)"><path d="M0,0 C-46,-33.0 -48.300000000000004,-102.00000000000001 0,-150 C48.300000000000004,-102.00000000000001 46,-33.0 0,0 Z" fill="#c5d64d" stroke="#fff" stroke-width="8" paint-order="stroke"/><path d="M0,-6 Q5.52,-67.5 0,-129.0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-184" r="20" fill="#c5d64d"/></g>
+<g transform="translate(232,302) rotate(34)"><path d="M0,0 C-46,-33.0 -48.300000000000004,-102.00000000000001 0,-150 C48.300000000000004,-102.00000000000001 46,-33.0 0,0 Z" fill="#52b8a8" stroke="#fff" stroke-width="8" paint-order="stroke"/><path d="M0,-6 Q5.52,-67.5 0,-129.0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-184" r="20" fill="#52b8a8"/></g>
+<g transform="translate(200,300) rotate(0)"><path d="M0,0 C-56,-45.1 -58.800000000000004,-139.4 0,-205 C58.800000000000004,-139.4 56,-45.1 0,0 Z" fill="#7fb518" stroke="#fff" stroke-width="8" paint-order="stroke"/><path d="M0,-6 Q6.72,-92.25 0,-176.3" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-244" r="25" fill="#7fb518"/></g>
+</svg>

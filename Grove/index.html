@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grove · Map Quizzes</title>
+  <link rel="icon" href="images/GroveLogo.svg">
+  <link rel="stylesheet" href="css/grove.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Grove logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/GroveLogo.svg" alt="Grove logo">
+        <span>Grove</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" aria-current="page">Regions</a>
+      <a href="play.html?region=world&amp;mode=learn&amp;ask=countries">World Map</a>
+    </div>
+    <!-- Right side: dark mode button, back to Extensions, and your account (added by grove.js) -->
+    <div class="nav-actions">
+      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <p class="eyebrow">A Branches Extension</p>
+    <h1>Grove</h1>
+    <p>Plant It. Grow It. Know It. Learn every country for your AP Human Geography map tests.</p>
+  </header>
+
+  <div class="grove-home">
+
+    <!-- ===== STEP 1: how you want to practice ===== -->
+    <section class="panel">
+      <h2>1. How do you want to practice?</h2>
+
+      <div class="choice-group" role="radiogroup" aria-label="What to learn">
+        <span class="choice-label">Learn</span>
+        <label class="chip"><input type="radio" name="ask" value="countries" checked> Countries</label>
+        <label class="chip"><input type="radio" name="ask" value="capitals"> Capitals</label>
+      </div>
+
+      <div class="choice-group" role="radiogroup" aria-label="How to answer">
+        <span class="choice-label">Answer by</span>
+        <label class="chip"><input type="radio" name="mode" value="click" checked> Clicking the map</label>
+        <label class="chip"><input type="radio" name="mode" value="type"> Typing the name</label>
+        <label class="chip"><input type="radio" name="mode" value="choice"> Multiple choice</label>
+        <label class="chip"><input type="radio" name="mode" value="learn"> Study (no quiz)</label>
+      </div>
+
+      <p class="mode-help" id="modeHelp"></p>
+    </section>
+
+    <!-- ===== STEP 2: pick a region (filled in by the script) ===== -->
+    <section class="panel">
+      <h2>2. Pick a region</h2>
+      <div class="region-grid" id="regionGrid"></div>
+    </section>
+
+    <!-- ===== How the colors work ===== -->
+    <section class="panel how">
+      <h2>How scoring works</h2>
+      <p>You get three tries at each country. Its color shows how you did:</p>
+      <ul class="legend">
+        <li><span class="swatch first"></span> Right the first time</li>
+        <li><span class="swatch second"></span> Second try</li>
+        <li><span class="swatch third"></span> Third try</li>
+        <li><span class="swatch missed"></span> Missed (we show you where it is)</li>
+      </ul>
+      <p>Your score is the percent you got on the first try. When you finish, practice just the ones you missed
+        until the whole map is green. Tiny countries get a circle so you can click them, and you can zoom with
+        the + and &minus; buttons, the scroll wheel, or by pinching.</p>
+    </section>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Grove is a study extension of <a href="../index.html">Branches</a>. Map shapes from Natural Earth.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="js/grove.js"></script>
+  <script>
+    var MODE_HELP = {
+      click: "A name pops up. Click that country on the map.",
+      type: "A country lights up. Type its name (small typos are okay).",
+      choice: "A country lights up. Pick its name from four choices.",
+      learn: "No quiz. Hover over or tap any country to see its name and capital."
+    };
+
+    function picked(name) {
+      return document.querySelector('input[name="' + name + '"]:checked').value;
+    }
+
+    // One card per region, with how many countries it has and your best score for the picked mode
+    function showRegions() {
+      var grid = document.getElementById("regionGrid");
+      grid.innerHTML = "";
+      var mode = picked("mode");
+      var ask = picked("ask");
+      document.getElementById("modeHelp").textContent = MODE_HELP[mode];
+
+      for (var i = 0; i < REGION_ORDER.length; i++) {
+        var key = REGION_ORDER[i];
+        var region = REGIONS[key];
+        var list = countriesIn(key);
+        var count = list.length;
+        if (ask == "capitals") {
+          count = list.filter(function (c) { return c.capital != null; }).length;
+        }
+
+        var card = document.createElement("a");
+        card.className = "region-card";
+        card.href = "play.html?region=" + key + "&mode=" + mode + "&ask=" + ask;
+
+        var title = document.createElement("h3");
+        title.textContent = region.name;
+        card.appendChild(title);
+
+        var blurb = document.createElement("p");
+        blurb.textContent = region.blurb;
+        card.appendChild(blurb);
+
+        var bottom = document.createElement("div");
+        bottom.className = "region-bottom";
+        var countText = document.createElement("span");
+        countText.textContent = count + (ask == "capitals" ? " capitals" : " countries");
+        bottom.appendChild(countText);
+
+        var best = (mode == "learn" ? null : loadBest(key, mode, ask));
+        var bestText = document.createElement("span");
+        bestText.className = "best";
+        if (best != null) {
+          bestText.textContent = "Best " + best.score + "% · " + formatTime(best.seconds);
+          if (best.score == 100) {
+            bestText.classList.add("perfect");
+          }
+        } else if (mode != "learn") {
+          bestText.textContent = "Not tried yet";
+          bestText.classList.add("none");
+        }
+        bottom.appendChild(bestText);
+        card.appendChild(bottom);
+        grid.appendChild(card);
+      }
+    }
+
+    var radios = document.querySelectorAll('input[type="radio"]');
+    for (var r = 0; r < radios.length; r++) {
+      radios[r].addEventListener("change", showRegions);
+    }
+    showRegions();
+    // Coming back to this page (Back button) shows your newest best scores
+    window.addEventListener("pageshow", showRegions);
+  </script>
+</body>
+</html>
