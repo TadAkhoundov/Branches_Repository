@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Leaves - Quiz</title>
+  <title>Quiz · Leaves</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="../css/shared.css">
   <script src="../js/theme.js"></script>
 </head>
 <body>
@@ -17,9 +18,13 @@
         <span>Leaves</span>
       </a>
     </div>
+    <!-- Leaves pages -->
     <div class="nav-links">
       <a href="index.html">My Sets</a>
-      <a href="edit.html">+ Create Set</a>
+      <a href="edit.html">Create Set</a>
+    </div>
+    <!-- Right side: dark mode button, back to Branches, and your account (added by cards.js) -->
+    <div class="nav-actions">
       <a href="../index.html" class="back-link">&larr; Branches</a>
     </div>
   </nav>
@@ -264,7 +269,7 @@
         document.getElementById("termText").textContent = "This set does not exist, or it is not yours.";
         return;
       }
-      document.title = "Leaves - Quiz: " + set.title;
+      document.title = "Quiz: " + set.title + " · Leaves";
       document.getElementById("setTitle").textContent = set.title;
       document.getElementById("backLink").href = "study.html?set=" + set.id;
       document.getElementById("studyLink").href = "study.html?set=" + set.id;

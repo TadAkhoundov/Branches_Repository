@@ -24,9 +24,9 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   var button = document.getElementById("themeToggle");
   if (button != null) {
-    // The button shows the mode you would switch to
+    // The button shows the mode you would switch to (just an icon; the label is read out by screen readers)
     var dark = (theme == "dark");
-    button.innerHTML = (dark ? SUN_ICON : MOON_ICON) + "<span>" + (dark ? "Light" : "Dark") + "</span>";
+    button.innerHTML = (dark ? SUN_ICON : MOON_ICON);
     button.title = (dark ? "Switch to light mode" : "Switch to dark mode");
     button.setAttribute("aria-label", button.title);
   }
@@ -40,10 +40,10 @@ function toggleTheme() {
 
 applyTheme(savedTheme());
 
-// Put the moon / sun button at the end of the nav bar
+// Put the moon / sun button at the start of the right side of the nav bar
 document.addEventListener("DOMContentLoaded", function () {
-  var navLinks = document.querySelector(".nav-links");
-  if (navLinks == null) {
+  var navRight = document.querySelector(".nav-actions");
+  if (navRight == null) {
     return;
   }
   var button = document.createElement("button");
@@ -51,6 +51,6 @@ document.addEventListener("DOMContentLoaded", function () {
   button.id = "themeToggle";
   button.className = "theme-toggle";
   button.onclick = toggleTheme;
-  navLinks.appendChild(button);
+  navRight.insertBefore(button, navRight.firstChild);
   applyTheme(savedTheme());
 });

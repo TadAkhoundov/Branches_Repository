@@ -16,6 +16,17 @@ function currentUser() {
   return user;
 }
 
+// Turn a nav link into "My Profile" with a small circle showing the first letter of your username
+function showProfileLink(link) {
+  link.textContent = "";
+  var circle = document.createElement("span");
+  circle.className = "nav-initial";
+  circle.setAttribute("aria-hidden", "true");
+  circle.textContent = currentUser().charAt(0).toUpperCase();
+  link.appendChild(circle);
+  link.appendChild(document.createTextNode("My Profile"));
+}
+
 // Log out of the database and forget the saved username
 async function logOut() {
   await db.auth.signOut();
