@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match · Leaves</title>
+  <!-- Icon for phone home screens -->
+  <link rel="apple-touch-icon" href="../images/BranchesIcon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../images/BranchesIcon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Leaves logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <span>Leaves</span>
+      </a>
+    </div>
+    <!-- Leaves pages -->
+    <div class="nav-links">
+      <a href="index.html">My Sets</a>
+      <a href="edit.html">Create Set</a>
+    </div>
+    <!-- Right side: dark mode button, back to Extensions, and your account (added by cards.js) -->
+    <div class="nav-actions">
+      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER: the set's title ===== -->
+  <header>
+    <p class="eyebrow">Match</p>
+    <h1 id="setTitle">Loading...</h1>
+    <p>Pair every term with its definition as fast as you can.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <p class="back-to-sets"><a class="study-link" href="index.html">&larr; Back to flashcards</a></p>
+      <div id="starSwitch" class="switches"></div>
+
+      <!-- ===== START SCREEN (also shown when you win) ===== -->
+      <div id="startArea" class="results">
+        <h2 id="startTitle">Ready?</h2>
+        <p class="big-score" id="finalTime"></p>
+        <p id="startMessage">Loading cards...</p>
+        <div class="buttons">
+          <button id="startButton" onclick="startGame()" hidden>Start</button>
+        </div>
+      </div>
+
+      <!-- ===== THE GAME ===== -->
+      <div id="gameArea" hidden>
+        <div class="study-top match-top">
+          <h2>Match</h2>
+          <span id="timer" class="counter">0.0 s</span>
+        </div>
+        <div id="board" class="match-board"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Leaves is a study extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="js/cards.js"></script>
+  <script>
+    // match.html?set=7 is a matching game with the cards in set 7.
+    // Click a term, then its definition. A wrong pair adds one second.
+    var MOST_PAIRS = 6;
+
+    var setId = pageParam("set");
+    var chosen = [];      // the cards to play with: all of them, or only starred ones
+    var firstTile = null; // the tile you picked first
+    var pairsLeft = 0;
+    var pairCount = 0;
+    var startTime = 0;
+    var penalty = 0;      // extra seconds from wrong pairs
+    var clock = null;
+
+    // Random cards for one game. Two cards with the same term or definition would be
+    // impossible to tell apart, so only one of them gets used.
+    function pickCards() {
+      var picked = [];
+      var mixed = shuffled(chosen);
+      for (var i = 0; i < mixed.length && picked.length < MOST_PAIRS; i++) {
+        var repeat = picked.some(function (card) {
+          return card.question == mixed[i].question || card.answer == mixed[i].answer;
+        });
+        if (!repeat) {
+          picked.push(mixed[i]);
+        }
+      }
+      return picked;
+    }
+
+    function startGame() {
+      var picked = pickCards();
+      var tiles = [];
+      for (var i = 0; i < picked.length; i++) {
+        tiles.push({ id: picked[i].id, text: picked[i].question, kind: "term" });
+        tiles.push({ id: picked[i].id, text: picked[i].answer, kind: "definition" });
+      }
+      tiles = shuffled(tiles);
+
+      var board = document.getElementById("board");
+      board.innerHTML = "";
+      for (var t = 0; t < tiles.length; t++) {
+        board.appendChild(makeTile(tiles[t]));
+      }
+      firstTile = null;
+      pairCount = picked.length;
+      pairsLeft = picked.length;
+      penalty = 0;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("startArea").hidden = true;
+      document.getElementById("gameArea").hidden = false;
+      startTime = Date.now();
+      clearInterval(clock);
+      clock = setInterval(showTime, 100);
+      showTime();
+    }
+
+    function makeTile(tile) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "match-tile " + tile.kind;
+      button.dataset.id = tile.id;
+      button.dataset.kind = tile.kind;
+      var words = document.createElement("span");
+      words.textContent = tile.text;
+      button.appendChild(words);
+      button.onclick = function () {
+        pickTile(button);
+      };
+      return button;
+    }
+
+    function secondsSoFar() {
+      return (Date.now() - startTime) / 1000 + penalty;
+    }
+
+    function showTime() {
+      document.getElementById("timer").textContent = secondsSoFar().toFixed(1) + " s";
+    }
+
+    function pickTile(tile) {
+      // Click the same tile again to let go of it
+      if (tile == firstTile) {
+        tile.classList.remove("picked");
+        firstTile = null;
+        return;
+      }
+      // Two terms or two definitions can't be a pair, so switch to the new one
+      if (firstTile == null || firstTile.dataset.kind == tile.dataset.kind) {
+        if (firstTile != null) {
+          firstTile.classList.remove("picked");
+        }
+        firstTile = tile;
+        tile.classList.add("picked");
+        return;
+      }
+
+      var other = firstTile;
+      firstTile = null;
+      other.classList.remove("picked");
+      if (other.dataset.id == tile.dataset.id) {
+        // The tiles turn invisible instead of being removed, so the others don't move around
+        tile.classList.add("matched");
+        other.classList.add("matched");
+        tile.disabled = true;
+        other.disabled = true;
+        document.getElementById("feedback").textContent = "";
+        pairsLeft = pairsLeft - 1;
+        if (pairsLeft == 0) {
+          finishGame();
+        }
+      } else {
+        penalty = penalty + 1;
+        showTime();
+        document.getElementById("feedback").textContent = "Not a pair. +1 second";
+        document.getElementById("feedback").className = "feedback wrong";
+        shake(tile);
+        shake(other);
+      }
+    }
+
+    function shake(tile) {
+      tile.classList.add("wrong");
+      setTimeout(function () {
+        tile.classList.remove("wrong");
+      }, 400);
+    }
+
+    // Your best time is saved in this browser. Games with fewer pairs have their own best time.
+    function bestKey() {
+      return "leavesMatch_" + currentUser().toLowerCase() + "_" + setId + "_" + pairCount;
+    }
+
+    function finishGame() {
+      clearInterval(clock);
+      var seconds = Math.round(secondsSoFar() * 10) / 10;
+      var best = Number(localStorage.getItem(bestKey())) || null;
+      var message;
+      if (best == null) {
+        message = "Nice! That's your first time. Can you beat it?";
+      } else if (seconds < best) {
+        message = "New best time! 🎉 Your old best was " + best.toFixed(1) + " seconds.";
+      } else {
+        message = "Your best is " + best.toFixed(1) + " seconds. Try again!";
+      }
+      if (best == null || seconds < best) {
+        localStorage.setItem(bestKey(), seconds);
+      }
+      document.getElementById("gameArea").hidden = true;
+      document.getElementById("startArea").hidden = false;
+      document.getElementById("startTitle").textContent = "Your time";
+      document.getElementById("finalTime").textContent = seconds.toFixed(1) + " seconds";
+      document.getElementById("startMessage").textContent = message;
+      document.getElementById("startButton").textContent = "Play again";
+    }
+
+    // Back to the start screen, for when you first open the page or change which cards to use
+    function getReady(list) {
+      chosen = list;
+      clearInterval(clock);
+      var pairs = pickCards().length;
+      document.getElementById("gameArea").hidden = true;
+      document.getElementById("startArea").hidden = false;
+      document.getElementById("startTitle").textContent = "Ready?";
+      document.getElementById("finalTime").textContent = "";
+      document.getElementById("startButton").textContent = "Start";
+      document.getElementById("startButton").hidden = (pairs < 2);
+      document.getElementById("startMessage").textContent = (pairs < 2
+        ? "You need at least 2 different cards to play."
+        : pairs + " pairs. The clock starts when you press Start.");
+    }
+
+    async function start() {
+      var set = await openSet(setId, "Match", "startMessage");
+      if (set != null) {
+        addStarSwitch(setId, set.cards, getReady);
+      }
+    }
+    start();
+  </script>
+
+</body>
+</html>

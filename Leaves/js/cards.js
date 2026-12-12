@@ -140,6 +140,235 @@ function countPiles(cards, piles) {
   return counts;
 }
 
+// ===== Smart review =====
+// Cards you get right come back after longer and longer waits, so you remember them for the test.
+// Saved in this browser like the piles: { "<card id>": { step: 2, due: "2026-12-15" } }
+
+// How many days until a card comes back, after getting it right 1, 2, 3... times
+var REVIEW_DAYS = [1, 3, 7, 14, 30];
+
+// A day as text, like "2026-12-15", which can be compared with < and >. daysAway 0 is today.
+function dayText(daysAway) {
+  var day = new Date();
+  day.setDate(day.getDate() + daysAway);
+  var month = String(day.getMonth() + 1).padStart(2, "0");
+  return day.getFullYear() + "-" + month + "-" + String(day.getDate()).padStart(2, "0");
+}
+
+function reviewKey(setId) {
+  return "leavesReviews_" + currentUser().toLowerCase() + "_" + setId;
+}
+
+function loadReviews(setId) {
+  var saved = localStorage.getItem(reviewKey(setId));
+  return (saved == null ? {} : JSON.parse(saved));
+}
+
+// True if it is time to see this card again (cards you have never done are always due)
+function isDue(cardId, reviews) {
+  return reviews[cardId] == undefined || reviews[cardId].due <= dayText(0);
+}
+
+// Every study mode calls this when you answer a card. It moves the card to the right pile
+// and plans when it comes back.
+function recordAnswer(setId, piles, cardId, right) {
+  piles[cardId] = (right ? "know" : "learning");
+  savePiles(setId, piles);
+
+  var reviews = loadReviews(setId);
+  if (!right) {
+    reviews[cardId] = { step: 0, due: dayText(0) };
+  } else if (isDue(cardId, reviews)) {
+    // Getting it right again on the same day doesn't count, since the card isn't due
+    var step = (reviews[cardId] == undefined ? 0 : reviews[cardId].step);
+    var wait = REVIEW_DAYS[Math.min(step, REVIEW_DAYS.length - 1)];
+    reviews[cardId] = { step: step + 1, due: dayText(wait) };
+  }
+  localStorage.setItem(reviewKey(setId), JSON.stringify(reviews));
+}
+
+// ===== Stars =====
+// The cards you starred in a set, saved in this browser as { "<card id>": true }
+
+function starKey(setId) {
+  return "leavesStars_" + currentUser().toLowerCase() + "_" + setId;
+}
+
+function loadStars(setId) {
+  var saved = localStorage.getItem(starKey(setId));
+  return (saved == null ? {} : JSON.parse(saved));
+}
+
+// Star a card, or take the star off
+function toggleStar(setId, stars, cardId) {
+  if (stars[cardId]) {
+    delete stars[cardId];
+  } else {
+    stars[cardId] = true;
+  }
+  localStorage.setItem(starKey(setId), JSON.stringify(stars));
+}
+
+// Puts a "Only starred cards" checkbox in the element with id="starSwitch".
+// onChange gets the list of cards to study, right away and every time the box is clicked.
+// study.html adds &stars=1 to the address when you were studying starred cards.
+function addStarSwitch(setId, cards, onChange) {
+  var stars = loadStars(setId);
+  var starred = cards.filter(function (card) { return stars[card.id]; });
+  if (starred.length == 0) {
+    onChange(cards);
+    return;
+  }
+  var label = document.createElement("label");
+  label.className = "switch";
+  var box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = (pageParam("stars") == "1");
+  label.appendChild(box);
+  label.appendChild(document.createTextNode("★ Only starred cards (" + starred.length + ")"));
+  box.onchange = function () {
+    onChange(box.checked ? starred : cards);
+  };
+  document.getElementById("starSwitch").appendChild(label);
+  box.onchange();
+}
+
+// ===== Helpers for the study modes =====
+
+// Mix up a list (a copy, so the original stays the same)
+function shuffled(list) {
+  var copy = list.slice();
+  for (var i = copy.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var temp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = temp;
+  }
+  return copy;
+}
+
+// Up to "count" wrong definitions for a card, taken from the other cards in the set
+function wrongDefinitions(card, cards, count) {
+  var wrong = [];
+  var others = shuffled(cards);
+  for (var i = 0; i < others.length && wrong.length < count; i++) {
+    var answer = others[i].answer;
+    if (answer != card.answer && wrong.indexOf(answer) == -1) {
+      wrong.push(answer);
+    }
+  }
+  return wrong;
+}
+
+// One line for a list of cards: the term, then the definition
+function makeCardItem(card) {
+  var item = document.createElement("li");
+  var term = document.createElement("strong");
+  term.textContent = card.question;
+  var definition = document.createElement("span");
+  definition.textContent = card.answer;
+  item.appendChild(term);
+  item.appendChild(definition);
+  return item;
+}
+
+// Load the set from the address and put its title on the page. Gives back null (and shows
+// a message in the element with id messageId) if it can't be opened.
+async function openSet(setId, pageName, messageId) {
+  var set;
+  var message = "";
+  try {
+    set = await loadSet(setId);
+    if (set == null) {
+      message = "This set does not exist, or it is not yours.";
+    }
+  } catch (problem) {
+    set = null;
+    message = "Could not load this set. Refresh to try again.";
+  }
+  if (set == null) {
+    document.getElementById("setTitle").textContent = pageName;
+    document.getElementById(messageId).textContent = message;
+    return null;
+  }
+  document.title = pageName + ": " + set.title + " · Leaves";
+  document.getElementById("setTitle").textContent = set.title;
+  var links = document.querySelectorAll(".study-link");
+  for (var i = 0; i < links.length; i++) {
+    links[i].href = "study.html?set=" + set.id;
+  }
+  return set;
+}
+
+// ===== Checking typed answers =====
+
+// Ignore capitals, accents, extra spaces, punctuation, and "the" or "a" at the start
+function simplifyAnswer(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[.,;:!?'"’‘“”]+(?=\s|$)|['"’‘“”]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(the|an|a) (?=.)/, "");
+}
+
+// How many letters you would have to change to get from one word to the other.
+// Two letters in the wrong order ("teh") count as one change.
+function letterDistance(a, b) {
+  var beforeThat = [];
+  var previous = [];
+  for (var j = 0; j <= b.length; j++) {
+    previous.push(j);
+  }
+  for (var i = 1; i <= a.length; i++) {
+    var current = [i];
+    for (var k = 1; k <= b.length; k++) {
+      var change = (a.charAt(i - 1) == b.charAt(k - 1) ? 0 : 1);
+      var fewest = Math.min(previous[k] + 1, current[k - 1] + 1, previous[k - 1] + change);
+      if (i > 1 && k > 1 && a.charAt(i - 1) == b.charAt(k - 2) && a.charAt(i - 2) == b.charAt(k - 1)) {
+        fewest = Math.min(fewest, beforeThat[k - 2] + 1);
+      }
+      current.push(fewest);
+    }
+    beforeThat = previous;
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+// Gives back "right", "typo" (close enough to count), or "wrong".
+// otherAnswers are the answers to the other cards, so typing one of those is never called a typo.
+function checkTyped(typed, rightAnswer, otherAnswers) {
+  var guess = simplifyAnswer(typed);
+  var right = simplifyAnswer(rightAnswer);
+  // "Mitochondria (organelle)" can be answered without the part in parentheses
+  var short = simplifyAnswer(rightAnswer.replace(/\([^)]*\)/g, " "));
+  if (guess == "") {
+    return "wrong";
+  }
+  if (guess == right || guess == short) {
+    return "right";
+  }
+  for (var i = 0; i < otherAnswers.length; i++) {
+    if (simplifyAnswer(otherAnswers[i]) == guess) {
+      return "wrong";
+    }
+  }
+  // Numbers and math have to be exact: 1945 is not a typo of 1946
+  var symbols = /[^a-z\s-]/g;
+  var options = [right, short];
+  for (var o = 0; o < options.length; o++) {
+    var allowed = (options[o].length >= 14 ? 2 : (options[o].length >= 5 ? 1 : 0));
+    var sameSymbols = (guess.match(symbols) || []).join("") == (options[o].match(symbols) || []).join("");
+    if (allowed > 0 && sameSymbols && letterDistance(guess, options[o]) <= allowed) {
+      return "typo";
+    }
+  }
+  return "wrong";
+}
+
 // Add "My Profile" to the right side of the Leaves nav bar (or "Log In" if nobody is logged in).
 // Logging out is done from the profile page.
 function addNavLogin() {

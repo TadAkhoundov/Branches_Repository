@@ -1335,3 +1335,468 @@ footer a:hover {
     display: none;
   }
 }
+
+/* ===== Study modes: smart review, stars, match, write, practice test ===== */
+
+/* These set display, which would show things the page is hiding */
+[hidden] {
+  display: none !important;
+}
+
+/* Class tag under the title on the study page */
+header .class-tag {
+  margin: 10px 0 0;
+}
+
+/* Four modes don't fit in one joined row on a phone, so they are separate pills */
+.study-mode {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mode-button:first-child,
+.mode-button:last-child,
+.mode-button {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 999px;
+}
+
+.mode-help {
+  max-width: 540px;
+  margin: 10px auto 0;
+  font-size: 14px;
+  text-align: center;
+  color: #555555;
+}
+
+/* Checkbox options, like "Show definition first" */
+.switches {
+  display: flex;
+  justify-content: center;
+  max-width: 540px;
+  margin: 12px auto 0;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.switch input,
+.test-setup input[type="checkbox"],
+.test-questions input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: teal;
+}
+
+/* Stars */
+.star-button {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  color: #767676;
+  border: none;
+  border-radius: 50%;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star-button:hover {
+  background-color: rgba(128, 128, 128, 0.15);
+}
+
+.star-button.starred {
+  color: #d99a00;
+}
+
+.flashcard {
+  position: relative;
+}
+
+.flashcard .star-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+/* The back of the card is dark, so the star gets lighter */
+.flashcard.flipped .star-button {
+  color: white;
+}
+
+.flashcard.flipped .star-button.starred {
+  color: #ffd45c;
+}
+
+.term-list li {
+  position: relative;
+  padding-right: 56px;
+}
+
+.term-list li .star-button {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+}
+
+/* Links to the other study modes */
+.mode-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 540px;
+  margin: 24px auto 0;
+}
+
+.mode-links a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  background-color: #f1f7e3;
+  color: #3d6108;
+  border: 1px solid #c5dc95;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.mode-links a:hover {
+  background-color: #e3efc8;
+}
+
+.mode-links span {
+  font-size: 13px;
+}
+
+/* ===== Match ===== */
+.match-top {
+  max-width: 820px;
+  margin-top: 12px;
+}
+
+.match-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 820px;
+  margin: 16px auto 0;
+}
+
+.match-tile {
+  display: flex;
+  height: 130px;
+  padding: 10px;
+  overflow-y: auto;
+  background-color: white;
+  color: #222222;
+  border: 2px solid lightgrey;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  hyphens: auto; /* long words split with a - */
+  -webkit-hyphens: auto;
+  cursor: pointer;
+}
+
+/* Centers short text, and lets long text scroll from the top */
+.match-tile span {
+  margin: auto;
+}
+
+.match-tile.term {
+  font-weight: 700;
+}
+
+.match-tile:hover {
+  border-color: teal;
+}
+
+.match-tile.picked {
+  background-color: #e0f2f2;
+  border-color: teal;
+}
+
+.match-tile.matched {
+  visibility: hidden;
+}
+
+.match-tile.wrong {
+  background-color: #fbeaea;
+  border-color: #c0392b;
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-tile.wrong {
+    animation: none;
+  }
+}
+
+/* ===== Write ===== */
+.write-top {
+  margin-top: 18px;
+}
+
+.write-form {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.write-form input,
+.test-questions input[type="text"],
+.test-count input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  background-color: white;
+  color: black;
+  border: 1px solid #c9d6d6;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 18px;
+}
+
+.write-form input {
+  margin-bottom: 14px;
+}
+
+.write-form input.right {
+  background-color: #e3f4d7;
+  border-color: #5a9e2f;
+}
+
+.write-form input.wrong {
+  background-color: #fbeaea;
+  border-color: #c0392b;
+}
+
+#writeArea .feedback {
+  max-width: 540px;
+  margin: 14px auto;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Practice test ===== */
+.test-setup,
+.test-area {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.test-count {
+  display: block;
+  margin: 16px 0;
+  font-weight: bold;
+}
+
+.test-count input {
+  display: block;
+  width: 110px;
+  margin-top: 6px;
+}
+
+.test-setup fieldset {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid lightgrey;
+  border-radius: 8px;
+}
+
+.test-setup legend {
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+.test-setup fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.test-questions {
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: question;
+}
+
+.test-questions > li {
+  margin-bottom: 16px;
+  padding: 18px;
+  border: 1px solid lightgrey;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  counter-increment: question;
+}
+
+.test-questions > li.right {
+  border-left: 5px solid #5a9e2f;
+}
+
+.test-questions > li.wrong {
+  border-left: 5px solid #c0392b;
+}
+
+.test-kind {
+  margin: 0 0 8px;
+  color: #555555;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.test-kind::before {
+  content: counter(question) ". ";
+}
+
+.test-prompt {
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.test-shown {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  background-color: #eef4f4;
+  border-radius: 8px;
+}
+
+.test-questions .choices {
+  max-width: none;
+}
+
+.choice:has(input:checked) {
+  border-color: teal;
+  background-color: #e6f2f2;
+}
+
+.test-mark {
+  margin: 14px 0 0;
+  font-weight: bold;
+}
+
+li.right .test-mark {
+  color: #2f6b0f;
+}
+
+li.wrong .test-mark {
+  color: #b00020;
+}
+
+/* Dark mode for the study modes */
+[data-theme="dark"] .mode-help,
+[data-theme="dark"] .test-kind {
+  color: #b5bdbd;
+}
+
+[data-theme="dark"] .star-button {
+  color: #9aa5a5;
+}
+
+[data-theme="dark"] .star-button.starred {
+  color: #ffd45c;
+}
+
+[data-theme="dark"] .mode-links a {
+  background-color: #1f2e1a;
+  color: #b8e09c;
+  border-color: #3c5530;
+}
+
+[data-theme="dark"] .mode-links a:hover {
+  background-color: #294022;
+}
+
+[data-theme="dark"] .match-tile,
+[data-theme="dark"] .write-form input,
+[data-theme="dark"] .test-questions input[type="text"],
+[data-theme="dark"] .test-count input {
+  background-color: #1a1f1f;
+  color: #e4e4e4;
+  border-color: #4a5555;
+}
+
+[data-theme="dark"] .match-tile.picked,
+[data-theme="dark"] .test-shown,
+[data-theme="dark"] .choice:has(input:checked) {
+  background-color: #1d3b3b;
+}
+
+[data-theme="dark"] .match-tile.picked,
+[data-theme="dark"] .choice:has(input:checked) {
+  border-color: #4cc0c0;
+}
+
+[data-theme="dark"] .match-tile.wrong,
+[data-theme="dark"] .write-form input.wrong {
+  background-color: #3a1f24;
+  border-color: #c0392b;
+}
+
+[data-theme="dark"] .write-form input.right {
+  background-color: #1f2e1a;
+  border-color: #5a9e2f;
+}
+
+[data-theme="dark"] .test-setup fieldset,
+[data-theme="dark"] .test-questions > li {
+  border-color: #364040;
+}
+
+[data-theme="dark"] .test-questions > li.right {
+  border-left-color: #5a9e2f;
+}
+
+[data-theme="dark"] .test-questions > li.wrong {
+  border-left-color: #c0392b;
+}
+
+[data-theme="dark"] li.right .test-mark {
+  color: #a9d68c;
+}
+
+[data-theme="dark"] li.wrong .test-mark {
+  color: #ff8a9a;
+}
+
+@media (max-width: 600px) {
+  .mode-links {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .match-board {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .match-tile {
+    height: 118px;
+    padding: 4px;
+    font-size: 13px;
+  }
+
+  .match-tile.term {
+    font-size: 12px; /* so words like Photosynthesis fit on one line */
+  }
+}

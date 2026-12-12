@@ -49,8 +49,11 @@
         <label for="descriptionInput">Description (optional)</label>
         <input type="text" id="descriptionInput" maxlength="500" placeholder="What is this set about?">
 
-        <label for="classInput">Class (optional)</label>
-        <input type="text" id="classInput" maxlength="100" placeholder="Like Biology. Your set shows up on that class's Branches board.">
+        <label for="classInput">Class</label>
+        <div class="class-picker">
+          <input type="text" id="classInput" maxlength="100" placeholder="Start typing a class, like Honors Biology or AICE Marine Science" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="classSuggestions">
+          <ul id="classSuggestions" class="class-suggestions" role="listbox" hidden></ul>
+        </div>
         <p id="fromQuestionNote" class="from-question" hidden></p>
 
         <!-- ===== IMPORT: paste a lot of text and turn it into cards, like Quizlet ===== -->
@@ -108,6 +111,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/db.js"></script>
   <script src="../js/questions.js"></script>
+  <script src="../js/classes.js"></script>
+  <script src="../js/class-picker.js"></script>
   <script src="../js/notifications.js"></script>
   <script src="js/cards.js"></script>
   <script>
@@ -117,6 +122,9 @@
     var setId = pageParam("set");
     // ids of saved cards that were removed while editing, so they can be deleted when you save
     var removedIds = [];
+    // The class the set already had. Older sets can have no class, or one that isn't in the list,
+    // and they can keep it.
+    var startingClass = null;
 
     // Add one card row (term and definition boxes) to the bottom of the list.
     // id is the card's database id, or null for a new card.
@@ -371,9 +379,17 @@
 
       var title = document.getElementById("titleInput").value.trim();
       var description = document.getElementById("descriptionInput").value.trim();
-      var className = document.getElementById("classInput").value.trim();
+      var className = pickedClass();
+      var typedClass = document.getElementById("classInput").value.trim();
       if (title == "") {
         alert("Give your set a title.");
+        return;
+      }
+      if (className == "" && typedClass == startingClass) {
+        className = typedClass;
+      } else if (className == "") {
+        alert(typedClass == "" ? "Pick a class for your set." : "Pick a class from the list of suggestions.");
+        document.getElementById("classInput").focus();
         return;
       }
 
@@ -431,7 +447,8 @@
       }
       document.getElementById("titleInput").value = set.title;
       document.getElementById("descriptionInput").value = set.description;
-      document.getElementById("classInput").value = (set.class_name == null ? "" : set.class_name);
+      startingClass = (set.class_name == null ? "" : set.class_name);
+      document.getElementById("classInput").value = startingClass;
       for (var i = 0; i < set.cards.length; i++) {
         addRow(set.cards[i].question, set.cards[i].answer, set.cards[i].id);
       }
@@ -454,7 +471,8 @@
       }
       document.getElementById("titleInput").value = (post.className + " - " + post.title).substring(0, 100);
       document.getElementById("descriptionInput").value = (post.unit + " question from the " + post.className + " board").substring(0, 500);
-      document.getElementById("classInput").value = post.className;
+      startingClass = post.className;
+      document.getElementById("classInput").value = startingClass;
 
       var definition = "";
       if (post.answers.length > 0) {
@@ -475,6 +493,7 @@
       document.getElementById("createNav").setAttribute("aria-current", "page");
       var classParam = pageParam("class");
       if (classParam != null) {
+        startingClass = classParam;
         document.getElementById("classInput").value = classParam;
       }
       var questionParam = pageParam("question");
