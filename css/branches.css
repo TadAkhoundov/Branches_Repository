@@ -692,6 +692,105 @@ main,
     background-color: #e6f2f2;
 }
 
+/* My Classes: each class has a small x to remove it */
+.my-class {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.my-class a {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.remove-class {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: #666666;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.remove-class:hover {
+    background-color: #e6f2f2;
+    color: #b03030;
+}
+
+.add-class {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.add-class input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.add-class button {
+    padding: 8px 12px;
+    background-color: teal;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.board-list .form-error {
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+
+.board-list .form-error:empty {
+    display: none;
+}
+
+/* The board's name with the pin button next to it */
+.board-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.board-name [hidden] {
+    display: none;
+}
+
+[data-theme="dark"] .remove-class {
+    color: #b5bdbd;
+}
+
+[data-theme="dark"] .remove-class:hover {
+    background-color: #1d3a3a;
+    color: #ff8a9a;
+}
+
+[data-theme="dark"] .add-class input {
+    background-color: #1a1f1f;
+    color: #e4e4e4;
+}
+
+/* Phones: 16px text stops iPhones from zooming in when you tap the box */
+@media (max-width: 600px) {
+    .add-class input {
+        font-size: 16px;
+    }
+}
+
 /* Search box under the board title */
 .board-search {
     margin-top: 12px;
