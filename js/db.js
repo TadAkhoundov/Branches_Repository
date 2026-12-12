@@ -104,15 +104,15 @@ async function myUserId() {
 
 // You have to be logged in to use most of Branches. Anyone who is not gets sent to the Log In page,
 // and after they log in they come back to the page they wanted.
-// The home page, About page, Extensions page, Leaves "My Sets" page, and Grove can be seen without an account;
+// The home page, About page, Extensions page, Leaves "My Sets" page, Grove, and Roots can be seen without an account;
 // trying to post or make a set there shows a "log in or create an account" popup instead.
 function requireLogin() {
   var path = window.location.pathname;
   var onLoginPage = /\/(login|create)(\.html)?$/i.test(path);
   var openPage = /\/((index|about|extensions)(\.html)?)?$/i.test(path);
-  // Grove (map quizzes) saves nothing to the database, so anyone can use it
-  var inGrove = /\/Grove\//i.test(path);
-  if (onLoginPage || openPage || inGrove || currentUser() != "") {
+  // Grove (map quizzes) and Roots (calculator) save nothing to the database, so anyone can use them
+  var inOpenExtension = /\/(Grove|Roots)\//i.test(path);
+  if (onLoginPage || openPage || inOpenExtension || currentUser() != "") {
     return;
   }
   sessionStorage.setItem("branchesNext", window.location.href);

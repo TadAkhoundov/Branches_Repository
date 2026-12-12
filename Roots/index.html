@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roots · Calculator</title>
+  <link rel="icon" href="images/RootsLogo.svg">
+  <!-- Icon for phone home screens -->
+  <link rel="apple-touch-icon" href="../images/BranchesIcon-180.png">
+  <link rel="stylesheet" href="css/roots.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Roots logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/RootsLogo.svg" alt="Roots logo">
+        <span>Roots</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" aria-current="page">Calculator</a>
+      <a href="graph.html">Graph</a>
+    </div>
+    <!-- Right side: dark mode button, back to Extensions, and your account (added by roots.js) -->
+    <div class="nav-actions">
+      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <h1>Roots</h1>
+    <p>Type It. Solve It. Graph It.</p>
+  </header>
+
+  <div class="roots-page calc-layout">
+
+    <!-- ===== CALCULATOR ===== -->
+    <section class="panel calculator" aria-label="Calculator">
+      <div class="screen">
+        <div class="angle-switch" role="radiogroup" aria-label="Angles">
+          <label><input type="radio" name="angle" value="deg" checked> Degrees</label>
+          <label><input type="radio" name="angle" value="rad"> Radians</label>
+        </div>
+        <!-- inputmode="none" keeps the phone keyboard closed, since the buttons are right there -->
+        <input type="text" id="mathInput" inputmode="none" autocomplete="off" autocapitalize="off"
+          spellcheck="false" placeholder="0" aria-label="Math to solve">
+        <div class="answer-row">
+          <span id="fraction"></span>
+          <output id="answer"></output>
+        </div>
+      </div>
+
+      <!-- data-key is what the button types -->
+      <div class="keys">
+        <button type="button" class="key fn" data-key="sin(">sin</button>
+        <button type="button" class="key fn" data-key="cos(">cos</button>
+        <button type="button" class="key fn" data-key="tan(">tan</button>
+        <button type="button" class="key fn" data-key="ln(">ln</button>
+        <button type="button" class="key fn" data-key="log(">log</button>
+        <button type="button" class="key fn" data-key="asin(" aria-label="inverse sine">sin⁻¹</button>
+        <button type="button" class="key fn" data-key="acos(" aria-label="inverse cosine">cos⁻¹</button>
+        <button type="button" class="key fn" data-key="atan(" aria-label="inverse tangent">tan⁻¹</button>
+        <button type="button" class="key fn" data-key="π" aria-label="pi">π</button>
+        <button type="button" class="key fn" data-key="e">e</button>
+        <button type="button" class="key fn" data-key="²" aria-label="squared">x²</button>
+        <button type="button" class="key fn" data-key="^" aria-label="to the power of">xʸ</button>
+        <button type="button" class="key fn" data-key="√(" aria-label="square root">√</button>
+        <button type="button" class="key fn" data-key="(" aria-label="open parenthesis">(</button>
+        <button type="button" class="key fn" data-key=")" aria-label="close parenthesis">)</button>
+        <button type="button" class="key" data-key="7">7</button>
+        <button type="button" class="key" data-key="8">8</button>
+        <button type="button" class="key" data-key="9">9</button>
+        <button type="button" class="key edit" data-key="BACK" aria-label="delete">⌫</button>
+        <button type="button" class="key edit" data-key="CLEAR" aria-label="clear all">AC</button>
+        <button type="button" class="key" data-key="4">4</button>
+        <button type="button" class="key" data-key="5">5</button>
+        <button type="button" class="key" data-key="6">6</button>
+        <button type="button" class="key op" data-key="×" aria-label="times">×</button>
+        <button type="button" class="key op" data-key="÷" aria-label="divided by">÷</button>
+        <button type="button" class="key" data-key="1">1</button>
+        <button type="button" class="key" data-key="2">2</button>
+        <button type="button" class="key" data-key="3">3</button>
+        <button type="button" class="key op" data-key="+" aria-label="plus">+</button>
+        <button type="button" class="key op" data-key="−" aria-label="minus">−</button>
+        <button type="button" class="key" data-key="0">0</button>
+        <button type="button" class="key" data-key="." aria-label="decimal point">.</button>
+        <button type="button" class="key" data-key="Ans" aria-label="last answer">Ans</button>
+        <button type="button" class="key op" data-key="!" aria-label="factorial">!</button>
+        <button type="button" class="key equals" data-key="SOLVE" aria-label="equals">=</button>
+      </div>
+    </section>
+
+    <!-- ===== PAST ANSWERS (filled in by calculator.js) ===== -->
+    <section class="panel history">
+      <div class="history-top">
+        <h2>Past answers</h2>
+        <button type="button" id="clearHistory" class="text-button" hidden>Clear</button>
+      </div>
+      <p id="historyEmpty" class="soft">Answers you get will be listed here. Click one to use it again.</p>
+      <ul id="historyList"></ul>
+    </section>
+  </div>
+
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Roots is a calculator extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="js/roots.js"></script>
+  <script src="js/calculator.js"></script>
+</body>
+</html>
