@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph · Roots</title>
+  <link rel="icon" href="images/RootsLogo.svg">
+  <!-- Icon for phone home screens -->
+  <link rel="apple-touch-icon" href="../images/BranchesIcon-180.png">
+  <link rel="stylesheet" href="css/roots.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Roots logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/RootsLogo.svg" alt="Roots logo">
+        <span>Roots</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Calculator</a>
+      <a href="graph.html" aria-current="page">Graph</a>
+    </div>
+    <!-- Right side: dark mode button, back to Extensions, and your account (added by roots.js) -->
+    <div class="nav-actions">
+      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <h1>Graph</h1>
+    <p>Type an equation and watch it draw.</p>
+  </header>
+
+  <div class="roots-page graph-layout">
+
+    <!-- ===== EQUATIONS ===== -->
+    <section class="panel equations">
+      <h2>Equations</h2>
+      <label class="equation one">
+        <span>y =</span>
+        <input type="text" class="equation-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="x^2 - 4" aria-label="Equation 1">
+        <small class="equation-error" role="status"></small>
+      </label>
+      <label class="equation two">
+        <span>y =</span>
+        <input type="text" class="equation-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="2x + 1" aria-label="Equation 2">
+        <small class="equation-error" role="status"></small>
+      </label>
+      <label class="equation three">
+        <span>y =</span>
+        <input type="text" class="equation-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="sin(x)" aria-label="Equation 3">
+        <small class="equation-error" role="status"></small>
+      </label>
+      <p class="soft">Use ^ for powers and sqrt( ) for square roots. Trig uses radians.</p>
+    </section>
+
+    <!-- ===== GRAPH ===== -->
+    <section class="panel graph-panel">
+      <div class="graph-box">
+        <canvas id="graph" tabindex="0" role="img" aria-label="Graph of your equations. Arrow keys move, plus and minus zoom."></canvas>
+        <div class="zoom-buttons">
+          <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="zoomReset" aria-label="Reset view">&#8962;</button>
+        </div>
+      </div>
+      <p id="points" class="soft">Drag to move. Scroll or pinch to zoom. Point at the graph to see values.</p>
+    </section>
+  </div>
+
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Roots is a calculator extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="js/roots.js"></script>
+  <script src="js/graph.js"></script>
+</body>
+</html>

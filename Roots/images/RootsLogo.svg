@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<!-- Roots logo: a square root sign with two leaves growing from the top -->
+<path d="M40,235 L88,212 L150,350 L222,150 L365,150" fill="none" stroke="#52b8a8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M292,150 C292,130 292,118 292,104" fill="none" stroke="#7fb518" stroke-width="14" stroke-linecap="round"/>
+<path d="M292,112 C228,112 202,72 200,24 C256,26 292,58 292,112 Z" fill="#7fb518"/>
+<path d="M292,112 C292,70 322,44 372,42 C372,88 342,114 292,112 Z" fill="#c5d64d"/>
+</svg>
