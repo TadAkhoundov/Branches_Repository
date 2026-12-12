@@ -35,6 +35,19 @@
   <!-- ===== BOARDS: class list on the left, questions on the right ===== -->
     <div class="layout boards">
         <div class="board-side">
+            <!-- The classes you pinned (filled in by the script) -->
+            <aside class="board-list">
+                <h2>My Classes</h2>
+                <p class="side-note" id="myClassesEmpty">Add your classes to keep them here.</p>
+                <ul id="myClassList"></ul>
+                <form class="add-class" onsubmit="addMyClass(event)">
+                    <input type="text" id="addClassInput" list="classNames" placeholder="Add a class..." aria-label="Add a class" autocomplete="off">
+                    <datalist id="classNames"></datalist>
+                    <button type="submit">Add</button>
+                </form>
+                <p class="form-error" id="addClassError" role="alert"></p>
+            </aside>
+
             <aside class="board-list">
                 <h2>Classes</h2>
                 <ul id="boardList"></ul>
@@ -51,7 +64,10 @@
 
         <main>
             <div class="board-top">
-                <h2 id="boardTitle">All Questions</h2>
+                <div class="board-name">
+                    <h2 id="boardTitle">All Questions</h2>
+                    <button type="button" class="tool-button" id="pinButton" onclick="changeMyClass(board)" hidden></button>
+                </div>
                 <label>
                     Unit
                     <select id="unitFilter" onchange="showQuestions(allPosts)">
@@ -77,6 +93,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
+    <script src="js/classes.js"></script>
     <script src="js/notifications.js"></script>
     <script>
       // Shows the saved questions and lets people answer, upvote, pick the best answer, and report.
@@ -110,7 +127,7 @@
         return element;
       }
 
-      // Left side: one button for every class that has questions
+      // Left side: My Classes on top, then every other class that has questions
       function showBoardList(posts) {
         var counts = {};
         var classNames = [];
@@ -128,7 +145,78 @@
         list.innerHTML = "";
         list.appendChild(makeBoardButton("", "All Questions", posts.length));
         for (var j = 0; j < classNames.length; j++) {
-          list.appendChild(makeBoardButton(classNames[j], classNames[j], counts[classNames[j]]));
+          if (!isMyClass(classNames[j])) {
+            list.appendChild(makeBoardButton(classNames[j], classNames[j], counts[classNames[j]]));
+          }
+        }
+
+        var mine = myClasses();
+        var myList = document.getElementById("myClassList");
+        myList.innerHTML = "";
+        for (var k = 0; k < mine.length; k++) {
+          var count = (counts[mine[k]] == undefined ? 0 : counts[mine[k]]);
+          var item = makeBoardButton(mine[k], mine[k], count);
+          item.className = "my-class";
+          item.appendChild(makeRemoveButton(mine[k]));
+          myList.appendChild(item);
+        }
+        document.getElementById("myClassesEmpty").hidden = (mine.length > 0);
+        showPinButton();
+      }
+
+      // The small x that takes a class off My Classes
+      function makeRemoveButton(name) {
+        var button = makeElement("button", "remove-class", "×");
+        button.type = "button";
+        button.title = "Remove from My Classes";
+        button.setAttribute("aria-label", "Remove " + name + " from My Classes");
+        button.onclick = function () { changeMyClass(name); };
+        return button;
+      }
+
+      // The pin button next to the board's name
+      function showPinButton() {
+        var button = document.getElementById("pinButton");
+        button.hidden = (CLASS_NAMES.indexOf(board) == -1 && !isMyClass(board));
+        button.textContent = (isMyClass(board) ? "★ In My Classes" : "☆ Add to My Classes");
+        button.setAttribute("aria-pressed", String(isMyClass(board)));
+      }
+
+      // Pin or unpin a class, then redraw the left side
+      function changeMyClass(name) {
+        toggleMyClass(name);
+        showBoardList(allPosts);
+      }
+
+      // The "Add a class" box. It has to be a class from the list (capital letters do not matter).
+      function addMyClass(event) {
+        event.preventDefault();
+        var input = document.getElementById("addClassInput");
+        var error = document.getElementById("addClassError");
+        var typed = input.value.trim().toLowerCase();
+        error.textContent = "";
+        if (typed == "") {
+          return;
+        }
+        for (var i = 0; i < CLASS_NAMES.length; i++) {
+          if (CLASS_NAMES[i].toLowerCase() == typed) {
+            if (!isMyClass(CLASS_NAMES[i])) {
+              changeMyClass(CLASS_NAMES[i]);
+            }
+            input.value = "";
+            return;
+          }
+        }
+        error.textContent = "Pick a class from the list.";
+      }
+
+      // The classes the "Add a class" box suggests
+      function fillClassNames() {
+        var list = document.getElementById("classNames");
+        for (var i = 0; i < CLASS_NAMES.length; i++) {
+          var option = document.createElement("option");
+          option.value = CLASS_NAMES[i];
+          list.appendChild(option);
         }
       }
 
@@ -582,6 +670,7 @@
       }
 
       fillUnitFilter();
+      fillClassNames();
       refresh();
       showLeavesPanel();
     </script>
