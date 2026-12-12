@@ -45,6 +45,20 @@ header {
   text-align: center;
 }
 
+header .eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid #c5d64d;
+  color: #e8f2c8;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -157,7 +171,6 @@ header {
 #fraction {
   color: var(--roots-text-soft);
   font-size: 18px;
-  white-space: nowrap;
 }
 
 #answer {
@@ -170,6 +183,11 @@ header {
 
 #answer.done {
   color: var(--roots-teal);
+}
+
+/* Equations can have a few answers, so they need more room */
+#answer.long {
+  font-size: 20px;
 }
 
 #answer.preview {
@@ -240,6 +258,72 @@ header {
 
 .key.equals:hover {
   background-color: #006666;
+}
+
+.key.equals {
+  font-size: 17px;
+}
+
+/* The fraction button: a over b */
+.fraction-icon {
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.15;
+  vertical-align: middle;
+}
+
+.fraction-icon i {
+  padding: 0 5px;
+}
+
+.fraction-icon i + i {
+  border-top: 1.5px solid currentColor;
+}
+
+/* The letter buttons take up as much room as the number buttons, so the page doesn't jump */
+.letter-keys .key {
+  height: 64px;
+}
+
+.key[aria-pressed="true"] {
+  background-color: #008080;
+  color: white;
+}
+
+/* ===== Letter boxes ===== */
+.letter-panel {
+  margin-bottom: 14px;
+}
+
+.letter-panel .soft {
+  margin: 0 0 8px;
+}
+
+.letter-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.letter-boxes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.letter-boxes input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  background-color: var(--roots-paper);
+  color: inherit;
+  font-size: 17px;
 }
 
 /* ===== Past answers ===== */

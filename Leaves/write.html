@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Write · Leaves</title>
+  <!-- Icon for phone home screens -->
+  <link rel="apple-touch-icon" href="../images/BranchesIcon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../images/BranchesIcon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Leaves logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <span>Leaves</span>
+      </a>
+    </div>
+    <!-- Leaves pages -->
+    <div class="nav-links">
+      <a href="index.html">My Sets</a>
+      <a href="edit.html">Create Set</a>
+    </div>
+    <!-- Right side: dark mode button, back to Extensions, and your account (added by cards.js) -->
+    <div class="nav-actions">
+      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER: the set's title ===== -->
+  <header>
+    <p class="eyebrow">Write</p>
+    <h1 id="setTitle">Loading...</h1>
+    <p>Type the answer from memory. Small typos are okay.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <p class="back-to-sets"><a class="study-link" href="index.html">&larr; Back to flashcards</a></p>
+      <div id="starSwitch" class="switches"></div>
+
+      <!-- ===== ONE CARD AT A TIME ===== -->
+      <div id="writeArea">
+        <div class="study-mode" role="group" aria-label="What to type">
+          <button type="button" id="typeTerm" class="mode-button" onclick="setSide('term')">Type the term</button>
+          <button type="button" id="typeDefinition" class="mode-button" onclick="setSide('definition')">Type the definition</button>
+        </div>
+        <div class="study-top write-top">
+          <h2>Card <span id="cardNumber">1</span></h2>
+          <span id="score" class="counter">Score: 0</span>
+        </div>
+        <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+
+        <div class="quiz-term">
+          <span id="promptLabel" class="face-label">Definition</span>
+          <p id="promptText">Loading...</p>
+        </div>
+        <form id="answerForm" class="write-form" onsubmit="submitAnswer(event)" hidden>
+          <input type="text" id="answerInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="1000">
+          <div class="buttons">
+            <button type="button" id="skipButton" class="secondary" onclick="checkAnswer('')">Don't know</button>
+            <button type="submit" id="checkButton">Check</button>
+          </div>
+        </form>
+        <p id="feedback" class="feedback" role="status"></p>
+        <div class="buttons extra">
+          <button type="button" id="overrideButton" class="text-button" onclick="countAsRight()" hidden>I was right</button>
+        </div>
+      </div>
+
+      <!-- ===== RESULTS AT THE END ===== -->
+      <div id="results" class="results" hidden>
+        <h2>Your score</h2>
+        <p class="big-score" id="bigScore"></p>
+        <div class="buttons">
+          <button id="retryButton" onclick="startRound(missed)">Retry missed</button>
+          <button class="secondary" onclick="startRound(chosen)">Start over</button>
+        </div>
+        <h2 class="terms-title" id="missedTitle">Ones you missed</h2>
+        <ul id="missedList" class="term-list"></ul>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Leaves is a study extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="js/cards.js"></script>
+  <script>
+    // write.html?set=7 shows one side of each card in set 7 and you type the other side
+    var setId = pageParam("set");
+    var cards = [];      // every card in the set
+    var chosen = [];     // the cards to study: all of them, or only starred ones
+    var piles = {};      // Know it / Still learning, shared with the other modes
+    var round = [];      // the cards in this round, in a random order
+    var position = 0;
+    var score = 0;
+    var missed = [];
+    var answered = false;
+    // "term" means you see the definition and type the term
+    var side = (localStorage.getItem("leavesWriteSide") == "definition" ? "definition" : "term");
+
+    function rightAnswer(card) {
+      return (side == "term" ? card.question : card.answer);
+    }
+
+    function prompt(card) {
+      return (side == "term" ? card.answer : card.question);
+    }
+
+    function setSide(newSide) {
+      side = newSide;
+      localStorage.setItem("leavesWriteSide", side);
+      showSide();
+      if (chosen.length > 0) {
+        startRound(chosen);
+      }
+    }
+
+    function showSide() {
+      document.getElementById("typeTerm").classList.toggle("active", side == "term");
+      document.getElementById("typeDefinition").classList.toggle("active", side == "definition");
+      document.getElementById("promptLabel").textContent = (side == "term" ? "Definition" : "Term");
+      var input = document.getElementById("answerInput");
+      input.placeholder = "Type the " + side;
+      input.setAttribute("aria-label", "Type the " + side);
+    }
+
+    function startRound(list) {
+      round = shuffled(list);
+      position = 0;
+      score = 0;
+      missed = [];
+      document.getElementById("results").hidden = true;
+      document.getElementById("writeArea").hidden = false;
+      document.getElementById("answerForm").hidden = false;
+      showCard();
+    }
+
+    function showCard() {
+      answered = false;
+      document.getElementById("cardNumber").textContent = (position + 1) + " of " + round.length;
+      document.getElementById("score").textContent = "Score: " + score;
+      document.getElementById("progressFill").style.width = (position / round.length * 100) + "%";
+      document.getElementById("promptText").textContent = prompt(round[position]);
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("overrideButton").hidden = true;
+      document.getElementById("skipButton").hidden = false;
+      document.getElementById("checkButton").textContent = "Check";
+      var input = document.getElementById("answerInput");
+      input.value = "";
+      input.readOnly = false;
+      input.className = "";
+      input.focus();
+    }
+
+    // Enter or the main button: check the answer, then go to the next card
+    function submitAnswer(event) {
+      event.preventDefault(); // stops the page from reloading
+      if (answered) {
+        nextCard();
+      } else if (document.getElementById("answerInput").value.trim() != "") {
+        checkAnswer(document.getElementById("answerInput").value);
+      }
+    }
+
+    function checkAnswer(typed) {
+      var card = round[position];
+      // Cards that look the same from this side can have more than one right answer
+      var result = "wrong";
+      var others = [];
+      for (var i = 0; i < cards.length; i++) {
+        if (prompt(cards[i]) != prompt(card)) {
+          others.push(rightAnswer(cards[i]));
+        }
+      }
+      for (var j = 0; j < cards.length; j++) {
+        if (prompt(cards[j]) == prompt(card) && result != "right") {
+          var check = checkTyped(typed, rightAnswer(cards[j]), others);
+          result = (check == "wrong" ? result : check);
+        }
+      }
+
+      answered = true;
+      var feedback = document.getElementById("feedback");
+      var right = (result != "wrong");
+      if (result == "right") {
+        feedback.textContent = "Correct! 🎉";
+      } else if (result == "typo") {
+        feedback.textContent = "Correct! Watch the spelling: " + rightAnswer(card);
+      } else {
+        feedback.textContent = (typed == "" ? "The answer is: " : "Not quite. The answer is: ") + rightAnswer(card);
+        missed.push(card);
+        // For when you said the same thing in different words
+        document.getElementById("overrideButton").hidden = (typed == "");
+      }
+      if (right) {
+        score = score + 1;
+      }
+      feedback.className = "feedback " + (right ? "right" : "wrong");
+      recordAnswer(setId, piles, card.id, right);
+
+      var input = document.getElementById("answerInput");
+      input.readOnly = true;
+      input.className = (right ? "right" : "wrong");
+      document.getElementById("score").textContent = "Score: " + score;
+      document.getElementById("skipButton").hidden = true;
+      var button = document.getElementById("checkButton");
+      button.textContent = (position + 1 < round.length ? "Next →" : "See results");
+      button.focus();
+    }
+
+    function countAsRight() {
+      missed.pop();
+      score = score + 1;
+      recordAnswer(setId, piles, round[position].id, true);
+      nextCard();
+    }
+
+    function nextCard() {
+      position = position + 1;
+      if (position < round.length) {
+        showCard();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("writeArea").hidden = true;
+      document.getElementById("results").hidden = false;
+      var percent = Math.round(score / round.length * 100);
+      document.getElementById("bigScore").textContent = score + " / " + round.length + " (" + percent + "%)";
+      document.getElementById("retryButton").hidden = (missed.length == 0);
+      document.getElementById("missedTitle").hidden = (missed.length == 0);
+      var list = document.getElementById("missedList");
+      list.innerHTML = "";
+      for (var i = 0; i < missed.length; i++) {
+        list.appendChild(makeCardItem(missed[i]));
+      }
+    }
+
+    async function start() {
+      showSide();
+      var set = await openSet(setId, "Write", "promptText");
+      if (set == null) {
+        return;
+      }
+      cards = set.cards;
+      if (cards.length == 0) {
+        document.getElementById("promptText").textContent = "This set has no cards yet.";
+        return;
+      }
+      piles = loadPiles(setId);
+      addStarSwitch(setId, cards, function (list) {
+        chosen = list;
+        startRound(chosen);
+      });
+    }
+    start();
+  </script>
+
+</body>
+</html>

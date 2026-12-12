@@ -33,6 +33,7 @@
 
   <!-- ===== HEADER ===== -->
   <header>
+    <p class="eyebrow">A Branches Extension</p>
     <h1>Roots</h1>
     <p>Type It. Solve It. Graph It.</p>
   </header>
@@ -55,8 +56,19 @@
         </div>
       </div>
 
+      <!-- ===== LETTERS: one small box for each letter you typed (filled in by calculator.js) ===== -->
+      <div id="letterPanel" class="letter-panel" hidden>
+        <p id="letterHelp" class="soft"></p>
+        <div id="letterBoxes" class="letter-boxes"></div>
+      </div>
+
       <!-- data-key is what the button types -->
-      <div class="keys">
+      <div class="keys" id="numberKeys">
+        <button type="button" class="key fn" data-key="⁄" aria-label="fraction"><span class="fraction-icon"><i>a</i><i>b</i></span></button>
+        <button type="button" class="key fn" data-key="x">x</button>
+        <button type="button" class="key fn" data-key="y">y</button>
+        <button type="button" class="key fn" data-key="=" aria-label="equals sign">=</button>
+        <button type="button" class="key fn" data-key="LETTERS" aria-label="show letters">ABC</button>
         <button type="button" class="key fn" data-key="sin(">sin</button>
         <button type="button" class="key fn" data-key="cos(">cos</button>
         <button type="button" class="key fn" data-key="tan(">tan</button>
@@ -91,8 +103,11 @@
         <button type="button" class="key" data-key="." aria-label="decimal point">.</button>
         <button type="button" class="key" data-key="Ans" aria-label="last answer">Ans</button>
         <button type="button" class="key op" data-key="!" aria-label="factorial">!</button>
-        <button type="button" class="key equals" data-key="SOLVE" aria-label="equals">=</button>
+        <button type="button" class="key equals" data-key="SOLVE">Solve</button>
       </div>
+
+      <!-- The letter buttons are added by calculator.js -->
+      <div class="keys letter-keys" id="letterKeys" hidden></div>
     </section>
 
     <!-- ===== PAST ANSWERS (filled in by calculator.js) ===== -->

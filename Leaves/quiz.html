@@ -43,6 +43,8 @@
     <main>
       <p class="back-to-sets"><a id="backLink" href="index.html">&larr; Back to flashcards</a></p>
 
+      <div id="starSwitch" class="switches"></div>
+
       <!-- ===== ONE QUESTION AT A TIME ===== -->
       <div id="quizArea">
         <div class="study-top">
@@ -70,7 +72,7 @@
         <p id="resultMessage"></p>
         <div class="buttons">
           <button id="retryMissedButton" onclick="startQuiz(missed)">Retry missed</button>
-          <button class="secondary" onclick="startQuiz(cards)">Quiz again</button>
+          <button class="secondary" onclick="startQuiz(chosen)">Quiz again</button>
           <a id="studyLink" class="button-link secondary-link" href="index.html">Back to flashcards</a>
         </div>
         <h2 class="terms-title" id="missedTitle">Ones you missed</h2>
@@ -93,6 +95,7 @@
     // quiz.html?set=7 quizzes you on set 7 with multiple choice questions
     var setId = pageParam("set");
     var cards = [];      // every card in the set
+    var chosen = [];     // the cards to quiz: all of them, or only starred ones
     var piles = {};      // Know it / Still learning, shared with the study page
     var quiz = [];       // the cards in this round, in a random order
     var position = 0;    // which question we are on
@@ -100,29 +103,9 @@
     var missed = [];     // cards answered wrong this round
     var answered = false;
 
-    // Mix up a list (a copy, so the original stays the same)
-    function shuffled(list) {
-      var copy = list.slice();
-      for (var i = copy.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var temp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = temp;
-      }
-      return copy;
-    }
-
     // Up to 4 choices: the right definition plus wrong ones from other cards
     function makeChoices(card) {
-      var wrong = [];
-      var others = shuffled(cards);
-      for (var i = 0; i < others.length && wrong.length < 3; i++) {
-        var answer = others[i].answer;
-        if (answer != card.answer && wrong.indexOf(answer) == -1) {
-          wrong.push(answer);
-        }
-      }
-      return shuffled(wrong.concat([card.answer]));
+      return shuffled(wrongDefinitions(card, cards, 3).concat([card.answer]));
     }
 
     function startQuiz(list) {
@@ -187,15 +170,13 @@
         score = score + 1;
         feedback.textContent = "Correct! 🎉";
         feedback.className = "feedback right";
-        piles[card.id] = "know";
       } else {
         button.classList.add("wrong");
         feedback.textContent = "Not quite. The right answer is highlighted in green.";
         feedback.className = "feedback wrong";
         missed.push(card);
-        piles[card.id] = "learning";
       }
-      savePiles(setId, piles);
+      recordAnswer(setId, piles, card.id, right);
       document.getElementById("score").textContent = "Score: " + score;
       var next = document.getElementById("nextButton");
       next.textContent = (position + 1 < quiz.length ? "Next →" : "See results");
@@ -293,7 +274,10 @@
         document.getElementById("termText").textContent = "Add at least 2 cards with different definitions to take a quiz.";
         return;
       }
-      startQuiz(cards);
+      addStarSwitch(setId, cards, function (list) {
+        chosen = list;
+        startQuiz(chosen);
+      });
     }
     start();
   </script>

@@ -25,11 +25,18 @@ function readEquations() {
     lines[i] = null;
     errors[i].textContent = "";
     // People often type the "y =" too, so skip it
-    text = text.replace(/^\s*(y|f\(x\))\s*=/i, "");
+    text = text.replace(/^\s*(y|f\(x\))\s*=/i, "").replace(/X/g, "x");
     if (text.trim() == "") {
       continue;
     }
     try {
+      var others = findLetters(text).filter(function (letter) { return letter != "x"; });
+      if (text.indexOf("=") != -1) {
+        throw new Error("Start with y =, like y = 2x + 1");
+      }
+      if (others.length > 0) {
+        throw new Error("Graphs can only use x, not " + others[0]);
+      }
       lines[i] = readMath(text);
     } catch (error) {
       errors[i].textContent = error.message;
@@ -42,7 +49,7 @@ function readEquations() {
 // The y value of a line, or null where it doesn't exist (like 1/x at 0)
 function heightAt(line, x) {
   try {
-    var y = line({ x: x, degrees: false, ans: 0 });
+    var y = line({ letters: { x: x }, degrees: false, ans: 0 });
     return (isFinite(y) ? y : null);
   } catch (error) {
     return null;

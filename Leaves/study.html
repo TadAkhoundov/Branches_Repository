@@ -37,6 +37,7 @@
     <p class="eyebrow">Card Set</p>
     <h1 id="setTitle">Loading...</h1>
     <p id="setDescription"></p>
+    <span id="classTag" class="class-tag" hidden></span>
   </header>
 
   <!-- ===== FLASHCARD PANEL ===== -->
@@ -57,19 +58,26 @@
       <div class="study-mode" role="group" aria-label="Which cards to study">
         <button type="button" id="modeAll" class="mode-button active" onclick="setMode('all')">All cards</button>
         <button type="button" id="modeLearning" class="mode-button" onclick="setMode('learning')">Still learning + new</button>
+        <button type="button" id="modeSmart" class="mode-button" onclick="setMode('smart')">Smart review</button>
+        <button type="button" id="modeStarred" class="mode-button" onclick="setMode('starred')">★ Starred</button>
+      </div>
+      <p id="modeHelp" class="mode-help" hidden></p>
+      <div class="switches">
+        <label class="switch"><input type="checkbox" id="definitionFirst" onchange="setDefinitionFirst(this.checked)"> Show definition first</label>
       </div>
       <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
 
       <!-- The card has two faces; flipping turns it around in 3D -->
       <div id="card" class="flashcard" onclick="flip()">
+        <button type="button" id="starButton" class="star-button" onclick="starCurrent(event)" hidden>☆</button>
         <div class="flashcard-inner">
           <div class="face front">
-            <span class="face-label">Term</span>
+            <span id="frontLabel" class="face-label">Term</span>
             <p id="frontText">Loading cards...</p>
             <span class="face-hint">Click to flip</span>
           </div>
           <div class="face back">
-            <span class="face-label">Definition</span>
+            <span id="backLabel" class="face-label">Definition</span>
             <p id="backText"></p>
           </div>
         </div>
@@ -85,8 +93,12 @@
         <button class="pile-button learning" onclick="markCard('learning')">↻ Still learning</button>
         <button class="pile-button know" onclick="markCard('know')">✓ Know it</button>
       </div>
-      <div class="buttons extra">
-        <a id="quizLink" class="button-link quiz-link" href="quiz.html">Quiz me</a>
+      <!-- Other ways to study this set -->
+      <div id="modeLinks" class="mode-links">
+        <a href="quiz.html"><strong>Quiz</strong><span>Multiple choice</span></a>
+        <a href="write.html"><strong>Write</strong><span>Type the answer</span></a>
+        <a href="match.html"><strong>Match</strong><span>Race the clock</span></a>
+        <a href="test.html"><strong>Practice Test</strong><span>Get a grade</span></a>
       </div>
       <div class="buttons extra">
         <button class="text-button" onclick="shuffle()">Shuffle</button>
@@ -94,7 +106,7 @@
         <a id="editLink" class="text-button" href="edit.html" hidden>Edit set</a>
         <button id="deleteButton" class="text-button" onclick="removeSet()" hidden>Delete set</button>
       </div>
-      <p class="keys"><kbd>Space</kbd> flip &nbsp;&middot;&nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move &nbsp;&middot;&nbsp; <kbd>1</kbd> still learning &nbsp;&middot;&nbsp; <kbd>2</kbd> know it</p>
+      <p class="keys"><kbd>Space</kbd> flip &nbsp;&middot;&nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move &nbsp;&middot;&nbsp; <kbd>1</kbd> still learning &nbsp;&middot;&nbsp; <kbd>2</kbd> know it &nbsp;&middot;&nbsp; <kbd>S</kbd> star</p>
 
       <!-- ===== EVERY TERM IN THE SET ===== -->
       <h2 class="terms-title">Terms in this set (<span id="termCount">0</span>)</h2>
@@ -117,20 +129,64 @@
     var setId = pageParam("set");
     var cards = [];      // every card in the set: { id, question, answer }
     var piles = {};      // which pile each card is in (see cards.js)
-    var mode = "all";    // "all" cards, or only "learning" and new ones
+    var stars = {};      // the cards you starred (see cards.js)
+    var mode = "all";    // "all" cards, "learning" and new ones, "smart" review, or "starred" ones
+    var definitionFirst = (localStorage.getItem("leavesDefinitionFirst") == "yes");
     var deck = [];       // the order to study in: positions in the cards list
     var index = 0;       // where we are in the deck
     var showingAnswer = false;
 
     // Build the deck for the mode you picked
     function buildDeck() {
+      var reviews = loadReviews(setId);
       deck = [];
       for (var i = 0; i < cards.length; i++) {
-        if (mode == "all" || piles[cards[i].id] != "know") {
+        var id = cards[i].id;
+        if (mode == "all" ||
+            (mode == "learning" && piles[id] != "know") ||
+            (mode == "smart" && isDue(id, reviews)) ||
+            (mode == "starred" && stars[id])) {
           deck.push(i);
         }
       }
       index = 0;
+    }
+
+    // What to say when the deck is empty
+    function emptyMessage() {
+      if (cards.length == 0) {
+        return "This set has no cards yet.";
+      }
+      if (mode == "starred") {
+        return "No starred cards. Press the ☆ on a card to star it.";
+      }
+      if (mode == "smart") {
+        return "All done for today! 🎉 " + nextReviewText();
+      }
+      return "You know every card! 🎉 Switch to All cards to review them.";
+    }
+
+    // When the next cards come back, like "3 cards come back tomorrow."
+    function nextReviewText() {
+      var reviews = loadReviews(setId);
+      var soonest = null;
+      var count = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var due = reviews[cards[i].id].due;
+        if (soonest == null || due < soonest) {
+          soonest = due;
+          count = 0;
+        }
+        if (due == soonest) {
+          count = count + 1;
+        }
+      }
+      var when = "tomorrow";
+      if (soonest != dayText(1)) {
+        // Noon, so the time zone can't move it to a different day
+        when = "on " + new Date(soonest + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
+      }
+      return count + (count == 1 ? " card comes back " : " cards come back ") + when + ".";
     }
 
     // The card on the screen right now
@@ -146,9 +202,10 @@
       showPileCounts();
 
       if (deck.length == 0) {
-        document.getElementById("frontText").textContent = (cards.length == 0)
-          ? "This set has no cards yet."
-          : "You know every card! 🎉 Switch to All cards to review them.";
+        document.getElementById("frontText").textContent = emptyMessage();
+        document.getElementById("frontLabel").textContent = "";
+        document.getElementById("starButton").hidden = true;
+        card.classList.remove("pile-know", "pile-learning");
         document.getElementById("backText").textContent = "";
         document.getElementById("counter").textContent = "0 cards";
         document.getElementById("progressFill").style.width = (cards.length == 0 ? "0%" : "100%");
@@ -156,10 +213,13 @@
       }
 
       var shown = currentCard();
-      document.getElementById("frontText").textContent = shown.question;
+      document.getElementById("frontText").textContent = (definitionFirst ? shown.answer : shown.question);
+      document.getElementById("frontLabel").textContent = (definitionFirst ? "Definition" : "Term");
+      showStar();
       // wait until the card has turned back over before changing the answer, so it is not spoiled
       setTimeout(function () {
-        document.getElementById("backText").textContent = shown.answer;
+        document.getElementById("backText").textContent = (definitionFirst ? shown.question : shown.answer);
+        document.getElementById("backLabel").textContent = (definitionFirst ? "Term" : "Definition");
       }, 300);
 
       // A colored line on the card shows which pile it is in
@@ -186,20 +246,72 @@
       var list = document.getElementById("termList");
       list.innerHTML = "";
       for (var i = 0; i < cards.length; i++) {
-        var item = document.createElement("li");
+        var item = makeCardItem(cards[i]);
         var pile = piles[cards[i].id];
         if (pile == "know" || pile == "learning") {
           item.className = "pile-" + pile;
         }
-        var term = document.createElement("strong");
-        term.textContent = cards[i].question;
-        var definition = document.createElement("span");
-        definition.textContent = cards[i].answer;
-        item.appendChild(term);
-        item.appendChild(definition);
+        item.appendChild(makeListStar(cards[i].id));
         list.appendChild(item);
       }
       document.getElementById("termCount").textContent = cards.length;
+    }
+
+    // ===== Stars =====
+    function drawStar(button, starred) {
+      button.textContent = (starred ? "★" : "☆");
+      button.classList.toggle("starred", starred);
+      button.title = (starred ? "Remove star" : "Star this card");
+      button.setAttribute("aria-label", button.title);
+    }
+
+    // The star on the flashcard
+    function showStar() {
+      var button = document.getElementById("starButton");
+      button.hidden = false;
+      drawStar(button, stars[currentCard().id] == true);
+    }
+
+    function starCurrent(event) {
+      if (event != null) {
+        event.stopPropagation(); // so the click doesn't also flip the card
+      }
+      if (deck.length > 0) {
+        changeStar(currentCard().id);
+      }
+    }
+
+    // The star next to each term in the list
+    function makeListStar(cardId) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "star-button";
+      drawStar(button, stars[cardId] == true);
+      button.onclick = function () {
+        changeStar(cardId);
+        drawStar(button, stars[cardId] == true);
+      };
+      return button;
+    }
+
+    function changeStar(cardId) {
+      toggleStar(setId, stars, cardId);
+      if (mode == "starred") {
+        // Stay near the same spot in the deck
+        var spot = index;
+        buildDeck();
+        index = Math.max(0, Math.min(spot, deck.length - 1));
+        showCard();
+      } else if (deck.length > 0) {
+        showStar();
+      }
+      showTermList();
+    }
+
+    function setDefinitionFirst(on) {
+      definitionFirst = on;
+      localStorage.setItem("leavesDefinitionFirst", (on ? "yes" : "no"));
+      showCard();
     }
 
     function flip() {
@@ -244,10 +356,15 @@
         return;
       }
       var cardPosition = deck[index];
-      piles[cards[cardPosition].id] = pile;
-      savePiles(setId, piles);
+      recordAnswer(setId, piles, cards[cardPosition].id, pile == "know");
 
-      if (pile == "learning") {
+      if (mode == "learning" || mode == "smart") {
+        // In these modes, cards you know leave the deck and the others come back a few cards later
+        deck.splice(index, 1);
+        if (pile == "learning") {
+          deck.splice(Math.min(index + 3, deck.length), 0, cardPosition);
+        }
+      } else if (pile == "learning") {
         // Only add it again if it is not already coming up later
         var later = deck.slice(index + 1);
         if (later.indexOf(cardPosition) == -1 && cards.length > 1) {
@@ -255,9 +372,6 @@
           deck.splice(spot, 0, cardPosition);
         }
         index = index + 1;
-      } else if (mode == "learning") {
-        // In "Still learning" mode, cards you know leave the deck
-        deck.splice(index, 1);
       } else {
         index = index + 1;
       }
@@ -268,13 +382,28 @@
       showCard();
     }
 
-    // Study every card, or only the ones you don't know yet
+    // Pick which cards to study
     function setMode(newMode) {
       mode = newMode;
       document.getElementById("modeAll").classList.toggle("active", mode == "all");
       document.getElementById("modeLearning").classList.toggle("active", mode == "learning");
+      document.getElementById("modeSmart").classList.toggle("active", mode == "smart");
+      document.getElementById("modeStarred").classList.toggle("active", mode == "starred");
+      var help = document.getElementById("modeHelp");
+      help.hidden = (mode != "smart");
+      help.textContent = "Cards you know come back after 1 day, then 3, 7, 14, and 30. Cards you miss start over.";
+      showModeLinks();
       buildDeck();
       showCard();
+    }
+
+    // Links to the other study modes. If you are studying starred cards, they start with those too.
+    function showModeLinks() {
+      var links = document.querySelectorAll("#modeLinks a");
+      for (var i = 0; i < links.length; i++) {
+        var page = links[i].getAttribute("href").split("?")[0];
+        links[i].href = page + "?set=" + encodeURIComponent(setId) + (mode == "starred" ? "&stars=1" : "");
+      }
     }
 
     // Forget which pile every card is in
@@ -284,6 +413,7 @@
       }
       piles = {};
       savePiles(setId, piles);
+      localStorage.removeItem(reviewKey(setId));
       showTermList();
       setMode(mode);
     }
@@ -316,6 +446,10 @@
 
     // Keyboard shortcuts: Space flips, arrow keys move, 1 and 2 sort the card into a pile
     document.addEventListener("keydown", function (event) {
+      // Let Space work like normal on the checkbox and the stars, and leave shortcuts like Cmd+S alone
+      if (event.target.closest("input, .star-button") != null || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
       if (event.key == " ") {
         event.preventDefault();
         flip();
@@ -327,6 +461,8 @@
         markCard("learning");
       } else if (event.key == "2") {
         markCard("know");
+      } else if (event.key == "s" || event.key == "S") {
+        starCurrent(null);
       }
     });
 
@@ -377,20 +513,22 @@
 
       document.title = set.title + " · Leaves";
       document.getElementById("setTitle").textContent = set.title;
-      var description = set.description;
+      document.getElementById("setDescription").textContent = set.description;
       if (set.class_name) {
-        description = (description == "" ? "" : description + " · ") + "Class: " + set.class_name;
+        document.getElementById("classTag").textContent = set.class_name;
+        document.getElementById("classTag").hidden = false;
       }
-      document.getElementById("setDescription").textContent = description;
 
       // You can only open your own sets, so you can always edit or delete this one
       document.getElementById("editLink").href = "edit.html?set=" + set.id;
       document.getElementById("editLink").hidden = false;
       document.getElementById("deleteButton").hidden = false;
-      document.getElementById("quizLink").href = "quiz.html?set=" + set.id;
 
       cards = set.cards;
       piles = loadPiles(setId);
+      stars = loadStars(setId);
+      document.getElementById("definitionFirst").checked = definitionFirst;
+      showModeLinks();
       showTermList();
       buildDeck();
       showCard();

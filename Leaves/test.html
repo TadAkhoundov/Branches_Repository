@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Test · Leaves</title>
+  <!-- Icon for phone home screens -->
+  <link rel="apple-touch-icon" href="../images/BranchesIcon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../images/BranchesIcon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="../css/shared.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+  <!-- ===== Top Nav Bar: Leaves logo, then page buttons ===== -->
+  <nav class="navbar">
+    <div class="brand">
+      <a href="index.html" class="logo">
+        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <span>Leaves</span>
+      </a>
+    </div>
+    <!-- Leaves pages -->
+    <div class="nav-links">
+      <a href="index.html">My Sets</a>
+      <a href="edit.html">Create Set</a>
+    </div>
+    <!-- Right side: dark mode button, back to Extensions, and your account (added by cards.js) -->
+    <div class="nav-actions">
+      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+    </div>
+  </nav>
+
+  <!-- ===== HEADER: the set's title ===== -->
+  <header>
+    <p class="eyebrow">Practice Test</p>
+    <h1 id="setTitle">Loading...</h1>
+    <p>Mixed questions and a grade at the end, like the real thing.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <p class="back-to-sets"><a class="study-link" href="index.html">&larr; Back to flashcards</a></p>
+      <div id="starSwitch" class="switches"></div>
+
+      <!-- ===== PICK WHAT IS ON THE TEST ===== -->
+      <form id="setupArea" class="test-setup" onsubmit="makeTest(event)">
+        <h2>Set up your test</h2>
+        <p id="setupMessage">Loading cards...</p>
+        <div id="setupFields" hidden>
+          <label class="test-count">How many questions?
+            <input type="number" id="countInput" min="1" value="10" required>
+          </label>
+          <fieldset>
+            <legend>Kinds of questions</legend>
+            <label><input type="checkbox" id="useChoice" checked> Multiple choice</label>
+            <label><input type="checkbox" id="useTrueFalse" checked> True or false</label>
+            <label><input type="checkbox" id="useWritten" checked> Type the term</label>
+          </fieldset>
+          <p id="setupError" class="feedback wrong" role="alert"></p>
+          <div class="buttons"><button type="submit">Start test</button></div>
+        </div>
+      </form>
+
+      <!-- ===== GRADE (shown above the questions when you finish) ===== -->
+      <div id="results" class="results" hidden>
+        <h2>Your grade</h2>
+        <p class="big-score" id="bigScore"></p>
+        <p id="resultMessage"></p>
+        <div class="buttons">
+          <button onclick="newTest()">New test</button>
+        </div>
+      </div>
+
+      <!-- ===== THE QUESTIONS ===== -->
+      <form id="testArea" class="test-area" onsubmit="gradeTest(event)" hidden>
+        <ol id="questionList" class="test-questions"></ol>
+        <div class="buttons"><button type="submit" id="submitButton">Submit test</button></div>
+      </form>
+    </main>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    Leaves is a study extension of <a href="../index.html">Branches</a>.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="js/cards.js"></script>
+  <script>
+    // test.html?set=7 makes a practice test from set 7
+    var setId = pageParam("set");
+    var cards = [];     // every card in the set
+    var chosen = [];    // the cards to test: all of them, or only starred ones
+    var piles = {};     // Know it / Still learning, shared with the other modes
+    var questions = []; // this test: { card, kind, shown, element }
+
+    // Multiple choice and true/false need at least two different definitions
+    function hasWrongAnswers() {
+      return cards.length > 0 && wrongDefinitions(cards[0], cards, 1).length > 0;
+    }
+
+    function makeTest(event) {
+      event.preventDefault(); // stops the page from reloading
+      var kinds = [];
+      if (document.getElementById("useChoice").checked) { kinds.push("choice"); }
+      if (document.getElementById("useTrueFalse").checked) { kinds.push("truefalse"); }
+      if (document.getElementById("useWritten").checked) { kinds.push("written"); }
+      if (kinds.length == 0) {
+        document.getElementById("setupError").textContent = "Pick at least one kind of question.";
+        return;
+      }
+      document.getElementById("setupError").textContent = "";
+
+      var count = Math.min(Number(document.getElementById("countInput").value), chosen.length);
+      var picked = shuffled(chosen).slice(0, count);
+      questions = [];
+      for (var i = 0; i < picked.length; i++) {
+        // Take turns between the kinds, so the test has about the same number of each
+        questions.push({ card: picked[i], kind: kinds[i % kinds.length] });
+      }
+      questions = shuffled(questions);
+
+      var list = document.getElementById("questionList");
+      list.innerHTML = "";
+      for (var q = 0; q < questions.length; q++) {
+        list.appendChild(makeQuestion(questions[q], q));
+      }
+      document.getElementById("setupArea").hidden = true;
+      document.getElementById("starSwitch").hidden = true;
+      document.getElementById("testArea").hidden = false;
+      document.getElementById("submitButton").hidden = false;
+      window.scrollTo(0, 0);
+    }
+
+    function addText(parent, tag, className, text) {
+      var element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      parent.appendChild(element);
+      return element;
+    }
+
+    // Build one question on the page
+    function makeQuestion(question, number) {
+      var card = question.card;
+      var item = document.createElement("li");
+      question.element = item;
+
+      if (question.kind == "written") {
+        addText(item, "p", "test-kind", "Type the term");
+        addText(item, "p", "test-prompt", card.answer);
+        var input = document.createElement("input");
+        input.type = "text";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.maxLength = 1000;
+        input.setAttribute("aria-label", "Answer to question " + (number + 1));
+        item.appendChild(input);
+        return item;
+      }
+
+      var options;
+      if (question.kind == "choice") {
+        addText(item, "p", "test-kind", "Pick the definition");
+        addText(item, "p", "test-prompt", card.question);
+        options = shuffled(wrongDefinitions(card, cards, 3).concat([card.answer]));
+      } else {
+        // Half the time, show a definition from a different card
+        question.shown = (Math.random() < 0.5 ? card.answer : wrongDefinitions(card, cards, 1)[0]);
+        addText(item, "p", "test-kind", "True or false?");
+        addText(item, "p", "test-prompt", card.question);
+        addText(item, "p", "test-shown", question.shown);
+        options = ["True", "False"];
+      }
+      var group = document.createElement("div");
+      group.className = "choices";
+      group.setAttribute("role", "radiogroup");
+      group.setAttribute("aria-label", "Question " + (number + 1));
+      for (var i = 0; i < options.length; i++) {
+        var label = document.createElement("label");
+        label.className = "choice";
+        var radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "question" + number;
+        radio.value = options[i];
+        label.appendChild(radio);
+        addText(label, "span", "", options[i]);
+        group.appendChild(label);
+      }
+      item.appendChild(group);
+      return item;
+    }
+
+    // What you answered, or "" if it is blank
+    function answerTo(question) {
+      if (question.kind == "written") {
+        return question.element.querySelector("input").value.trim();
+      }
+      var picked = question.element.querySelector("input:checked");
+      return (picked == null ? "" : picked.value);
+    }
+
+    function isRight(question, answer) {
+      var card = question.card;
+      if (question.kind == "choice") {
+        return answer == card.answer;
+      }
+      if (question.kind == "truefalse") {
+        return answer == (question.shown == card.answer ? "True" : "False");
+      }
+      // Any term that has this definition is right
+      var others = [];
+      var rights = [];
+      for (var i = 0; i < cards.length; i++) {
+        (cards[i].answer == card.answer ? rights : others).push(cards[i].question);
+      }
+      return rights.some(function (right) { return checkTyped(answer, right, others) != "wrong"; });
+    }
+
+    function gradeTest(event) {
+      event.preventDefault(); // stops the page from reloading
+      var blank = questions.filter(function (question) { return answerTo(question) == ""; }).length;
+      if (blank > 0 && !confirm(blank + (blank == 1 ? " question is" : " questions are") + " blank. Submit anyway?")) {
+        return;
+      }
+
+      var score = 0;
+      for (var i = 0; i < questions.length; i++) {
+        var question = questions[i];
+        var answer = answerTo(question);
+        var right = isRight(question, answer);
+        if (right) {
+          score = score + 1;
+        }
+        recordAnswer(setId, piles, question.card.id, right);
+        showMark(question, right);
+      }
+
+      var percent = Math.round(score / questions.length * 100);
+      var grade = (percent >= 90 ? "A" : percent >= 80 ? "B" : percent >= 70 ? "C" : percent >= 60 ? "D" : "F");
+      document.getElementById("bigScore").textContent = grade + " · " + percent + "%";
+      document.getElementById("resultMessage").textContent = "You got " + score + " out of " + questions.length +
+        (score == questions.length ? ". Perfect! 🌳" : ". Scroll down to see what you missed.");
+      document.getElementById("results").hidden = false;
+      document.getElementById("submitButton").hidden = true;
+      window.scrollTo(0, 0);
+    }
+
+    // Mark a question right or wrong, and show the right answer if you missed it
+    function showMark(question, right) {
+      var item = question.element;
+      item.classList.add(right ? "right" : "wrong");
+      var inputs = item.querySelectorAll("input");
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].disabled = true;
+      }
+      var message = "✓ Correct";
+      if (!right && question.kind == "written") {
+        message = "✗ The answer is: " + question.card.question;
+      } else if (!right && question.kind == "choice") {
+        message = "✗ The answer is: " + question.card.answer;
+      } else if (!right) {
+        message = (question.shown == question.card.answer
+          ? "✗ It's true."
+          : "✗ It's false. The right definition is: " + question.card.answer);
+      }
+      addText(item, "p", "test-mark", message);
+    }
+
+    // Back to the setup screen
+    function newTest() {
+      document.getElementById("results").hidden = true;
+      document.getElementById("testArea").hidden = true;
+      document.getElementById("starSwitch").hidden = false;
+      document.getElementById("setupArea").hidden = false;
+    }
+
+    async function start() {
+      var set = await openSet(setId, "Practice Test", "setupMessage");
+      if (set == null) {
+        return;
+      }
+      cards = set.cards;
+      if (cards.length == 0) {
+        document.getElementById("setupMessage").textContent = "This set has no cards yet.";
+        return;
+      }
+      piles = loadPiles(setId);
+      if (!hasWrongAnswers()) {
+        // Not enough cards to make wrong choices, so only typed questions work
+        ["useChoice", "useTrueFalse"].forEach(function (id) {
+          document.getElementById(id).checked = false;
+          document.getElementById(id).disabled = true;
+        });
+      }
+      document.getElementById("setupFields").hidden = false;
+      addStarSwitch(setId, cards, function (list) {
+        chosen = list;
+        var input = document.getElementById("countInput");
+        input.max = chosen.length;
+        input.value = Math.min(10, chosen.length);
+        document.getElementById("setupMessage").textContent =
+          "You can have up to " + chosen.length + (chosen.length == 1 ? " question." : " questions.");
+      });
+    }
+    start();
+  </script>
+
+</body>
+</html>
