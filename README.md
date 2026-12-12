@@ -23,6 +23,7 @@ Branches is a website where students post questions they're stuck on and help ea
 - `Leaves/css/styles.css`: everything else on the Leaves pages
 - `Grove/css/grove.css`: everything on the Grove pages
 - `js/theme.js`: the dark mode button
+- `js/notifications.js`: the notifications bell (new answers, new badges, and an occasional reminder to ask a question). What you have already seen is saved in the browser.
 
 ## Run it
 
