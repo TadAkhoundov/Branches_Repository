@@ -1,11 +1,31 @@
 // Saves and loads card sets using the Supabase database (set up in ../js/db.js).
 // A set is a titled group of cards, like a Quizlet set. Every account has its own sets.
+// The admin can also make a set public, so everyone can study it (see supabase/public-sets.sql).
 
-// Load every set for the library page, as a list like [ { id, title, description, className, count } ]
+// Load your own sets for the library page, as a list like [ { id, title, description, className, count, isPublic } ]
 async function loadSets() {
+  var me = await myUserId();
+  if (me == null) {
+    return [];
+  }
   var result = await db.from("sets")
-    .select("id, title, description, class_name, cards(count)")
+    .select("*, cards(count)")
+    .eq("owner", me)
     .order("created_at", { ascending: false });
+  return readSetRows(result);
+}
+
+// Load every public set, as the same kind of list
+async function loadPublicSets() {
+  var result = await db.from("sets")
+    .select("*, cards(count)")
+    .eq("is_public", true)
+    .order("created_at", { ascending: false });
+  return readSetRows(result);
+}
+
+// Turn the rows from the database into a list of sets
+function readSetRows(result) {
   if (result.error) {
     throw result.error;
   }
@@ -17,16 +37,19 @@ async function loadSets() {
       title: row.title,
       description: row.description,
       className: row.class_name,
-      count: row.cards.length > 0 ? row.cards[0].count : 0
+      count: row.cards.length > 0 ? row.cards[0].count : 0,
+      isPublic: row.is_public == true
     });
   }
   return sets;
 }
 
-// Load one set with all its cards: { id, title, description, class_name, cards: [ { id, question, answer } ] }
+// Load one set with all its cards:
+// { id, title, description, class_name, is_public, isMine, cards: [ { id, question, answer } ] }
+// isMine is false when it is someone else's public set, which you can study but not change.
 // Gives back null if there is no set with that id.
 async function loadSet(id) {
-  var setResult = await db.from("sets").select("id, title, description, class_name").eq("id", id).maybeSingle();
+  var setResult = await db.from("sets").select("*").eq("id", id).maybeSingle();
   if (setResult.error) {
     throw setResult.error;
   }
@@ -39,6 +62,7 @@ async function loadSet(id) {
   }
   var set = setResult.data;
   set.cards = cardResult.data;
+  set.isMine = (set.owner == await myUserId());
   return set;
 }
 
@@ -94,6 +118,14 @@ async function saveSet(id, title, description, className, cards, removedIds) {
 // Delete a set (its cards are deleted with it)
 async function deleteSet(id) {
   var result = await db.from("sets").delete().eq("id", id);
+  if (result.error) {
+    throw result.error;
+  }
+}
+
+// Make a set public (isPublic true) or private again. The database only lets the admin make a set public.
+async function setPublic(id, isPublic) {
+  var result = await db.from("sets").update({ is_public: isPublic }).eq("id", id).select("id").single();
   if (result.error) {
     throw result.error;
   }
@@ -280,7 +312,7 @@ async function openSet(setId, pageName, messageId) {
   try {
     set = await loadSet(setId);
     if (set == null) {
-      message = "This set does not exist, or it is not yours.";
+      message = "This set does not exist, or it is private.";
     }
   } catch (problem) {
     set = null;

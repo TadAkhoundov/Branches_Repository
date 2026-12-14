@@ -461,6 +461,11 @@ footer a:hover {
   color: teal;
 }
 
+/* Public sets, under your own sets */
+.public-sets {
+  margin-top: 36px;
+}
+
 /* Grid of set tiles */
 .set-grid {
   display: grid;
