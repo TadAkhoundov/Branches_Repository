@@ -240,7 +240,12 @@
         if (board == "" || currentUser() == "") {
           return;
         }
-        var result = await db.from("sets").select("id, title").eq("class_name", board).order("created_at", { ascending: false });
+        // Only your own sets, since public sets can be loaded too
+        var me = await myUserId();
+        if (me == null) {
+          return;
+        }
+        var result = await db.from("sets").select("id, title").eq("owner", me).eq("class_name", board).order("created_at", { ascending: false });
         if (result.error) {
           return;
         }

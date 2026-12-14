@@ -38,6 +38,7 @@
     <h1 id="setTitle">Loading...</h1>
     <p id="setDescription"></p>
     <span id="classTag" class="class-tag" hidden></span>
+    <span id="publicTag" class="class-tag" hidden>Public</span>
   </header>
 
   <!-- ===== FLASHCARD PANEL ===== -->
@@ -104,6 +105,7 @@
         <button class="text-button" onclick="shuffle()">Shuffle</button>
         <button class="text-button" onclick="resetPiles()">Reset progress</button>
         <a id="editLink" class="text-button" href="edit.html" hidden>Edit set</a>
+        <button id="publicButton" class="text-button" onclick="changePublic()" hidden>Make public</button>
         <button id="deleteButton" class="text-button" onclick="removeSet()" hidden>Delete set</button>
       </div>
       <p class="keys"><kbd>Space</kbd> flip &nbsp;&middot;&nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move &nbsp;&middot;&nbsp; <kbd>1</kbd> still learning &nbsp;&middot;&nbsp; <kbd>2</kbd> know it &nbsp;&middot;&nbsp; <kbd>S</kbd> star</p>
@@ -135,6 +137,7 @@
     var deck = [];       // the order to study in: positions in the cards list
     var index = 0;       // where we are in the deck
     var showingAnswer = false;
+    var isPublic = false; // true if everyone can study this set
 
     // Build the deck for the mode you picked
     function buildDeck() {
@@ -430,6 +433,32 @@
       showCard();
     }
 
+    // Show whether the set is public, and what the admin's button will do
+    function showPublic() {
+      document.getElementById("publicTag").hidden = !isPublic;
+      document.getElementById("publicButton").textContent = (isPublic ? "Make private" : "Make public");
+    }
+
+    // Make the set public, or private again (only the admin has this button)
+    async function changePublic() {
+      var question = (isPublic
+        ? "Make this set private? Other people will not be able to study it anymore."
+        : "Make this set public? Everyone with an account will be able to study it.");
+      if (!confirm(question)) {
+        return;
+      }
+      var button = document.getElementById("publicButton");
+      button.disabled = true;
+      try {
+        await setPublic(setId, !isPublic);
+        isPublic = !isPublic;
+        showPublic();
+      } catch (problem) {
+        alert("Could not change the set. Try again.");
+      }
+      button.disabled = false;
+    }
+
     // Delete this whole set, then go back to the list of sets
     async function removeSet() {
       if (!confirm("Delete this set and all its cards? This cannot be undone.")) {
@@ -507,7 +536,7 @@
       }
       if (set == null) {
         document.getElementById("setTitle").textContent = "Set not found";
-        document.getElementById("frontText").textContent = "This set does not exist, or it is not yours.";
+        document.getElementById("frontText").textContent = "This set does not exist, or it is private.";
         return;
       }
 
@@ -519,10 +548,15 @@
         document.getElementById("classTag").hidden = false;
       }
 
-      // You can only open your own sets, so you can always edit or delete this one
-      document.getElementById("editLink").href = "edit.html?set=" + set.id;
-      document.getElementById("editLink").hidden = false;
-      document.getElementById("deleteButton").hidden = false;
+      // You can study someone else's public set, but only change your own
+      if (set.isMine) {
+        document.getElementById("editLink").href = "edit.html?set=" + set.id;
+        document.getElementById("editLink").hidden = false;
+        document.getElementById("deleteButton").hidden = false;
+        document.getElementById("publicButton").hidden = !isAdmin();
+      }
+      isPublic = (set.is_public == true);
+      showPublic();
 
       cards = set.cards;
       piles = loadPiles(setId);

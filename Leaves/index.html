@@ -48,6 +48,15 @@
       </div>
       <p id="status" class="status">Loading sets...</p>
       <div id="setGrid" class="set-grid"></div>
+
+      <!-- Sets the admin made public, for everyone to study -->
+      <section id="publicSets" class="public-sets">
+        <div class="library-top">
+          <h2>Public Sets</h2>
+        </div>
+        <p id="publicStatus" class="status">Loading public sets...</p>
+        <div id="publicGrid" class="set-grid"></div>
+      </section>
     </main>
   </div>
 
@@ -86,6 +95,12 @@
         classTag.textContent = set.className;
         tile.appendChild(classTag);
       }
+      if (set.isPublic) {
+        var publicTag = document.createElement("span");
+        publicTag.className = "class-tag";
+        publicTag.textContent = "Public";
+        tile.appendChild(publicTag);
+      }
       tile.appendChild(description);
       return tile;
     }
@@ -112,9 +127,30 @@
       }
     }
 
+    // Show every public set under your own
+    async function showPublicSets() {
+      var status = document.getElementById("publicStatus");
+      var sets;
+      try {
+        sets = await loadPublicSets();
+      } catch (problem) {
+        status.textContent = "Could not load the public sets. Refresh to try again.";
+        return;
+      }
+      if (sets.length == 0) {
+        status.textContent = "No public sets yet.";
+        return;
+      }
+      status.hidden = true;
+      for (var i = 0; i < sets.length; i++) {
+        document.getElementById("publicGrid").appendChild(makeTile(sets[i]));
+      }
+    }
+
     if (currentUser() == "") {
       // Not logged in: no sets to show, and making a set asks them to log in first
       document.getElementById("status").textContent = "Log in to see and make your card sets.";
+      document.getElementById("publicStatus").textContent = "Log in to study the public sets.";
       var createLinks = document.querySelectorAll('a[href="edit.html"]');
       for (var i = 0; i < createLinks.length; i++) {
         createLinks[i].onclick = function (event) {
@@ -125,6 +161,7 @@
     } else {
       document.getElementById("libraryTitle").textContent = currentUser() + "'s Sets";
       start();
+      showPublicSets();
     }
   </script>
 
