@@ -27,10 +27,6 @@
     { title: "Test coming up?", text: "Ask now so you have an answer before the test." }
   ];
 
-  var BELL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-
   // Leaves, Grove, and Roots pages are one folder down, so links need to go up one folder
   var up = (/\/(Leaves|Grove|Roots)\//i.test(window.location.pathname) ? "../" : "");
 
@@ -38,7 +34,8 @@
   var memory = null;      // what this browser remembers (see loadMemory)
   var items = [];         // the notifications in the list, newest first
   var lastCheck = 0;
-  var wrapper, bell, countBubble, panel;
+  var stillLoading = false; // true if the list was opened before we had anything to show
+  var wrapper, bell, panel;
 
   function makePiece(tag, className, text) {
     var element = document.createElement(tag);
@@ -170,11 +167,12 @@
     items.sort(function (a, b) { return b.time - a.time; });
     items = items.slice(0, MOST_SHOWN);
     saveMemory();
-    wrapper.hidden = false;
-    // If the list is open, leave it alone so it does not change while you read it
     if (panel.hidden) {
       showCount();
+    } else if (stillLoading) {
+      openPanel(); // they opened the list before it was ready, so fill it in now
     }
+    // If the list was already filled in, leave it alone so it does not change while you read it
   }
 
   // ===== Showing them =====
@@ -186,10 +184,8 @@
         count = count + 1;
       }
     }
-    countBubble.hidden = (count == 0);
-    countBubble.textContent = (count > 9 ? "9+" : String(count));
-    bell.title = "Notifications";
-    bell.setAttribute("aria-label", "Notifications" + (count == 0 ? "" : ", " + count + " new"));
+    showBellCount(count);
+    localStorage.setItem(bellCountName(), count);
   }
 
   function makeItem(item) {
@@ -221,14 +217,19 @@
   function openPanel() {
     panel.innerHTML = "";
     panel.appendChild(makePiece("p", "notif-heading", "Notifications"));
+    panel.hidden = false;
+    bell.setAttribute("aria-expanded", "true");
+    stillLoading = (memory == null);
+    if (stillLoading) {
+      panel.appendChild(makePiece("p", "notif-empty", "Loading..."));
+      return;
+    }
     for (var i = 0; i < items.length; i++) {
       panel.appendChild(makeItem(items[i]));
     }
     if (items.length == 0) {
       panel.appendChild(makePiece("p", "notif-empty", "Nothing yet. You'll hear about new answers and badges here."));
     }
-    panel.hidden = false;
-    bell.setAttribute("aria-expanded", "true");
 
     // Opening the list marks everything in it as seen
     memory.seen = Date.now();
@@ -244,19 +245,14 @@
     bell.setAttribute("aria-expanded", "false");
   }
 
-  // Put the bell in the nav bar, next to the dark mode button. It stays hidden until we know who you are.
-  function addBell() {
-    var navRight = document.querySelector(".nav-actions");
-    if (navRight == null || currentUser() == "") {
+  // Make the bell work. js/nav.js already put it in the nav bar if you are logged in.
+  function startBell() {
+    wrapper = document.getElementById("notif");
+    if (wrapper == null) {
       return;
     }
-    wrapper = makePiece("div", "notif", "");
-    wrapper.hidden = true;
-
-    bell = makePiece("button", "theme-toggle notif-bell", "");
-    bell.type = "button";
-    bell.innerHTML = BELL_ICON;
-    bell.setAttribute("aria-expanded", "false");
+    bell = document.getElementById("notifBell");
+    panel = document.getElementById("notifPanel");
     bell.onclick = function () {
       if (panel.hidden) {
         openPanel();
@@ -264,18 +260,6 @@
         closePanel();
       }
     };
-    countBubble = makePiece("span", "notif-count", "");
-    countBubble.hidden = true;
-    bell.appendChild(countBubble);
-
-    panel = makePiece("div", "notif-panel", "");
-    panel.hidden = true;
-
-    wrapper.appendChild(bell);
-    wrapper.appendChild(panel);
-    var themeButton = document.getElementById("themeToggle");
-    navRight.insertBefore(wrapper, themeButton == null ? navRight.firstChild : themeButton.nextSibling);
-
     // Clicking anywhere else, or pressing Escape, closes the list
     document.addEventListener("click", function (event) {
       if (!wrapper.contains(event.target)) {
@@ -296,5 +280,5 @@
     checkNotifications();
   }
 
-  document.addEventListener("DOMContentLoaded", addBell);
+  document.addEventListener("DOMContentLoaded", startBell);
 })();

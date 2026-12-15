@@ -6,35 +6,7 @@ var SUPABASE_KEY = "sb_publishable_Wri6jS_qu04jusm4uwCqvA_-9yrrcsD";
 
 var db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// The username of whoever is logged in, or "" if nobody is.
-// It is saved in the browser when you log in so every page can show it right away.
-function currentUser() {
-  var user = localStorage.getItem("branchesUser");
-  if (user == null) {
-    return "";
-  }
-  return user;
-}
-
-// Turn a nav link into "My Profile" with a small circle showing your profile picture
-// (or the first letter of your username if you have no picture)
-function showProfileLink(link) {
-  link.textContent = "";
-  var circle = document.createElement("span");
-  circle.className = "nav-initial";
-  circle.setAttribute("aria-hidden", "true");
-  var picture = localStorage.getItem("branchesAvatar");
-  if (picture != null && picture != "") {
-    var image = document.createElement("img");
-    image.src = picture;
-    image.alt = "";
-    circle.appendChild(image);
-  } else {
-    circle.textContent = currentUser().charAt(0).toUpperCase();
-  }
-  link.appendChild(circle);
-  link.appendChild(document.createTextNode("My Profile"));
-}
+// currentUser() and showProfileLink() are in js/nav.js, so the nav bar can use them before this file loads.
 
 // Remember your profile picture's address and redraw the nav bar circle with it.
 // The profile page calls this when your picture loads or changes.

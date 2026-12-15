@@ -25,6 +25,7 @@ Branches is a website where students post questions they're stuck on and help ea
 - `Grove/css/grove.css`: everything on the Grove pages
 - `Roots/css/roots.css`: everything on the Roots pages
 - `js/theme.js`: the dark mode button
+- `js/nav.js`: the right side of the nav bar (dark mode, bell, and account). Every page calls `buildNavRight()` right after its nav bar, so the buttons never pop in late.
 - `js/classes.js`: the list of every class, and My Classes (the classes you pinned, saved in the browser)
 - `js/class-picker.js`: the class box with suggestions, used on the Ask page and when making a Leaves set
 - `js/notifications.js`: the notifications bell (new answers, new badges, and an occasional reminder to ask a question). What you have already seen is saved in the browser.
