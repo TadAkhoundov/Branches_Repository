@@ -40,17 +40,12 @@ function toggleTheme() {
 
 applyTheme(savedTheme());
 
-// Put the moon / sun button at the start of the right side of the nav bar
-document.addEventListener("DOMContentLoaded", function () {
-  var navRight = document.querySelector(".nav-actions");
-  if (navRight == null) {
-    return;
-  }
+// Makes the moon / sun button. js/nav.js puts it in the nav bar.
+function makeThemeButton() {
   var button = document.createElement("button");
   button.type = "button";
   button.id = "themeToggle";
   button.className = "theme-toggle";
   button.onclick = toggleTheme;
-  navRight.insertBefore(button, navRight.firstChild);
-  applyTheme(savedTheme());
-});
+  return button;
+}

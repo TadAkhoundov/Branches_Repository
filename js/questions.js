@@ -514,25 +514,3 @@ function roleFor(username) {
   }
   return "";
 }
-
-// When someone is logged in, the "Log In" button in the nav bar becomes "My Profile".
-// Logging out is done from the profile page, so the nav bar stays short.
-function updateNavLogin() {
-  if (currentUser() == "") {
-    return;
-  }
-  // Found by its id, because some hosts (like Netlify) rewrite "login.html" to "/login"
-  var link = document.getElementById("navLogin");
-  if (link == null) {
-    return;
-  }
-  showProfileLink(link);
-  link.href = "profile.html";
-  link.removeAttribute("aria-current");
-  if (/\/profile(\.html)?$/i.test(window.location.pathname) &&
-      new URLSearchParams(window.location.search).get("user") == null) {
-    link.setAttribute("aria-current", "page");
-  }
-}
-
-document.addEventListener("DOMContentLoaded", updateNavLogin);

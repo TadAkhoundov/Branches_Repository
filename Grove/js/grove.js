@@ -360,24 +360,3 @@ function formatTime(seconds) {
   var rest = seconds % 60;
   return minutes + ":" + (rest < 10 ? "0" : "") + rest;
 }
-
-// ===== Nav bar account button =====
-// Adds "My Profile" (with your picture) or "Log In" to the right side of the Grove nav bar
-function addGroveNavLogin() {
-  var navRight = document.querySelector(".nav-actions");
-  if (navRight == null) {
-    return;
-  }
-  var link = document.createElement("a");
-  link.className = "nav-account";
-  if (currentUser() == "") {
-    link.textContent = "Log In";
-    link.href = "../login.html";
-  } else {
-    showProfileLink(link);
-    link.href = "../profile.html";
-  }
-  navRight.appendChild(link);
-}
-
-document.addEventListener("DOMContentLoaded", addGroveNavLogin);

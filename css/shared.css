@@ -33,6 +33,34 @@ summary:focus-visible {
     outline-offset: 2px;
 }
 
+/* ===== Switching pages ===== */
+/* Pages fade into each other instead of blinking, and the nav bar stays put.
+   Browsers that don't know this just switch like normal. */
+@view-transition {
+    navigation: auto;
+}
+
+.navbar {
+    view-transition-name: navbar;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    animation-duration: 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+/* Keep room for the scroll bar, so the nav bar doesn't move between short and long pages */
+html {
+    scrollbar-gutter: stable;
+}
+
 /* ===== Nav bar ===== */
 /* Logo on the left, page links next to it, dark mode and your account on the right.
    It stays at the top of the screen when you scroll. */
@@ -61,6 +89,12 @@ summary:focus-visible {
     height: 40px;
 }
 
+/* Set widths, so the links don't move when the logo finishes loading */
+.nav-logo img {
+    width: 44px;
+    object-fit: contain;
+}
+
 /* Leaves logo: picture with the word under it */
 .navbar .brand {
     display: flex;
@@ -82,7 +116,9 @@ summary:focus-visible {
 }
 
 .navbar .logo img {
+    width: 34px;
     height: 34px;
+    object-fit: contain;
 }
 
 /* Page links */
@@ -113,8 +149,7 @@ summary:focus-visible {
 /* The page you are on */
 .nav-links a[aria-current="page"] {
     background-color: rgba(255, 255, 255, 0.16);
-    color: white;
-    font-weight: 600;
+    color: white; /* not bolder, because wider letters would push the other links over */
 }
 
 /* Right side */
@@ -231,7 +266,12 @@ summary:focus-visible {
         height: 32px;
     }
 
+    .nav-logo img {
+        width: 35px;
+    }
+
     .navbar .logo img {
+        width: 28px;
         height: 28px;
     }
 

@@ -400,24 +400,3 @@ function checkTyped(typed, rightAnswer, otherAnswers) {
   }
   return "wrong";
 }
-
-// Add "My Profile" to the right side of the Leaves nav bar (or "Log In" if nobody is logged in).
-// Logging out is done from the profile page.
-function addNavLogin() {
-  var navRight = document.querySelector(".nav-actions");
-  if (navRight == null) {
-    return;
-  }
-  var link = document.createElement("a");
-  link.className = "nav-account";
-  if (currentUser() == "") {
-    link.textContent = "Log In";
-    link.href = "../login.html";
-  } else {
-    showProfileLink(link);
-    link.href = "../profile.html";
-  }
-  navRight.appendChild(link);
-}
-
-document.addEventListener("DOMContentLoaded", addNavLogin);
