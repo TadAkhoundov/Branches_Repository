@@ -670,6 +670,7 @@ document.addEventListener("keydown", function (event) {
 // ===== Cram =====
 // Get one right the first time and it is done. Miss it and the answer lights up. Then it comes back
 // a few questions later, and you have to get it right twice before it counts as learned.
+// The map stays green where you were right last time, and red where you were wrong.
 
 var CRAM_SOON = 2;       // how many questions until a missed one comes back
 var CRAM_LATER = 6;      // how many until it is checked again after you get it right
@@ -677,10 +678,6 @@ var CRAM_LATER = 6;      // how many until it is checked again after you get it 
 function startCram(list) {
   clearTimeout(nextTimer);
   clearInterval(timerId);
-  if (current != null) {
-    markCountry(current.id, "target", false);
-    markCountry(current.id, "first", false);
-  }
   // The ones you missed most last time come first
   var before = missCount;
   queue = shuffle(list).sort(function (a, b) {
@@ -693,6 +690,9 @@ function startCram(list) {
   current = null;
   list.forEach(function (country) { needed[country.id] = 1; });
   for (var id in shapes) {
+    markCountry(id, "target", false);
+    markCountry(id, "first", false);
+    markCountry(id, "missed", false);
     markCountry(id, "resting", list.indexOf(COUNTRIES[id]) == -1);
   }
   startTime = Date.now();
@@ -703,10 +703,6 @@ function startCram(list) {
 function nextCram() {
   waiting = false;
   shown = false;
-  if (current != null) {
-    markCountry(current.id, "target", false);
-    markCountry(current.id, "first", false);
-  }
   if (queue.length == 0) {
     updateStats();
     current = null;
@@ -726,7 +722,9 @@ function cramShow(message) {
   asked[current.id] = true;
   missCount[current.id] = (missCount[current.id] || 0) + 1;
   needed[current.id] = 2;
-  markCountry(current.id, "target", true);
+  markCountry(current.id, "first", false);
+  markCountry(current.id, "missed", true);
+  markCountry(current.id, "target", true); // blue until you click it, then red
   byId("skipButton").disabled = true;
   byId("feedback").className = "feedback bad";
   byId("feedback").textContent = message + current.name + " is lit up. Click it to keep going.";
@@ -764,7 +762,8 @@ function cramClick(id, event) {
     byId("feedback").textContent = (needed[id] > 0 ? "Correct! It will come back once more." : "Correct!");
   }
   markCountry(id, "target", false);
-  markCountry(id, "first", true);
+  markCountry(id, "missed", shown);
+  markCountry(id, "first", !shown);
   updateStats();
   nextTimer = setTimeout(nextCram, 350);
 }
