@@ -21,7 +21,8 @@
     --bad-soft: #2c1a1d;
     --warn: #e0bd72;            /* only for "still learning" */
     --warn-soft: #2a2416;
-    /* The top bar, page titles and dark panels. Each extension has its own color. */
+    /* The top bar, page titles and dark panels. They are navy on every page.
+       The cloth colors are only for each extension's logo tile and panels. */
     --band: #061225;
     --band-muted: #b4bdca;
     --band-line: rgba(255, 255, 255, 0.18);
@@ -86,6 +87,7 @@ strong {
 }
 
 .navbar :focus-visible,
+.tool-bar :focus-visible,
 header :focus-visible,
 .cloth :focus-visible {
     outline-color: white;
@@ -119,6 +121,7 @@ header :focus-visible,
    On tablets and phones the page links move to a second row (see the end of this file). */
 .cloth,
 .navbar,
+.tool-bar,
 header {
     background-color: var(--band);
     color: white;
@@ -136,8 +139,7 @@ header {
 }
 
 /* The name, spaced out in capitals */
-.nav-logo,
-.navbar .logo {
+.nav-logo {
     display: flex;
     align-items: center;
     flex-shrink: 0;
@@ -152,8 +154,7 @@ header {
 }
 
 /* The logos are drawn in black. This turns them white on the bar. */
-.nav-logo img,
-.navbar .logo img {
+.nav-logo img {
     display: block;
     width: 32px;
     height: 32px;
@@ -180,11 +181,11 @@ header {
 }
 
 .nav-links a:hover,
-.nav-links a[aria-current="page"] {
+.nav-links a[aria-current] {
     color: white;
 }
 
-.nav-links a[aria-current="page"] {
+.nav-links a[aria-current] {
     box-shadow: inset 0 -2px 0 white;
 }
 
@@ -194,18 +195,6 @@ header {
     align-items: center;
     gap: 4px;
     margin-left: auto;
-}
-
-.nav-actions a.back-link {
-    margin: 0 10px 0 14px;
-    color: var(--band-muted);
-    font-size: 15px;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.nav-actions a.back-link:hover {
-    color: white;
 }
 
 .nav-icon-button {
@@ -272,6 +261,72 @@ header {
 .nav-picture svg {
     width: 100%;
     height: 100%;
+}
+
+/* ===== Extension row, under the top bar (buildToolBar in js/nav.js) ===== */
+/* The extension you are in and its pages on the left, the other extensions on the right */
+.tool-bar {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--band-line);
+    font-size: 15px;
+}
+
+.tool-bar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--band-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s;
+}
+
+.tool-bar a:hover,
+.tool-bar a[aria-current="page"],
+.tool-bar a.tool-current {
+    color: white;
+}
+
+.tool-current .tool-name {
+    font-family: var(--heading-font);
+    font-size: 23px;
+}
+
+/* The logo on a square of the extension's color */
+.tool-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+}
+
+.tool-tile img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    filter: invert(1);
+}
+
+.tool-pages {
+    display: flex;
+    align-self: stretch;
+    gap: 28px;
+    margin-left: 36px;
+}
+
+.tool-pages a[aria-current="page"] {
+    box-shadow: inset 0 -2px 0 white;
+}
+
+.tool-others {
+    display: flex;
+    gap: 24px;
+    margin-left: auto;
 }
 
 /* ===== Notifications bell (js/notifications.js) ===== */
@@ -414,17 +469,17 @@ header .eyebrow {
     font-size: 15px;
 }
 
-header:has(.eyebrow) {
+.tool-bar ~ header {
     padding-top: 52px;
     padding-bottom: 48px;
 }
 
-header:has(.eyebrow) h1 {
+.tool-bar ~ header h1 {
     max-width: 24ch;
     font-size: 56px;
 }
 
-header:has(.eyebrow) h1 + p {
+.tool-bar ~ header h1 + p {
     margin-top: 10px;
     font-size: 17px;
 }
@@ -446,7 +501,6 @@ header h1 + p:empty {
 .save-button,
 .photo-button,
 .hero-button,
-.extension-open,
 .buttons button,
 .button-link,
 .grove-button,
@@ -474,7 +528,6 @@ header h1 + p:empty {
 .add-class button:hover,
 .save-button:hover,
 .photo-button:hover,
-.extension-open:hover,
 .buttons button:hover,
 .button-link:hover,
 .grove-button:hover,
@@ -765,15 +818,13 @@ footer a {
         --gutter: 20px;
     }
 
-    .nav-logo,
-    .navbar .logo {
+    .nav-logo {
         gap: 10px;
         font-size: 18px;
         letter-spacing: 0.13em;
     }
 
-    .nav-logo img,
-    .navbar .logo img {
+    .nav-logo img {
         width: 30px;
         height: 30px;
     }
@@ -783,18 +834,8 @@ footer a {
         gap: 12px;
     }
 
-    .navbar:has(.back-link) .nav-links {
-        justify-content: flex-start;
-        gap: 28px;
-    }
-
     .nav-actions {
         gap: 2px;
-    }
-
-    .nav-actions a.back-link {
-        margin: 0 4px;
-        font-size: 14px;
     }
 
     .nav-account {
@@ -835,13 +876,35 @@ footer a {
         font-size: 17px;
     }
 
-    header:has(.eyebrow) {
+    .tool-bar ~ header {
         padding-top: 32px;
         padding-bottom: 32px;
     }
 
-    header:has(.eyebrow) h1 {
+    .tool-bar ~ header h1 {
         font-size: 40px;
+    }
+
+    /* The other extensions are just their logos (screen readers still read the names) */
+    .tool-bar {
+        min-height: 56px;
+    }
+
+    .tool-pages {
+        gap: 18px;
+        margin-left: 18px;
+    }
+
+    .tool-others {
+        gap: 8px;
+    }
+
+    .tool-other .tool-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
 
     .login-prompt {
@@ -849,9 +912,9 @@ footer a {
     }
 }
 
-/* Very small phones: just the logo picture (screen readers still read the name) */
-@media (max-width: 400px) {
-    .navbar:has(.back-link) .logo span {
+/* Small phones: the logo is enough, so the page links fit */
+@media (max-width: 430px) {
+    .tool-current .tool-name {
         position: absolute;
         width: 1px;
         height: 1px;

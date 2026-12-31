@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Grove · Map Quizzes</title>
-  <link rel="icon" type="image/svg+xml" href="images/GroveIcon.svg">
+  <title>Map Quizzes · Branches</title>
+  <link rel="icon" type="image/svg+xml" href="../images/BranchesIcon.svg">
   <!-- Icon for phone home screens -->
   <link rel="apple-touch-icon" href="../images/BranchesIcon-180.png">
   <link rel="manifest" href="../site.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Branches">
-  <meta name="theme-color" content="#1b3b5f">
+  <meta name="theme-color" content="#061225">
   <!-- The logo shows as the picture when someone shares a link. It needs the full web address. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Branches">
-  <meta property="og:title" content="Grove · Map Quizzes">
+  <meta property="og:title" content="Map Quizzes · Branches">
   <meta property="og:description" content="A place for students to help each other.">
   <meta property="og:image" content="https://branchesgchs.netlify.app/images/BranchesCover.png">
   <meta property="og:image:width" content="1200">
@@ -30,29 +30,27 @@
 </head>
 <body>
 
-  <!-- ===== Top Nav Bar: Grove logo, then page buttons ===== -->
+  <!-- ===== Top Nav Bar: the same one as every Branches page ===== -->
   <nav class="navbar">
-    <div class="brand">
-      <a href="index.html" class="logo">
-        <img src="images/GroveMark.svg" alt="">
-        <span>Grove</span>
-      </a>
-    </div>
+    <a href="../index.html" class="nav-logo"><img src="../images/BranchesMark.svg" alt=""><span>Branches</span></a>
+    <!-- Main pages -->
     <div class="nav-links">
-      <a href="index.html" aria-current="page">Regions</a>
-      <a href="play.html?region=world&amp;mode=learn&amp;ask=countries">World Map</a>
+      <a href="../index.html">Ask</a>
+      <a href="../boards.html">Boards</a>
+      <a href="../extensions.html" aria-current="true">Extensions</a>
+      <a href="../about.html">About</a>
     </div>
-    <!-- Right side: notifications, back to Extensions, and your account (added by nav.js) -->
+    <!-- Right side: notifications and your account (added by nav.js) -->
     <div class="nav-actions">
-      <a href="../extensions.html" class="back-link">&larr; Extensions</a>
+      <a id="navLogin" class="nav-account" href="../login.html">Log In</a>
     </div>
   </nav>
-  <script>buildNavRight();</script>
+  <!-- buildToolBar adds the row under it: this extension's pages, and the other extensions -->
+  <script>buildNavRight(); buildToolBar("Grove");</script>
 
   <!-- ===== HEADER ===== -->
   <header>
-    <p class="eyebrow">A Branches Extension</p>
-    <h1>Grove</h1>
+    <h1>Map Quizzes</h1>
     <p>Plant It. Grow It. Know It. Learn every country for your AP Human Geography map tests.</p>
   </header>
 
@@ -103,7 +101,7 @@
 
   <!-- ===== FOOTER ===== -->
   <footer>
-    Grove is a study extension of <a href="../index.html">Branches</a>. Map shapes from Natural Earth.
+    A place for students to help each other. Map shapes from Natural Earth.
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

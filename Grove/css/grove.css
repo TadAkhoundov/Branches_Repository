@@ -1,11 +1,6 @@
 /* Everything on the Grove pages that ../css/shared.css doesn't already cover.
    ../css/shared.css is loaded after this file and handles the colors, nav bar, header, and buttons. */
 
-/* Grove wears navy */
-html:root {
-  --band: var(--cloth-grove);
-}
-
 /* Map colors, plus short names for the shared colors */
 :root {
   --grove-first: #2f7350;

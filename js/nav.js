@@ -80,16 +80,8 @@ function buildNavRight() {
     showBellCount(Number(localStorage.getItem(bellCountName())) || 0);
   }
 
-  // Your account. Branches pages already have a "Log In" link, and extension pages get a new one.
+  // Your account. Every page starts with a "Log In" link.
   var link = document.getElementById("navLogin");
-  if (link == null) {
-    link = document.createElement("a");
-    link.id = "navLogin";
-    link.className = "nav-account";
-    link.textContent = "Log In";
-    link.href = up + "login.html";
-    navRight.appendChild(link);
-  }
   // When someone is logged in, it becomes "My Profile". Logging out is done from the profile page.
   if (loggedIn) {
     showProfileLink(link);
@@ -99,4 +91,87 @@ function buildNavRight() {
       link.setAttribute("aria-current", "page");
     }
   }
+}
+
+// ===== The row under the top bar on extension pages =====
+// To add an extension, add it here and call buildToolBar("Its Name") on its pages.
+// The first page in each list is the one other extensions link to.
+var TOOLS = [
+  { name: "Leaves", swatch: "swatch-leaves", pages: [
+    { name: "Card Sets", link: "index.html" },
+    { name: "Create Set", link: "edit.html" }
+  ] },
+  { name: "Grove", swatch: "swatch-grove", pages: [
+    { name: "Regions", link: "index.html" },
+    { name: "World Map", link: "play.html?region=world&mode=learn&ask=countries" }
+  ] },
+  { name: "Roots", swatch: "swatch-roots", pages: [
+    { name: "Calculator", link: "index.html" },
+    { name: "Graph", link: "graph.html" }
+  ] }
+];
+
+// The logo and name of an extension, linking to its first page
+function makeToolLink(tool, className) {
+  var link = document.createElement("a");
+  link.className = className;
+  link.href = "../" + tool.name + "/" + tool.pages[0].link;
+  var tile = document.createElement("span");
+  tile.className = "tool-tile cloth " + tool.swatch;
+  var logo = document.createElement("img");
+  logo.src = "../" + tool.name + "/images/" + tool.name + "Mark.svg";
+  logo.alt = "";
+  tile.appendChild(logo);
+  link.appendChild(tile);
+  var name = document.createElement("span");
+  name.className = "tool-name";
+  name.textContent = tool.name;
+  link.appendChild(name);
+  return link;
+}
+
+// Is this link the page you are on? (Some web hosts leave ".html" and "index" out of addresses.)
+function isThisPage(link) {
+  function shorten(path) {
+    return path.replace(/\.html$/i, "").replace(/\/index$/i, "/").toLowerCase();
+  }
+  var here = window.location;
+  if (shorten(link.pathname) != shorten(here.pathname)) {
+    return false;
+  }
+  // Editing a set is not the Create Set page, and other maps are not the World Map
+  var hereWords = new URLSearchParams(here.search);
+  var linkWords = new URLSearchParams(link.search);
+  return hereWords.get("set") == linkWords.get("set") && hereWords.get("region") == linkWords.get("region");
+}
+
+function buildToolBar(name) {
+  var bar = document.createElement("nav");
+  bar.className = "tool-bar";
+  bar.setAttribute("aria-label", name);
+  var others = document.createElement("div");
+  others.className = "tool-others";
+
+  TOOLS.forEach(function (tool) {
+    if (tool.name != name) {
+      others.appendChild(makeToolLink(tool, "tool-other"));
+      return;
+    }
+    bar.appendChild(makeToolLink(tool, "tool-current"));
+    var pages = document.createElement("div");
+    pages.className = "tool-pages";
+    tool.pages.forEach(function (page) {
+      var link = document.createElement("a");
+      link.href = page.link;
+      link.textContent = page.name;
+      if (isThisPage(link)) {
+        link.setAttribute("aria-current", "page");
+      }
+      pages.appendChild(link);
+    });
+    bar.appendChild(pages);
+  });
+
+  bar.appendChild(others);
+  document.querySelector(".navbar").after(bar);
 }
