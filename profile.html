@@ -6,17 +6,34 @@
     <title>Profile · Branches</title>
     <!-- Icon for phone home screens -->
     <link rel="apple-touch-icon" href="images/BranchesIcon-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Branches">
+    <meta name="theme-color" content="#061225">
+    <!-- The logo shows as the picture when someone shares a link. It needs the full web address. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Branches">
+    <meta property="og:title" content="Profile · Branches">
+    <meta property="og:description" content="A place for students to help each other.">
+    <meta property="og:image" content="https://branchesgchs.netlify.app/images/BranchesCover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Branches logo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="images/BranchesIcon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="images/BranchesIcon-192.png">
+    <!-- Fonts: EB Garamond for headings and big numbers, Libre Franklin for the rest -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="css/branches.css">
     <link rel="stylesheet" href="css/shared.css">
-    <script src="js/theme.js"></script>
     <script src="js/nav.js"></script>
 </head>
 <body>
 
   <!-- ===== TOP NAV BAR ===== -->
     <nav class="navbar">
-        <a href="index.html" class="nav-logo"><img src="images/BranchesLogo.png" alt="Branches home"></a>
+        <a href="index.html" class="nav-logo"><img src="images/BranchesMark.svg" alt=""><span>Branches</span></a>
         <!-- Main pages -->
         <div class="nav-links">
             <a href="index.html">Ask</a>
@@ -24,7 +41,7 @@
             <a href="extensions.html">Extensions</a>
             <a href="about.html">About</a>
         </div>
-        <!-- Right side: dark mode button (added by nav.js) and your account -->
+        <!-- Right side: notifications and your account (added by nav.js) -->
         <div class="nav-actions">
             <a id="navLogin" class="nav-account" href="login.html">Log In</a>
         </div>
@@ -33,22 +50,22 @@
 
     <div class="profile-page">
         <!-- ===== PROFILE TOP: picture on the left, name, stats, and bio on the right ===== -->
-        <main class="profile-card profile-hero">
+        <main class="profile-card profile-hero cloth">
             <div class="hero-top">
                 <button type="button" class="hero-avatar" id="heroAvatar" disabled aria-label="Profile picture"></button>
                 <div class="hero-info">
                     <div class="hero-row">
                         <h1 id="username">Loading...</h1>
                         <span class="role-tag" id="roleTag" hidden></span>
-                        <div class="hero-buttons" id="ownButtons" hidden>
-                            <button type="button" class="hero-button" onclick="openEditor()">Edit Profile</button>
-                            <button type="button" class="hero-button logout" onclick="logOutHere()">Log Out</button>
-                        </div>
                     </div>
-                    <ul class="hero-stats" id="heroStats"></ul>
                     <p class="hero-name" id="heroName"></p>
-                    <p class="hero-tags" id="heroTags"></p>
+                    <!-- Level, points, and what they have done (filled in by the script) -->
+                    <p class="hero-stats" id="heroStats"></p>
                     <p class="hero-bio" id="heroBio"></p>
+                    <div class="hero-buttons" id="ownButtons" hidden>
+                        <button type="button" class="hero-button" onclick="openEditor()">Edit Profile</button>
+                        <button type="button" class="hero-button logout" onclick="logOutHere()">Log Out</button>
+                    </div>
                 </div>
             </div>
 
@@ -166,6 +183,11 @@
         </form>
     </dialog>
 
+  <!-- ===== FOOTER ===== -->
+    <footer>
+        A place for students to help each other.
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/db.js"></script>
     <script src="js/questions.js"></script>
@@ -222,29 +244,22 @@
           avatarButton.onclick = openEditor;
         }
 
-        // Stats in a row, like posts / followers / following
-        var stats = document.getElementById("heroStats");
-        stats.innerHTML = "";
-        var numbers = [[s.points, "points"], [s.answers, "answers"], [s.questions, "questions"], [s.best, "best"]];
-        for (var i = 0; i < numbers.length; i++) {
-          var item = document.createElement("li");
-          item.appendChild(makeElement("strong", "", String(numbers[i][0])));
-          item.appendChild(document.createTextNode(" " + numbers[i][1]));
-          stats.appendChild(item);
-        }
-
         var name = fullName(profileDetails);
         var nameLine = document.getElementById("heroName");
-        nameLine.textContent = name;
-        nameLine.hidden = (name == "");
+        nameLine.textContent = [name, profileDetails.grade].filter(function (part) { return part != ""; }).join(", ");
+        nameLine.hidden = (nameLine.textContent == "");
 
-        // Grade and level as little tags
-        var tags = document.getElementById("heroTags");
-        tags.innerHTML = "";
-        if (profileDetails.grade != "") {
-          tags.appendChild(makeElement("span", "tag grade-tag", profileDetails.grade));
+        // Level, points, and counts under the name
+        function counted(number, word) {
+          return number + " " + word + (number == 1 ? "" : "s");
         }
-        tags.appendChild(makeElement("span", "tag level-tag", info.level.icon + " " + info.level.name));
+        document.getElementById("heroStats").textContent = [
+          info.level.name,
+          counted(s.points, "point"),
+          counted(s.questions, "question"),
+          counted(s.answers, "answer"),
+          counted(s.best, "best answer")
+        ].join(" · ");
 
         var bio = document.getElementById("heroBio");
         bio.textContent = profileDetails.bio;
@@ -265,7 +280,7 @@
         } else {
           var progress = (s.points - info.level.min) / (info.next.min - info.level.min);
           fill.style.width = Math.round(progress * 100) + "%";
-          note.textContent = (info.next.min - s.points) + " more points to " + info.next.icon + " " + info.next.name;
+          note.textContent = (info.next.min - s.points) + " more points to " + info.next.name;
         }
       }
 

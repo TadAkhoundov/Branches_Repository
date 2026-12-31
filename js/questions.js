@@ -308,7 +308,7 @@ function makeAvatar(username, details, size) {
     return circle;
   }
 
-  var colors = ["#008080", "#2f7d5a", "#4d7a0a", "#1f6f8b", "#6a5acd", "#b05a2a", "#a0306a", "#3f6b9e"];
+  var colors = ["#1f5138", "#3a4a63", "#6b4630", "#4b4560", "#5b5836", "#2f5560", "#65384a", "#4a4d54"];
   var total = 0;
   for (var i = 0; i < username.length; i++) {
     total = total + username.charCodeAt(i);

@@ -6,17 +6,34 @@
     <title>Branches</title>
     <!-- Icon for phone home screens -->
     <link rel="apple-touch-icon" href="images/BranchesIcon-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Branches">
+    <meta name="theme-color" content="#061225">
+    <!-- The logo shows as the picture when someone shares a link. It needs the full web address. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Branches">
+    <meta property="og:title" content="Branches">
+    <meta property="og:description" content="A place for students to help each other.">
+    <meta property="og:image" content="https://branchesgchs.netlify.app/images/BranchesCover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Branches logo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="images/BranchesIcon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="images/BranchesIcon-192.png">
+    <!-- Fonts: EB Garamond for headings and big numbers, Libre Franklin for the rest -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="css/branches.css">
     <link rel="stylesheet" href="css/shared.css">
-    <script src="js/theme.js"></script>
     <script src="js/nav.js"></script>
 </head>
 <body>
    
   <!-- ===== TOP NAV BAR ===== -->
     <nav class="navbar">
-        <a href="index.html" class="nav-logo"><img src="images/BranchesLogo.png" alt="Branches home"></a>
+        <a href="index.html" class="nav-logo"><img src="images/BranchesMark.svg" alt=""><span>Branches</span></a>
         <!-- Main pages -->
         <div class="nav-links">
             <a href="index.html" aria-current="page">Ask</a>
@@ -24,7 +41,7 @@
             <a href="extensions.html">Extensions</a>
             <a href="about.html">About</a>
         </div>
-        <!-- Right side: dark mode button (added by nav.js) and your account -->
+        <!-- Right side: notifications and your account (added by nav.js) -->
         <div class="nav-actions">
             <a id="navLogin" class="nav-account" href="login.html">Log In</a>
         </div>
@@ -32,16 +49,18 @@
     <script>buildNavRight();</script>
 
   <!-- ===== HEADER: page title and introduction ===== -->
-    <header>
-        <h1>Branches</h1>
-        <p>Branch Off. Be Better. Be The Best.</p>
+    <header class="home-header cloth">
+        <h1><span>Branch Off.</span> <span>Be Better.</span> <span>Be The Best.</span></h1>
+        <div class="home-intro">
+            <p>Stuck on something? Post it here and other students can help you out.</p>
+            <a href="boards.html">Browse the boards <span aria-hidden="true">&rarr;</span></a>
+        </div>
     </header>
 
   <!-- ===== ASK A QUESTION: the form and the tips box ===== -->
     <div class="layout home">
         <main>
             <h2>Ask a Question</h2>
-            <p class="intro">Stuck on something? Post it here and other students can help you out.</p>
             <form class="ask-form" id="askForm" onsubmit="postQuestion(event)">
                 <div class="form-row">
                 <label>
@@ -97,28 +116,62 @@
                 <button type="submit">Post Question</button>
             </form>
 
-            <div class="tips">
+        </main>
+
+        <aside class="home-side">
+            <!-- The newest questions nobody has answered yet (shown when logged in) -->
+            <section class="waiting" id="waiting" hidden>
+                <h3>Waiting for an answer</h3>
+                <ul id="waitingList"></ul>
+            </section>
+
+            <section class="tips">
                 <h3>Tips for a good question</h3>
                 <ul>
                     <li>Say what you already tried.</li>
                     <li>Copy the exact problem or prompt if you can.</li>
                     <li>Keep the title short so people can find it.</li>
                 </ul>
-            </div>
-        </main>
-
-
+            </section>
+        </aside>
     </div>
 
   <!-- ===== LEADERBOARD: the students with the most points (shown when logged in) ===== -->
     <div class="leaderboard-wrap" id="leaderboardWrap" hidden>
         <section class="leaderboard">
-            <h2>🏆 Top Helpers</h2>
+            <h2>Top Helpers</h2>
             <p class="intro">Earn points by answering questions, getting upvotes, and having your answer picked as best.</p>
             <ol id="leaderboardList"></ol>
             <p class="leaderboard-me" id="leaderboardMe"></p>
         </section>
     </div>
+
+  <!-- ===== STUDY TOOLS: the extensions ===== -->
+    <section class="study-tools">
+        <h2>Study Tools</h2>
+        <div class="tool-panels">
+            <a class="cloth swatch-leaves" href="Leaves/index.html">
+                <img src="Leaves/images/LeavesMark.svg" alt="">
+                <strong>Leaves</strong>
+                <span>Flashcards, quizzes, and practice tests</span>
+            </a>
+            <a class="cloth swatch-grove" href="Grove/index.html">
+                <img src="Grove/images/GroveMark.svg" alt="">
+                <strong>Grove</strong>
+                <span>Map quizzes for countries and capitals</span>
+            </a>
+            <a class="cloth swatch-roots" href="Roots/index.html">
+                <img src="Roots/images/RootsMark.svg" alt="">
+                <strong>Roots</strong>
+                <span>Calculator, equations, and graphs</span>
+            </a>
+        </div>
+    </section>
+
+  <!-- ===== FOOTER ===== -->
+    <footer>
+        A place for students to help each other.
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/db.js"></script>
@@ -227,6 +280,25 @@
       }
       showNameBox();
 
+      // The newest questions with no answers, so there is always something to help with
+      function showWaiting(posts) {
+        var waiting = posts.filter(function (post) { return post.answers.length == 0 && !post.mine; });
+        waiting.sort(function (a, b) { return b.time - a.time; });
+        var list = document.getElementById("waitingList");
+        for (var i = 0; i < waiting.length && i < 4; i++) {
+          var item = document.createElement("li");
+          var link = document.createElement("a");
+          link.href = "boards.html?board=" + encodeURIComponent(waiting[i].className) + "#" + waiting[i].id;
+          link.textContent = waiting[i].title;
+          var about = document.createElement("span");
+          about.textContent = waiting[i].className + " · " + timeAgo(waiting[i].time);
+          item.appendChild(link);
+          item.appendChild(about);
+          list.appendChild(item);
+        }
+        document.getElementById("waiting").hidden = (waiting.length == 0);
+      }
+
       // ===== Leaderboard =====
       // Sorts every account by points and shows the top 5
       async function showLeaderboard() {
@@ -252,6 +324,7 @@
           gradeBox.value = gradeNumbers[details[me].grade];
         }
         var stats = computeStats(posts);
+        showWaiting(posts);
         var ranking = [];
         for (var owner in stats) {
           if (names[owner] != undefined && stats[owner].points > 0) {
@@ -289,7 +362,7 @@
           var level = levelFor(ranking[i].points).level;
           var points = document.createElement("span");
           points.className = "points";
-          points.textContent = level.icon + " " + ranking[i].points + " pts";
+          points.textContent = level.name + " · " + ranking[i].points + " pts";
           item.appendChild(link);
           item.appendChild(points);
           list.appendChild(item);

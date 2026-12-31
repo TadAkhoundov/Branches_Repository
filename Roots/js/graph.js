@@ -338,5 +338,3 @@ for (var i = 0; i < inputs.length; i++) {
 resetView();
 readEquations();
 window.addEventListener("resize", draw);
-// Redraw in the new colors when dark mode is switched
-new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

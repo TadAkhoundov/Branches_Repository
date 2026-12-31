@@ -1,4 +1,4 @@
-// The right side of the nav bar: dark mode button, notifications bell, and your account.
+// The right side of the top bar: notifications bell, and your account.
 // This file loads in the <head>, and every page calls buildNavRight() right after its nav bar.
 // That way the buttons are there the first time the page is drawn, instead of popping in late.
 
@@ -12,24 +12,28 @@ function currentUser() {
   return user;
 }
 
-// Turn a nav link into "My Profile" with a small circle showing your profile picture
-// (or the first letter of your username if you have no picture)
+var PERSON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>';
+
+// Turn a nav link into "My Profile" with your profile picture
+// (or a small outline of a person if you have no picture)
 function showProfileLink(link) {
   link.textContent = "";
-  var circle = document.createElement("span");
-  circle.className = "nav-initial";
-  circle.setAttribute("aria-hidden", "true");
+  var holder = document.createElement("span");
+  holder.className = "nav-picture";
+  holder.setAttribute("aria-hidden", "true");
   var picture = localStorage.getItem("branchesAvatar");
   if (picture != null && picture != "") {
     var image = document.createElement("img");
     image.decoding = "sync"; // draw it together with the page if it is already downloaded
     image.src = picture;
     image.alt = "";
-    circle.appendChild(image);
+    holder.appendChild(image);
   } else {
-    circle.textContent = currentUser().charAt(0).toUpperCase();
+    holder.innerHTML = PERSON_ICON;
   }
-  link.appendChild(circle);
+  link.appendChild(holder);
   link.appendChild(document.createTextNode("My Profile"));
 }
 
@@ -57,7 +61,7 @@ function makeBell() {
   var wrapper = document.createElement("div");
   wrapper.className = "notif";
   wrapper.id = "notif";
-  wrapper.innerHTML = '<button type="button" id="notifBell" class="theme-toggle notif-bell" title="Notifications" ' +
+  wrapper.innerHTML = '<button type="button" id="notifBell" class="nav-icon-button notif-bell" title="Notifications" ' +
     'aria-expanded="false">' + BELL_ICON + '<span id="notifCount" class="notif-count" hidden></span></button>' +
     '<div id="notifPanel" class="notif-panel" hidden></div>';
   return wrapper;
@@ -71,11 +75,8 @@ function buildNavRight() {
   var up = (/\/(Leaves|Grove|Roots)\//i.test(path) ? "../" : "");
   var loggedIn = (currentUser() != "");
 
-  // Dark mode first, then the bell
-  navRight.insertBefore(makeThemeButton(), navRight.firstChild);
-  applyTheme(savedTheme());
   if (loggedIn) {
-    navRight.insertBefore(makeBell(), navRight.children[1] || null);
+    navRight.insertBefore(makeBell(), navRight.firstChild);
     showBellCount(Number(localStorage.getItem(bellCountName())) || 0);
   }
 
