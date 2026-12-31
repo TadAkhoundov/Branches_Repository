@@ -24,6 +24,24 @@ async function loadPublicSets() {
   return readSetRows(result);
 }
 
+// Load the sets for one class: your own, plus the public ones. isMine is true on your own.
+async function loadClassSets(className) {
+  var me = await myUserId();
+  if (me == null) {
+    return [];
+  }
+  var result = await db.from("sets")
+    .select("*, cards(count)")
+    .eq("class_name", className)
+    .or("owner.eq." + me + ",is_public.eq.true")
+    .order("created_at", { ascending: false });
+  var sets = readSetRows(result);
+  for (var i = 0; i < sets.length; i++) {
+    sets[i].isMine = (result.data[i].owner == me);
+  }
+  return sets;
+}
+
 // Turn the rows from the database into a list of sets
 function readSetRows(result) {
   if (result.error) {
