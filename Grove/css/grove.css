@@ -149,7 +149,7 @@
   transform: translateY(-2px);
 }
 
-.region-card h3 {
+.region-card h4 {
   margin: 0 0 4px;
   font-size: 17px;
 }
@@ -459,7 +459,6 @@
   dominant-baseline: middle;
   paint-order: stroke;
   stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 2.5px;
   stroke-linejoin: round;
   pointer-events: none;
 }
@@ -487,6 +486,43 @@
 
 .map-controls button:hover {
   background-color: var(--grove-soft);
+}
+
+/* The Show names button, top left */
+.map-names {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.map-names button {
+  min-height: 40px;
+  padding: 0 16px;
+  background-color: var(--grove-panel);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.map-names button[aria-pressed="true"] {
+  background-color: var(--button);
+  color: var(--button-text);
+}
+
+.map-names span {
+  padding: 4px 8px;
+  background-color: var(--grove-panel);
+}
+
+.map-names [hidden] {
+  display: none;
 }
 
 .map-legend {
@@ -533,20 +569,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 6px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.toggle input {
-  width: 16px;
-  height: 16px;
 }
 
 /* ===== Study list ===== */
@@ -783,9 +805,18 @@
   gap: 20px;
 }
 
+.region-group + .region-group {
+  margin-top: 44px;
+}
+
+.region-group h3 {
+  margin: 0 0 16px;
+  font-size: 27px;
+}
+
 .region-card {
-  min-height: 170px;
-  padding: 22px 24px 20px;
+  min-height: 116px;
+  padding: 20px 24px 18px;
   background-color: var(--bone);
   border: 0;
 }
@@ -794,14 +825,22 @@
   transform: translateY(-4px);
 }
 
-.region-card:hover h3 {
+.region-card:hover h4 {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 
-.region-card h3 {
-  font-size: 27px;
+.region-card h4 {
+  font-family: var(--heading-font);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* Counts line up at the bottom of the cards */
+.region-bottom {
+  margin-top: auto;
 }
 
 .region-card p,
@@ -902,8 +941,7 @@
   font-size: 34px;
 }
 
-.study-list p,
-.toggle {
+.study-list p {
   font-size: 16px;
 }
 
@@ -976,5 +1014,42 @@
 
   .results {
     padding: 28px 24px;
+  }
+}
+
+/* On phones the map goes edge to edge, with its buttons under it instead of on top of it */
+@media (max-width: 700px) {
+  .map-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 calc(-1 * var(--gutter));
+    background: none;
+    border: 0;
+  }
+
+  #map {
+    order: -1;
+  }
+
+  .map-names,
+  .map-controls {
+    position: static;
+    padding: 12px var(--gutter) 0;
+  }
+
+  .map-names {
+    order: 1;
+    padding-right: 0;
+  }
+
+  .map-names button {
+    white-space: nowrap;
+  }
+
+  .map-controls {
+    order: 2;
+    flex-direction: row;
+    margin-left: auto;
   }
 }

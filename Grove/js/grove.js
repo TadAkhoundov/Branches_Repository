@@ -221,6 +221,41 @@ var COUNTRY_LIST = [
   ["Vanuatu", "Vanuatu", "Port Vila", "oc"]
 ];
 
+// China's provinces, for the China maps: [name (same as in data/china-provinces.json), capital, other accepted names]
+var PROVINCE_LIST = [
+  ["Anhui", "Hefei"],
+  ["Beijing", null],
+  ["Chongqing", null],
+  ["Fujian", "Fuzhou"],
+  ["Gansu", "Lanzhou"],
+  ["Guangdong", "Guangzhou", ["Canton"]],
+  ["Guangxi", "Nanning"],
+  ["Guizhou", "Guiyang"],
+  ["Hainan", "Haikou"],
+  ["Hebei", "Shijiazhuang"],
+  ["Heilongjiang", "Harbin"],
+  ["Henan", "Zhengzhou"],
+  ["Hubei", "Wuhan"],
+  ["Hunan", "Changsha"],
+  ["Inner Mongolia", "Hohhot"],
+  ["Jiangsu", "Nanjing"],
+  ["Jiangxi", "Nanchang"],
+  ["Jilin", "Changchun"],
+  ["Liaoning", "Shenyang"],
+  ["Ningxia", "Yinchuan"],
+  ["Qinghai", "Xining"],
+  ["Shaanxi", "Xi'an"],
+  ["Shandong", "Jinan"],
+  ["Shanghai", null],
+  ["Shanxi", "Taiyuan"],
+  ["Sichuan", "Chengdu"],
+  ["Tianjin", null],
+  ["Tibet", "Lhasa", ["Xizang"]],
+  ["Xinjiang", "Ürümqi"],
+  ["Yunnan", "Kunming"],
+  ["Zhejiang", "Hangzhou"]
+];
+
 // Pieces of the map that are drawn as part of another country (so clicking them counts as that country)
 var MAP_PARTS = {
   "Somaliland": "Somalia",
@@ -241,6 +276,19 @@ for (var i = 0; i < COUNTRY_LIST.length; i++) {
   };
 }
 
+for (var v = 0; v < PROVINCE_LIST.length; v++) {
+  var province = PROVINCE_LIST[v];
+  COUNTRIES[province[0]] = {
+    id: province[0],
+    name: province[0],
+    capital: province[1],
+    regions: ["cn"],
+    aliases: province[2] || [],
+    capitalAliases: [],
+    isProvince: true
+  };
+}
+
 // ===== Regions =====
 // bounds = [west longitude, south latitude, east longitude, north latitude] the map zooms to.
 // projection = how the round Earth is flattened for that part of the world.
@@ -256,15 +304,110 @@ var REGIONS = {
   world: { name: "Whole World", blurb: "Every country in Grove", bounds: [-180, -58, 180, 84], projection: "world" }
 };
 
-// The order regions are shown on the Grove home page
-var REGION_ORDER = ["af", "as", "eu", "me", "na", "ca", "sa", "oc", "world"];
+// Smaller maps, so you can learn a few at a time. "list" has the map names of the countries on it.
+// To add one, add it here and put its key in REGION_GROUPS.
+var SUBREGIONS = {
+  "af-north": { name: "North Africa", bounds: [-18, 8, 39, 38],
+    list: ["Algeria", "Egypt", "Libya", "Morocco", "Sudan", "Tunisia", "W. Sahara"] },
+  "af-west": { name: "West Africa", bounds: [-26, 3, 17, 28],
+    list: ["Benin", "Burkina Faso", "Cabo Verde", "Côte d'Ivoire", "Gambia", "Ghana", "Guinea", "Guinea-Bissau",
+      "Liberia", "Mali", "Mauritania", "Niger", "Nigeria", "Senegal", "Sierra Leone", "Togo"] },
+  "af-central": { name: "Central Africa", bounds: [4, -19, 32, 24],
+    list: ["Angola", "Cameroon", "Central African Rep.", "Chad", "Congo", "Dem. Rep. Congo", "Eq. Guinea", "Gabon",
+      "São Tomé and Principe"] },
+  "af-east": { name: "East Africa", bounds: [21, -27, 59, 19],
+    list: ["Burundi", "Comoros", "Djibouti", "Eritrea", "Ethiopia", "Kenya", "Madagascar", "Malawi", "Mauritius",
+      "Mozambique", "Rwanda", "Seychelles", "Somalia", "S. Sudan", "Tanzania", "Uganda", "Zambia", "Zimbabwe"] },
+  "af-south": { name: "Southern Africa", bounds: [11, -35.5, 34, -16],
+    list: ["Botswana", "eSwatini", "Lesotho", "Namibia", "South Africa"] },
 
-// The countries quizzed in a region, A to Z
+  "as-east": { name: "East Asia", bounds: [73, 18, 146, 54],
+    list: ["China", "Japan", "Mongolia", "North Korea", "South Korea", "Taiwan"] },
+  "as-southeast": { name: "Southeast Asia", bounds: [92, -11, 141, 29],
+    list: ["Brunei", "Cambodia", "Indonesia", "Laos", "Malaysia", "Myanmar", "Philippines", "Singapore", "Thailand",
+      "Timor-Leste", "Vietnam"] },
+  "as-south": { name: "South Asia", bounds: [60, -1, 98, 39],
+    list: ["Afghanistan", "Bangladesh", "Bhutan", "India", "Maldives", "Nepal", "Pakistan", "Sri Lanka"] },
+  "as-central": { name: "Central Asia & Caucasus", bounds: [39, 35, 88, 56],
+    list: ["Armenia", "Azerbaijan", "Georgia", "Kazakhstan", "Kyrgyzstan", "Tajikistan", "Turkmenistan", "Uzbekistan"] },
+
+  "eu-north": { name: "Northern Europe", bounds: [-25, 53, 32, 71.5],
+    list: ["Denmark", "Estonia", "Finland", "Iceland", "Latvia", "Lithuania", "Norway", "Sweden"] },
+  "eu-west": { name: "Western Europe", bounds: [-11, 41, 18, 60],
+    list: ["Austria", "Belgium", "France", "Germany", "Ireland", "Liechtenstein", "Luxembourg", "Monaco", "Netherlands",
+      "Switzerland", "United Kingdom"] },
+  "eu-south": { name: "Southern Europe", bounds: [-10, 34, 35, 48],
+    list: ["Andorra", "Cyprus", "Greece", "Italy", "Malta", "Portugal", "San Marino", "Spain", "Vatican"] },
+  "eu-east": { name: "Eastern Europe", bounds: [11, 43, 50, 61],
+    list: ["Belarus", "Czechia", "Hungary", "Moldova", "Poland", "Romania", "Russia", "Slovakia", "Ukraine"] },
+  "eu-balkans": { name: "The Balkans", bounds: [13, 34.5, 29, 47],
+    list: ["Albania", "Bosnia and Herz.", "Bulgaria", "Croatia", "Greece", "Kosovo", "Macedonia", "Montenegro", "Serbia",
+      "Slovenia"] },
+
+  "ca-main": { name: "Mexico & Central America", bounds: [-118, 6, -76, 33],
+    list: ["Belize", "Costa Rica", "El Salvador", "Guatemala", "Honduras", "Mexico", "Nicaragua", "Panama"] },
+  "ca-islands": { name: "The Caribbean", bounds: [-85.5, 9.5, -55, 27.5],
+    list: ["Antigua and Barb.", "Bahamas", "Barbados", "Cuba", "Dominica", "Dominican Rep.", "Grenada", "Haiti", "Jamaica",
+      "St. Kitts and Nevis", "Saint Lucia", "St. Vin. and Gren.", "Trinidad and Tobago"] },
+
+  "cn": { name: "All of China", bounds: [73, 17.5, 135.5, 54], provinces: true,
+    list: PROVINCE_LIST.map(function (row) { return row[0]; }) },
+  "cn-south": { name: "South China", bounds: [97, 17.8, 121, 30.5], provinces: true,
+    list: ["Fujian", "Guangdong", "Guangxi", "Guizhou", "Hainan", "Hunan", "Jiangxi", "Yunnan"] },
+  "cn-east": { name: "East China", bounds: [107.5, 26.8, 124, 35.5], provinces: true,
+    list: ["Anhui", "Hubei", "Jiangsu", "Shanghai", "Zhejiang"] },
+  "cn-north": { name: "North & Northeast China", bounds: [109.5, 31, 135.5, 54], provinces: true,
+    list: ["Beijing", "Hebei", "Heilongjiang", "Henan", "Jilin", "Liaoning", "Shandong", "Shanxi", "Tianjin"] },
+  "cn-west": { name: "West China", bounds: [73, 26, 127, 53.5], provinces: true,
+    list: ["Chongqing", "Gansu", "Inner Mongolia", "Ningxia", "Qinghai", "Shaanxi", "Sichuan", "Tibet", "Xinjiang"] }
+};
+for (var key in SUBREGIONS) {
+  SUBREGIONS[key].projection = "mercator";
+  REGIONS[key] = SUBREGIONS[key];
+}
+
+// How the maps are grouped on the Grove home page
+var REGION_GROUPS = [
+  { name: "Africa", maps: ["af-north", "af-west", "af-central", "af-east", "af-south", "af"] },
+  { name: "Asia", maps: ["as-east", "as-southeast", "as-south", "as-central", "me", "as"] },
+  { name: "China's Provinces", maps: ["cn-south", "cn-east", "cn-north", "cn-west", "cn"] },
+  { name: "Europe", maps: ["eu-north", "eu-west", "eu-south", "eu-east", "eu-balkans", "eu"] },
+  { name: "The Americas", maps: ["ca-main", "ca-islands", "ca", "na", "sa"] },
+  { name: "Oceania and the World", maps: ["oc", "world"] }
+];
+
+// The map after this one in its group, or null if it is the last
+function nextRegion(regionKey) {
+  for (var i = 0; i < REGION_GROUPS.length; i++) {
+    var spot = REGION_GROUPS[i].maps.indexOf(regionKey);
+    if (spot != -1) {
+      return REGION_GROUPS[i].maps[spot + 1] || null;
+    }
+  }
+  return null;
+}
+
+// "countries" or "provinces"
+function placeWord(regionKey) {
+  return (REGIONS[regionKey].provinces ? "provinces" : "countries");
+}
+
+// The countries (or provinces) quizzed in a region, A to Z
 function countriesIn(regionKey) {
   var list = [];
+  var region = REGIONS[regionKey];
   for (var id in COUNTRIES) {
-    if (regionKey == "world" || COUNTRIES[id].regions.indexOf(regionKey) != -1) {
-      list.push(COUNTRIES[id]);
+    var country = COUNTRIES[id];
+    var isHere;
+    if (region.list != undefined) {
+      isHere = (region.list.indexOf(id) != -1);
+    } else if (regionKey == "world") {
+      isHere = !country.isProvince;
+    } else {
+      isHere = (country.regions.indexOf(regionKey) != -1);
+    }
+    if (isHere) {
+      list.push(country);
     }
   }
   list.sort(function (a, b) {

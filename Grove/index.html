@@ -72,6 +72,7 @@
         <label class="chip"><input type="radio" name="mode" value="type"> Typing the name</label>
         <label class="chip"><input type="radio" name="mode" value="choice"> Multiple choice</label>
         <label class="chip"><input type="radio" name="mode" value="learn"> Study (no quiz)</label>
+        <label class="chip"><input type="radio" name="mode" value="cram"> Cram</label>
       </div>
 
       <p class="mode-help" id="modeHelp"></p>
@@ -79,8 +80,8 @@
 
     <!-- ===== STEP 2: pick a region (filled in by the script) ===== -->
     <section class="panel">
-      <h2>2. Pick a region</h2>
-      <div class="region-grid" id="regionGrid"></div>
+      <h2>2. Pick a map</h2>
+      <div id="regionGroups"></div>
     </section>
 
     <!-- ===== How the colors work ===== -->
@@ -114,6 +115,7 @@
       click: "A name pops up. Click that country on the map.",
       type: "A country lights up. Type its name (small typos are okay).",
       choice: "A country lights up. Pick its name from four choices.",
+      cram: "For right before a test. Click each one on the map. The ones you miss keep coming back until you know them.",
       learn: "No quiz. Hover over or tap any country to see its name and capital."
     };
 
@@ -121,16 +123,32 @@
       return document.querySelector('input[name="' + name + '"]:checked').value;
     }
 
-    // One card per region, with how many countries it has and your best score for the picked mode
+    // One card per map, with how many countries it has and your best score for the picked mode
     function showRegions() {
-      var grid = document.getElementById("regionGrid");
-      grid.innerHTML = "";
+      var holder = document.getElementById("regionGroups");
+      holder.innerHTML = "";
+      document.getElementById("modeHelp").textContent = MODE_HELP[picked("mode")];
+      for (var g = 0; g < REGION_GROUPS.length; g++) {
+        var section = document.createElement("section");
+        section.className = "region-group";
+        var heading = document.createElement("h3");
+        heading.textContent = REGION_GROUPS[g].name;
+        section.appendChild(heading);
+        var grid = document.createElement("div");
+        grid.className = "region-grid";
+        section.appendChild(grid);
+        holder.appendChild(section);
+        showCards(grid, REGION_GROUPS[g].maps);
+      }
+    }
+
+    function showCards(grid, maps) {
       var mode = picked("mode");
       var ask = picked("ask");
-      document.getElementById("modeHelp").textContent = MODE_HELP[mode];
+      var hasBest = (mode != "learn" && mode != "cram"); // these two have no best score
 
-      for (var i = 0; i < REGION_ORDER.length; i++) {
-        var key = REGION_ORDER[i];
+      for (var i = 0; i < maps.length; i++) {
+        var key = maps[i];
         var region = REGIONS[key];
         var list = countriesIn(key);
         var count = list.length;
@@ -142,21 +160,24 @@
         card.className = "region-card";
         card.href = "play.html?region=" + key + "&mode=" + mode + "&ask=" + ask;
 
-        var title = document.createElement("h3");
-        title.textContent = region.name;
+        var title = document.createElement("h4");
+        // "All of Africa" next to East Africa, West Africa, and the rest
+        title.textContent = (["af", "as", "eu"].indexOf(key) != -1 ? "All of " : "") + region.name;
         card.appendChild(title);
 
-        var blurb = document.createElement("p");
-        blurb.textContent = region.blurb;
-        card.appendChild(blurb);
+        if (region.blurb != undefined) {
+          var blurb = document.createElement("p");
+          blurb.textContent = region.blurb;
+          card.appendChild(blurb);
+        }
 
         var bottom = document.createElement("div");
         bottom.className = "region-bottom";
         var countText = document.createElement("span");
-        countText.textContent = count + (ask == "capitals" ? " capitals" : " countries");
+        countText.textContent = count + " " + (ask == "capitals" ? "capitals" : placeWord(key));
         bottom.appendChild(countText);
 
-        var best = (mode == "learn" ? null : loadBest(key, mode, ask));
+        var best = (hasBest ? loadBest(key, mode, ask) : null);
         var bestText = document.createElement("span");
         bestText.className = "best";
         if (best != null) {
@@ -164,7 +185,7 @@
           if (best.score == 100) {
             bestText.classList.add("perfect");
           }
-        } else if (mode != "learn") {
+        } else if (hasBest) {
           bestText.textContent = "Not tried yet";
           bestText.classList.add("none");
         }
