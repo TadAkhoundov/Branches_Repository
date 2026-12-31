@@ -7,7 +7,7 @@ Branches is a website where students post questions they're stuck on and help ea
 ## Pages
 
 - `index.html`: home page
-- `boards.html`: question boards
+- `boards.html`: every question. Picking a class opens its hub (`boards.html?board=AP Biology`) with Overview, Questions, and Flashcards tabs. Leaves is on every hub; Grove and Roots show on the classes they help with (`HUB_TOOLS` in the file)
 - `create.html`: ask a question
 - `login.html`: log in / make an account
 - `about.html`: about the team

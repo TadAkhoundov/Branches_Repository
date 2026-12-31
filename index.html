@@ -280,6 +280,13 @@
       }
       showNameBox();
 
+      // The "Ask a question" button on a class hub fills in the class (index.html?class=AP%20Biology)
+      var hubClass = new URLSearchParams(window.location.search).get("class");
+      if (hubClass != null && CLASS_NAMES.indexOf(hubClass) != -1 && draft == null) {
+        document.getElementById("classInput").value = hubClass;
+        document.getElementById("askForm").scrollIntoView({ block: "center" });
+      }
+
       // The newest questions with no answers, so there is always something to help with
       function showWaiting(posts) {
         var waiting = posts.filter(function (post) { return post.answers.length == 0 && !post.mine; });

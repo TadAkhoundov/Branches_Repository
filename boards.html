@@ -53,6 +53,27 @@
         <h1>Boards</h1>
         <p>Pick a class and see what people are asking.</p>
     </header>
+    <script>
+      // On a class hub (boards.html?board=AP%20Biology) the page title is the class.
+      // This runs right away, so the title never blinks from "Boards" to the class name.
+      function buildHubHeader(className) {
+        var header = document.querySelector("header");
+        header.innerHTML = '<p class="eyebrow"><a href="boards.html">&larr; All classes</a></p><h1></h1><p id="hubSummary">&nbsp;</p>' +
+          '<div class="hub-buttons"><a class="save-button" id="hubAsk">Ask a question</a>' +
+          '<button type="button" class="hero-button" id="pinButton" onclick="changeMyClass(board)" hidden></button></div>';
+        header.querySelector("h1").textContent = className;
+        document.getElementById("hubAsk").href = "index.html?class=" + encodeURIComponent(className);
+        document.title = className + " · Branches";
+      }
+      var board = new URLSearchParams(window.location.search).get("board");
+      // Which class hub is open ("" means every class)
+      if (board == null) {
+        board = "";
+      }
+      if (board != "") {
+        buildHubHeader(board);
+      }
+    </script>
 
   <!-- ===== BOARDS: class list on the left, questions on the right ===== -->
     <div class="layout boards">
@@ -84,22 +105,59 @@
                 <h2>More Classes</h2>
                 <ul id="boardList"></ul>
             </aside>
-
-            <!-- Your Leaves card sets for the class that is open (filled in by the script) -->
-            <aside class="board-list board-leaves" id="leavesPanel" hidden>
-                <h2><img src="Leaves/images/LeavesMark.svg" alt=""> Leaves</h2>
-                <p class="side-note">Your card sets for this class</p>
-                <ul id="leavesList"></ul>
-                <a id="newSetLink" class="side-button" href="Leaves/edit.html">+ New set for this class</a>
-            </aside>
         </div>
 
         <main>
-            <div class="board-name">
-                <h2 id="boardTitle">All Questions</h2>
-                <button type="button" class="tool-button" id="pinButton" onclick="changeMyClass(board)" hidden></button>
+            <h2 id="boardTitle">All Questions</h2>
+
+            <!-- ===== CLASS HUB: only on a class page (filled in by the script) ===== -->
+            <div class="hub-tabs" id="hubTabs" role="group" aria-label="Parts of this class" hidden>
+                <button type="button" data-tab="overview" onclick="openTab('overview')">Overview</button>
+                <button type="button" data-tab="questions" onclick="openTab('questions')">Questions</button>
+                <button type="button" data-tab="flashcards" onclick="openTab('flashcards')">Flashcards</button>
             </div>
 
+            <div class="hub-overview" id="overviewView" hidden>
+                <div class="hub-main">
+                    <section>
+                        <h3>Needs an answer</h3>
+                        <ul class="hub-list" id="hubWaiting"></ul>
+                    </section>
+                    <section>
+                        <h3>Units</h3>
+                        <div class="unit-grid" id="hubUnits"></div>
+                    </section>
+                </div>
+                <div class="hub-side">
+                    <!-- Leaves is on every class hub -->
+                    <section class="hub-leaves cloth swatch-leaves">
+                        <h3><img src="Leaves/images/LeavesMark.svg" alt=""> Leaves</h3>
+                        <ul id="hubSets"></ul>
+                        <a class="new-set" href="Leaves/edit.html">+ Make a set</a>
+                    </section>
+                    <section>
+                        <h3>Top helpers</h3>
+                        <ol class="hub-list" id="hubHelpers"></ol>
+                    </section>
+                    <!-- Grove and Roots, on the classes they help with -->
+                    <section id="hubTools" hidden>
+                        <h3>Study tools</h3>
+                        <div class="hub-tools" id="hubToolList"></div>
+                    </section>
+                </div>
+            </div>
+
+            <div id="flashcardsView" hidden>
+                <div class="flashcards-top">
+                    <p>Leaves card sets for this class: yours, plus the public ones.</p>
+                    <a class="save-button new-set" href="Leaves/edit.html">+ Make a set</a>
+                </div>
+                <p class="board-note" id="setsNote">Loading card sets...</p>
+                <div class="class-sets" id="classSets"></div>
+            </div>
+
+            <!-- ===== QUESTIONS ===== -->
+            <div id="questionsView">
             <!-- Search shows only the questions that have every word you type -->
             <div class="board-tools">
                 <input type="search" id="searchInput" placeholder="Search questions..." aria-label="Search questions" autocomplete="off">
@@ -118,9 +176,10 @@
             <p class="board-note" id="boardCount" role="status">Loading questions...</p>
             <div id="questionList"></div>
             <p class="empty" id="emptyMessage" hidden>
-                No questions here yet. <a href="index.html">Ask the first one!</a>
+                No questions here yet. <a id="askFirst" href="index.html">Ask the first one!</a>
             </p>
             <p class="empty" id="noMatchMessage" hidden></p>
+            </div>
         </main>
     </div>
 
@@ -134,15 +193,12 @@
     <script src="js/questions.js"></script>
     <script src="js/classes.js"></script>
     <script src="js/notifications.js"></script>
+    <script src="Leaves/js/cards.js"></script>
     <script>
       // Shows the saved questions and lets people answer, upvote, pick the best answer, and report.
 
-      // Which class board is open ("" means all classes). It comes from the link, like boards.html?board=AP%20Biology
+      // "board" (which class is open) is set at the top of the page, under the title
       var params = new URLSearchParams(window.location.search);
-      var board = params.get("board");
-      if (board == null) {
-        board = "";
-      }
 
       // The questions from the database, kept so the filters do not have to load them again
       var allPosts = [];
@@ -226,6 +282,9 @@
       // The pin button next to the board's name
       function showPinButton() {
         var button = document.getElementById("pinButton");
+        if (button == null) {
+          return; // no class is open
+        }
         button.hidden = (CLASS_NAMES.indexOf(board) == -1 && !isMyClass(board));
         button.textContent = (isMyClass(board) ? "★ In My Classes" : "☆ Add to My Classes");
         button.setAttribute("aria-pressed", String(isMyClass(board)));
@@ -281,34 +340,255 @@
         return item;
       }
 
-      // Left side, under the classes: your Leaves card sets for this class
-      async function showLeavesPanel() {
-        if (board == "" || currentUser() == "") {
+      // ===== Class hub =====
+
+      // The Leaves sets for this class
+      var classSets = [];
+
+      // Which classes get a link to Grove or Roots: any class with one of these words in its name
+      var HUB_TOOLS = [
+        { name: "Grove", about: "Map quizzes", link: "Grove/index.html", logo: "Grove/images/GroveMark.svg", swatch: "swatch-grove",
+          words: ["geography", "global studies"] },
+        { name: "Roots", about: "Calculator and graphs", link: "Roots/index.html", logo: "Roots/images/RootsMark.svg", swatch: "swatch-roots",
+          words: ["math", "algebra", "geometry", "calculus", "trigonometry", "statistics", "physics", "chemistry", "biology",
+            "physical science", "earth science", "environmental science", "marine science", "integrated science", "astronomy"] }
+      ];
+
+      // Show one part of the hub: "overview", "questions", or "flashcards"
+      function openTab(name) {
+        if (board == "") {
+          return; // the All Questions page has no tabs
+        }
+        document.getElementById("overviewView").hidden = (name != "overview");
+        document.getElementById("questionsView").hidden = (name != "questions");
+        document.getElementById("flashcardsView").hidden = (name != "flashcards");
+        var tabs = document.querySelectorAll("#hubTabs button");
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].setAttribute("aria-pressed", String(tabs[i].getAttribute("data-tab") == name));
+        }
+        // Remember the tab in the link, so refreshing the page or coming back keeps your place
+        try {
+          history.replaceState(null, "", "boards.html?board=" + encodeURIComponent(board) + "&tab=" + name);
+        } catch (problem) {
+          // Some browsers don't allow this when the page is opened as a file. The tabs still work.
+        }
+      }
+
+      // Set up the hub before the questions load
+      function startHub() {
+        if (board == "") {
           return;
         }
-        // Only your own sets, since public sets can be loaded too
-        var me = await myUserId();
-        if (me == null) {
+        document.getElementById("boardTitle").hidden = true;
+        document.getElementById("hubTabs").hidden = false;
+        document.getElementById("askFirst").href = "index.html?class=" + encodeURIComponent(board);
+        var newSetLinks = document.querySelectorAll(".new-set");
+        for (var i = 0; i < newSetLinks.length; i++) {
+          newSetLinks[i].href = "Leaves/edit.html?class=" + encodeURIComponent(board);
+        }
+        showHubTools();
+        // A link to a question keeps its #q12 until the question is open
+        if (linkedQuestion() == "") {
+          var tab = params.get("tab");
+          if (tab != "questions" && tab != "flashcards") {
+            tab = (params.get("search") == null ? "overview" : "questions");
+          }
+          openTab(tab);
+        }
+        showClassSets();
+      }
+
+      // Put a number after a tab's name
+      function showTabCount(name, count) {
+        var tab = document.querySelector('#hubTabs [data-tab="' + name + '"]');
+        var old = tab.querySelector(".count");
+        if (old != null) {
+          old.remove();
+        }
+        tab.appendChild(makeElement("span", "count", String(count)));
+      }
+
+      // Fill in the parts of the hub that come from this class's questions
+      function showHub() {
+        if (board == "") {
           return;
         }
-        var result = await db.from("sets").select("id, title").eq("owner", me).eq("class_name", board).order("created_at", { ascending: false });
-        if (result.error) {
-          return;
-        }
-        var list = document.getElementById("leavesList");
+        var posts = allPosts.filter(function (post) { return post.className == board; });
+        var solved = posts.filter(function (post) { return post.bestAnswer != null; }).length;
+        document.getElementById("hubSummary").textContent = (posts.length == 0 ? "No questions yet. Be the first to ask." :
+          posts.length + (posts.length == 1 ? " question" : " questions") + " · " + solved + " solved");
+        showTabCount("questions", posts.length);
+        showHubWaiting(posts);
+        showHubUnits(posts);
+        showHubHelpers(posts);
+      }
+
+      // The newest questions nobody has answered
+      function showHubWaiting(posts) {
+        var waiting = posts.filter(function (post) { return post.answers.length == 0; });
+        waiting.sort(function (a, b) { return b.time - a.time; });
+        var list = document.getElementById("hubWaiting");
         list.innerHTML = "";
-        for (var i = 0; i < result.data.length; i++) {
-          var item = document.createElement("li");
-          var link = makeElement("a", "", result.data[i].title);
-          link.href = "Leaves/study.html?set=" + result.data[i].id;
-          item.appendChild(link);
+        for (var i = 0; i < waiting.length && i < 4; i++) {
+          list.appendChild(makeWaitingRow(waiting[i]));
+        }
+        if (waiting.length == 0) {
+          list.appendChild(makeElement("li", "hub-empty", posts.length == 0 ? "No questions yet." : "All caught up. Every question has an answer."));
+        }
+      }
+
+      function makeWaitingRow(post) {
+        var item = document.createElement("li");
+        var link = makeElement("a", "", post.title);
+        link.href = "#" + post.id;
+        link.onclick = function (event) {
+          event.preventDefault();
+          showOnly("");
+          openQuestions[post.dbId] = true;
+          showQuestions(allPosts);
+          openTab("questions");
+          goToQuestion(post.id);
+        };
+        item.appendChild(link);
+        item.appendChild(makeElement("span", "", post.unit + " · " + timeAgo(post.time)));
+        return item;
+      }
+
+      // Clear the search and tabs on the Questions part, and pick a unit ("" for all of them)
+      function showOnly(unit) {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("unitFilter").value = unit;
+        statusFilter = "";
+        openQuestions = {};
+      }
+
+      // One box for each unit. Clicking it shows that unit's questions.
+      function showHubUnits(posts) {
+        var grid = document.getElementById("hubUnits");
+        grid.innerHTML = "";
+        for (var i = 1; i <= 10; i++) {
+          grid.appendChild(makeUnitBox("Unit " + i, posts));
+        }
+      }
+
+      function makeUnitBox(unit, posts) {
+        var count = posts.filter(function (post) { return post.unit == unit; }).length;
+        var box = makeToolButton(count == 0 ? "unit-box none" : "unit-box", "", function () {
+          showOnly(unit);
+          showQuestions(allPosts);
+          openTab("questions");
+        });
+        box.appendChild(makeElement("strong", "", unit));
+        box.appendChild(makeElement("span", "", count + (count == 1 ? " question" : " questions")));
+        return box;
+      }
+
+      // The people with the most points from this class
+      function showHubHelpers(posts) {
+        var classStats = computeStats(posts);
+        var ranking = [];
+        for (var owner in classStats) {
+          if (usernames[owner] != undefined && classStats[owner].answers > 0) {
+            ranking.push({ owner: owner, points: classStats[owner].points });
+          }
+        }
+        ranking.sort(function (a, b) { return b.points - a.points; });
+        var list = document.getElementById("hubHelpers");
+        list.innerHTML = "";
+        for (var i = 0; i < ranking.length && i < 5; i++) {
+          var item = makeElement("li", "helper", "");
+          item.appendChild(makeAuthor(usernames[ranking[i].owner], ranking[i].owner));
+          item.appendChild(makeElement("span", "", ranking[i].points + " pts"));
           list.appendChild(item);
         }
-        if (result.data.length == 0) {
-          list.appendChild(makeElement("li", "side-note", "None yet."));
+        if (ranking.length == 0) {
+          list.appendChild(makeElement("li", "hub-empty", "Answer a question to be the first."));
         }
-        document.getElementById("newSetLink").href = "Leaves/edit.html?class=" + encodeURIComponent(board);
-        document.getElementById("leavesPanel").hidden = false;
+      }
+
+      // Links to Grove and Roots, if they fit this class
+      function showHubTools() {
+        var list = document.getElementById("hubToolList");
+        for (var i = 0; i < HUB_TOOLS.length; i++) {
+          var tool = HUB_TOOLS[i];
+          var fits = tool.words.some(function (word) { return board.toLowerCase().indexOf(word) != -1; });
+          if (fits) {
+            var link = makeElement("a", "cloth " + tool.swatch, "");
+            link.href = tool.link;
+            var logo = document.createElement("img");
+            logo.src = tool.logo;
+            logo.alt = "";
+            link.appendChild(logo);
+            var words = makeElement("span", "", "");
+            words.appendChild(makeElement("strong", "", tool.name));
+            words.appendChild(document.createTextNode(tool.about));
+            link.appendChild(words);
+            list.appendChild(link);
+          }
+        }
+        document.getElementById("hubTools").hidden = (list.children.length == 0);
+      }
+
+      // Load this class's Leaves sets, for the green Leaves box and the Flashcards tab
+      async function showClassSets() {
+        var note = document.getElementById("setsNote");
+        try {
+          classSets = await loadClassSets(board);
+        } catch (problem) {
+          note.textContent = "Could not load the card sets. Refresh to try again.";
+          document.getElementById("hubSets").appendChild(makeElement("li", "hub-empty", "Could not load the card sets."));
+          return;
+        }
+        showTabCount("flashcards", classSets.length);
+        note.textContent = (classSets.length == 0 ? "No card sets for this class yet. Make the first one!" : "");
+
+        var short = document.getElementById("hubSets");
+        for (var i = 0; i < classSets.length; i++) {
+          document.getElementById("classSets").appendChild(makeSetCard(classSets[i]));
+          if (i < 3) {
+            var item = document.createElement("li");
+            var link = makeElement("a", "", classSets[i].title);
+            link.href = "Leaves/study.html?set=" + classSets[i].id;
+            item.appendChild(link);
+            item.appendChild(makeElement("span", "", countTerms(classSets[i])));
+            short.appendChild(item);
+          }
+        }
+        if (classSets.length == 0) {
+          short.appendChild(makeElement("li", "hub-empty", "Flashcards, quizzes, and practice tests for this class. No sets yet."));
+        }
+        if (classSets.length > 3) {
+          var more = document.createElement("li");
+          more.appendChild(makeToolButton("link-button", "See all " + classSets.length + " sets", function () { openTab("flashcards"); }));
+          short.appendChild(more);
+        }
+      }
+
+      function countTerms(set) {
+        return set.count + (set.count == 1 ? " term" : " terms");
+      }
+
+      // One Leaves set, with a link to each way to study it
+      function makeSetCard(set) {
+        var card = makeElement("article", "class-set", "");
+        var title = makeElement("h3", "", "");
+        var link = makeElement("a", "", set.title);
+        link.href = "Leaves/study.html?set=" + set.id;
+        title.appendChild(link);
+        card.appendChild(title);
+        card.appendChild(makeElement("p", "meta", countTerms(set) + (set.isMine ? " · Yours" : "") + (set.isPublic ? " · Public" : "")));
+        if (set.description) {
+          card.appendChild(makeElement("p", "question-preview", set.description));
+        }
+        var ways = [["study", "Flashcards"], ["quiz", "Quiz"], ["write", "Write"], ["match", "Match"], ["test", "Test"]];
+        var tools = makeElement("div", "tools", "");
+        for (var i = 0; i < ways.length; i++) {
+          var way = makeElement("a", "tool-button", ways[i][1]);
+          way.href = "Leaves/" + ways[i][0] + ".html?set=" + set.id;
+          tools.appendChild(way);
+        }
+        card.appendChild(tools);
+        return card;
       }
 
       // Fill the unit drop-down with Unit 1 to Unit 10
@@ -765,9 +1045,9 @@
         return window.location.hash.substring(1);
       }
 
-      // If the link ends in #questionId, open that question, scroll to it and highlight it
-      function goToLinkedQuestion() {
-        var card = document.getElementById(linkedQuestion());
+      // Scroll to a question and highlight it
+      function goToQuestion(id) {
+        var card = document.getElementById(id);
         if (card != null) {
           card.classList.add("highlight");
           card.scrollIntoView({ block: "start" });
@@ -793,8 +1073,10 @@
         }
         showBoardList(allPosts);
         showQuestions(allPosts);
-        if (goToLink) {
-          goToLinkedQuestion();
+        showHub();
+        if (goToLink && document.getElementById(linked) != null) {
+          openTab("questions");
+          goToQuestion(linked);
         }
       }
 
@@ -827,8 +1109,8 @@
 
       fillUnitFilter();
       fillClassNames();
+      startHub();
       refresh(true);
-      showLeavesPanel();
     </script>
 
 </body>

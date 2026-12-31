@@ -371,7 +371,8 @@ main h2,
 }
 
 /* The logos are drawn in black, so flip them to white */
-.board-leaves h2 img,
+.hub-leaves h3 img,
+.hub-tools img,
 .leaves-button img {
     filter: invert(1);
 }
@@ -433,7 +434,7 @@ main h2,
     gap: 64px;
 }
 
-/* Left column: All Questions, My Classes, every other class, then your Leaves sets.
+/* Left column: All Questions, My Classes, then every other class.
    It stays on the screen while the questions scroll. */
 .board-side {
     position: sticky;
@@ -458,15 +459,8 @@ main h2,
 }
 
 .board-list h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     margin: 0 12px 8px;
     font-size: 23px;
-}
-
-.board-list h2 img {
-    height: 22px;
 }
 
 .board-list ul {
@@ -514,20 +508,6 @@ main h2,
     margin: 0 12px 8px;
     color: var(--muted);
     font-size: 15px;
-}
-
-.board-list li.side-note {
-    margin: 0;
-    padding: 8px 12px;
-}
-
-.side-button {
-    display: inline-block;
-    margin: 8px 12px 0;
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 500;
-    text-underline-offset: 4px;
 }
 
 /* My Classes: each class has a small x to remove it */
@@ -605,14 +585,331 @@ main h2,
     margin: 10px 12px 0;
 }
 
-/* Board name and pin button */
-.board-name {
+/* ===== Class hub (a class on the Boards page) ===== */
+.eyebrow a {
+    color: var(--band-muted);
+    text-decoration: none;
+}
+
+.eyebrow a:hover {
+    color: white;
+}
+
+.hub-buttons {
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.hub-buttons .save-button,
+.hub-buttons .hero-button {
+    min-height: 44px;
+    padding: 4px 20px;
+    font-size: 15px;
+}
+
+.boards main h2[hidden],
+.hub-tabs[hidden],
+.hub-overview[hidden] {
+    display: none;
+}
+
+/* Overview / Questions / Flashcards */
+.hub-tabs {
+    display: flex;
+    gap: 36px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+}
+
+.hub-tabs button {
+    padding: 0 0 12px;
+    background: none;
+    color: var(--muted);
+    border: 0;
+    font-family: var(--heading-font);
+    font-size: 27px;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.hub-tabs button:hover {
+    color: var(--ink);
+}
+
+.hub-tabs button[aria-pressed="true"] {
+    color: var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+}
+
+.hub-tabs .count {
+    margin-left: 8px;
+    font-family: var(--body-font);
+}
+
+/* The search box sits closer to the hub's tabs than to a big title */
+.hub-tabs:not([hidden]) ~ #questionsView .board-tools {
+    margin-top: 0;
+}
+
+/* Overview: questions and units on the left, Leaves and helpers on the right */
+.hub-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    align-items: start;
+    gap: 56px;
+}
+
+.hub-main,
+.hub-side {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.hub-side section[hidden] {
+    display: none;
+}
+
+.hub-overview h3 {
+    margin: 0 0 12px;
+    font-size: 25px;
+}
+
+.hub-overview ul,
+.hub-overview ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hub-list li {
+    padding: 13px 0;
+    border-top: 1px solid var(--line);
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.hub-list li:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+#hubWaiting a {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+#hubWaiting a:hover,
+.hub-leaves li a:hover,
+.class-set h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.hub-list span:not(.avatar),
+.hub-list .hub-empty {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.helper {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 20px;
+    gap: 12px;
 }
+
+.unit-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.unit-box {
+    padding: 14px 12px;
+    background-color: var(--soft);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    text-align: left;
+    cursor: pointer;
+}
+
+.unit-box:hover {
+    border-color: var(--ink);
+}
+
+.unit-box strong {
+    display: block;
+    font-family: var(--heading-font);
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.unit-box span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Units with no questions yet are quieter */
+.unit-box.none {
+    background: none;
+}
+
+.unit-box.none strong {
+    color: var(--muted);
+}
+
+/* The green Leaves box */
+.hub-leaves {
+    padding: 22px 24px 24px;
+    overflow-wrap: anywhere;
+}
+
+.hub-leaves h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hub-leaves h3 img {
+    height: 24px;
+}
+
+.hub-leaves li {
+    padding: 11px 0;
+    border-top: 1px solid var(--band-line);
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.hub-leaves li a {
+    display: block;
+    color: white;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.hub-leaves li span,
+.hub-leaves .hub-empty {
+    color: var(--band-muted);
+    font-size: 15px;
+}
+
+.hub-leaves .link-button {
+    color: white;
+}
+
+.hub-leaves .new-set {
+    display: block;
+    margin-top: 4px;
+    padding: 9px 16px;
+    border: 1px solid white;
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+}
+
+.hub-leaves .new-set:hover {
+    background-color: white;
+    color: var(--band);
+}
+
+/* Grove and Roots */
+.hub-tools {
+    display: grid;
+    gap: 8px;
+}
+
+.hub-tools a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    color: var(--band-muted);
+    font-size: 15px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.hub-tools a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.hub-tools img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.hub-tools strong {
+    display: block;
+    color: white;
+    font-family: var(--heading-font);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+/* Flashcards tab */
+.flashcards-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.flashcards-top p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.flashcards-top .save-button {
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 4px 20px;
+    font-size: 15px;
+}
+
+.class-sets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.class-set {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 24px;
+    background-color: var(--soft);
+    border-top: 3px solid var(--cloth-leaves);
+    overflow-wrap: anywhere;
+}
+
+.class-set h3 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.class-set h3 a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.class-set .tools {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
 
 /* Search and unit, side by side */
 .board-tools {
@@ -1761,6 +2058,38 @@ main h2,
     }
 
     .extension-buttons {
+        margin-top: 16px;
+    }
+
+    .hub-overview {
+        display: block;
+    }
+
+    .hub-side {
+        margin-top: 40px;
+    }
+
+    .unit-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .hub-tabs {
+        gap: 20px;
+    }
+
+    .hub-tabs button {
+        font-size: 22px;
+    }
+
+    .hub-tabs .count {
+        display: none;
+    }
+
+    .flashcards-top {
+        display: block;
+    }
+
+    .flashcards-top .save-button {
         margin-top: 16px;
     }
 
