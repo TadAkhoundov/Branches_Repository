@@ -68,7 +68,7 @@
       </div>
 
       <div class="quiz-stats" id="quizStats">
-        <div><strong id="progress">0 / 0</strong><span>done</span></div>
+        <div><strong id="progress">0 / 0</strong><span id="progressWord">done</span></div>
         <div><strong id="score">–</strong><span>first try</span></div>
         <div><strong id="timer">0:00</strong><span>time</span></div>
       </div>
@@ -81,6 +81,11 @@
         <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
         <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
         <button type="button" id="zoomReset" aria-label="Fit whole region" title="Fit whole region">&#8634;</button>
+      </div>
+      <!-- Turns every name on or off -->
+      <div class="map-names">
+        <button type="button" id="namesButton" aria-pressed="false" hidden>Show names</button>
+        <span id="namesNote" hidden>Zoom in for more</span>
       </div>
       <div class="map-tooltip" id="tooltip" hidden></div>
       <ul class="legend map-legend" id="mapLegend">
@@ -95,13 +100,12 @@
     <section class="tool-row">
       <button type="button" class="grove-button light" id="skipButton">Skip for now</button>
       <button type="button" class="grove-button light" id="restartButton">Start over</button>
-      <label class="toggle"><input type="checkbox" id="labelsToggle"> Show names on the map</label>
-      <a class="grove-button light" href="index.html">Other regions</a>
+      <a class="grove-button light" href="index.html">Other maps</a>
     </section>
 
     <!-- ===== Study mode: list of every country in the region ===== -->
     <section class="study-list" id="studyList" hidden>
-      <h2>Countries in this region</h2>
+      <h2 id="studyTitle">Countries on this map</h2>
       <p>Click one to find it on the map.</p>
       <ol id="studyItems"></ol>
     </section>
@@ -121,7 +125,8 @@
     <div class="results-buttons">
       <button type="button" class="grove-button" id="practiceMissed">Practice missed</button>
       <button type="button" class="grove-button light" id="playAgain">Play again</button>
-      <a class="grove-button light" href="index.html">Other regions</a>
+      <a class="grove-button light" id="nextMap" href="index.html" hidden>Next map</a>
+      <a class="grove-button light" href="index.html">Other maps</a>
     </div>
   </dialog>
 
