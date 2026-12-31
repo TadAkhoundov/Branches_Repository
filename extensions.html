@@ -6,17 +6,34 @@
     <title>Extensions · Branches</title>
     <!-- Icon for phone home screens -->
     <link rel="apple-touch-icon" href="images/BranchesIcon-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Branches">
+    <meta name="theme-color" content="#061225">
+    <!-- The logo shows as the picture when someone shares a link. It needs the full web address. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Branches">
+    <meta property="og:title" content="Extensions · Branches">
+    <meta property="og:description" content="A place for students to help each other.">
+    <meta property="og:image" content="https://branchesgchs.netlify.app/images/BranchesCover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Branches logo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="images/BranchesIcon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="images/BranchesIcon-192.png">
+    <!-- Fonts: EB Garamond for headings and big numbers, Libre Franklin for the rest -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="css/branches.css">
     <link rel="stylesheet" href="css/shared.css">
-    <script src="js/theme.js"></script>
     <script src="js/nav.js"></script>
 </head>
 <body>
 
   <!-- ===== TOP NAV BAR ===== -->
     <nav class="navbar">
-        <a href="index.html" class="nav-logo"><img src="images/BranchesLogo.png" alt="Branches home"></a>
+        <a href="index.html" class="nav-logo"><img src="images/BranchesMark.svg" alt=""><span>Branches</span></a>
         <!-- Main pages -->
         <div class="nav-links">
             <a href="index.html">Ask</a>
@@ -24,7 +41,7 @@
             <a href="extensions.html" aria-current="page">Extensions</a>
             <a href="about.html">About</a>
         </div>
-        <!-- Right side: dark mode button (added by nav.js) and your account -->
+        <!-- Right side: notifications and your account (added by nav.js) -->
         <div class="nav-actions">
             <a id="navLogin" class="nav-account" href="login.html">Log In</a>
         </div>
@@ -44,8 +61,8 @@
 
         <!-- Leaves: flashcards -->
         <article class="extension-card">
-            <div class="extension-top">
-                <img class="extension-logo" src="Leaves/images/LeavesLogo.png" alt="">
+            <div class="extension-top cloth swatch-leaves">
+                <img class="extension-logo" src="Leaves/images/LeavesMark.svg" alt="">
                 <div>
                     <h2>Leaves</h2>
                     <p class="extension-tagline">Flip It. Learn It. Know It.</p>
@@ -70,8 +87,8 @@
 
         <!-- Grove: map quizzes -->
         <article class="extension-card">
-            <div class="extension-top">
-                <img class="extension-logo" src="Grove/images/GroveLogo.svg" alt="">
+            <div class="extension-top cloth swatch-grove">
+                <img class="extension-logo" src="Grove/images/GroveMark.svg" alt="">
                 <div>
                     <h2>Grove</h2>
                     <p class="extension-tagline">Plant It. Grow It. Know It.</p>
@@ -96,8 +113,8 @@
 
         <!-- Roots: calculator -->
         <article class="extension-card">
-            <div class="extension-top">
-                <img class="extension-logo" src="Roots/images/RootsLogo.svg" alt="">
+            <div class="extension-top cloth swatch-roots">
+                <img class="extension-logo" src="Roots/images/RootsMark.svg" alt="">
                 <div>
                     <h2>Roots</h2>
                     <p class="extension-tagline">Type It. Solve It. Graph It.</p>
@@ -123,7 +140,7 @@
 
         <!-- TEMPLATE: copy this for your next extension
         <article class="extension-card">
-            <div class="extension-top">
+            <div class="extension-top cloth">
                 <img class="extension-logo" src="FOLDER/images/LOGO.png" alt="">
                 <div>
                     <h2>Name</h2>
@@ -144,6 +161,11 @@
 
     </div>
 
+
+  <!-- ===== FOOTER ===== -->
+    <footer>
+        A place for students to help each other.
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/db.js"></script>

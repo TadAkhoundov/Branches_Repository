@@ -1,114 +1,261 @@
-/* Leaves uses the same look as Branches (teal, light grey, Georgia) plus the leaf greens from its logo. */
+/* Everything on the Leaves pages that ../css/shared.css doesn't already cover.
+   The colors (like var(--ink)) are set at the top of css/shared.css. */
 
-/* Whole page */
-body {
-  margin: 0;
-  font-family: inherit;
-  background-color: lightgrey;
-  color: black;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: inset 0 0 0 2px darkgrey;
+/* Leaves wears bottle green */
+html:root {
+  --band: var(--cloth-leaves);
 }
 
-/* Page title area */
-header {
-  background-color: teal;
-  color: lightgrey;
-  text-align: center;
-  padding: 20px;
-  border: 2px solid #006666;
-  border-top: none;
+/* Some rules below set display, which would show things the page is hiding */
+[hidden] {
+  display: none !important;
 }
 
-header h1 {
-  margin: 6px 0 10px;
-}
-
-header p {
-  margin: 0;
-}
-
-/* Small "A Branches Extension" label above the title */
-header .eyebrow {
-  display: inline-block;
-  padding: 3px 12px;
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid #c5d64d;
-  color: #e8f2c8;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-/* Area under the header */
 .layout {
-  display: flex;
-  padding: 20px;
-  flex: 1;
+  padding: 44px var(--gutter) 88px;
 }
 
-/* White panel */
-main {
-  flex: 1;
-  background-color: white;
-  border: 1px solid lightgray;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-  padding: 20px;
-  align-self: flex-start;
+main h2 {
+  margin: 0;
+  font-size: 38px;
+  letter-spacing: -0.015em;
+}
+
+/* Studying happens in one centered column */
+.study-top,
+.progress,
+.flashcard,
+.back-to-sets,
+.terms-title,
+.term-list,
+.piles,
+.study-mode,
+.mode-help,
+.switches,
+.quiz-term,
+.choices,
+.mode-links,
+.write-form,
+.set-form,
+.test-setup,
+.test-area {
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Class tag under the title on the study page */
+header .class-tag {
+  display: inline-block;
+  margin: 16px 12px 0 0;
+  padding: 2px 12px;
+  border: 1px solid var(--band-line);
+  color: var(--band-muted);
+  font-size: 14px;
+}
+
+/* ===== Your sets (index.html) ===== */
+/* Title on the left, Create button on the right */
+.library-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.library-top h2 {
+  font-size: 46px;
+}
+
+.status {
+  color: var(--muted);
+}
+
+.status a,
+.back-to-sets a {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+
+/* Public sets, under your own sets */
+.public-sets {
+  margin-top: 88px;
+}
+
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.set-tile {
+  display: block;
+  min-height: 190px;
+  padding: 26px 26px 24px;
+  background-color: var(--bone);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.set-tile:hover {
+  transform: translateY(-4px);
+}
+
+.set-tile h3 {
+  margin: 0 0 10px;
+  font-size: 27px;
+  overflow-wrap: anywhere;
+}
+
+.set-tile:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.set-tile p {
+  overflow-wrap: anywhere; /* a long word or link must not run off the tile */
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.term-count,
+.class-tag {
+  margin-right: 14px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 /* ===== Study page ===== */
+.back-to-sets {
+  margin-top: 0;
+  margin-bottom: 28px;
+  font-size: 16px;
+}
 
 /* Title on the left, "Card 1 of 3" on the right */
 .study-top {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  max-width: 540px;
-  margin: 0 auto;
-}
-
-.study-top h2 {
-  margin: 0;
+  gap: 16px;
 }
 
 .counter {
-  padding: 4px 12px;
-  background-color: #e6f2f2;
-  color: #006666;
-  border-radius: 999px;
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Progress bar under the title */
+/* Know it / Still learning / New counts */
+.piles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 12px;
+  font-size: 16px;
+}
+
+.pile-count.know {
+  color: var(--good);
+}
+
+.pile-count.learning {
+  color: var(--warn);
+}
+
+.pile-count.fresh {
+  color: var(--muted);
+}
+
+/* All cards / Still learning / Smart review / Starred */
+.study-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mode-button {
+  padding: 12px 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode-button:hover {
+  color: var(--ink);
+}
+
+.mode-button.active {
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink), inset 0 -1px 0 var(--ink);
+}
+
+.mode-help {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Checkbox options, like "Show definition first" */
+.switches {
+  display: flex;
+  margin-top: 16px;
+}
+
+.switches:empty {
+  display: none;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.switch input,
+.test-setup input[type="checkbox"],
+.test-questions input[type="radio"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
 .progress {
-  max-width: 540px;
-  height: 6px;
-  margin: 14px auto 0;
-  background-color: #eeeeee;
-  border-radius: 999px;
-  overflow: hidden;
+  height: 2px;
+  margin-top: 20px;
+  background-color: var(--line);
 }
 
 .progress-fill {
-  height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, teal, #7fb519);
+  height: 100%;
+  background-color: var(--ink);
   transition: width 0.4s ease;
 }
 
-/* The flashcard: perspective makes the flip look 3D */
+/* The flashcard: a bone card with a black back. Perspective makes the flip look 3D. */
 .flashcard {
-  max-width: 540px;
-  height: 280px;
-  margin: 24px auto;
-  perspective: 1200px;
+  position: relative;
+  height: 400px;
+  margin-top: 32px;
+  margin-bottom: 40px;
+  perspective: 1600px;
   cursor: pointer;
 }
 
@@ -132,1308 +279,74 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 30px;
-  box-sizing: border-box;
-  border-radius: 12px;
+  padding: 60px 56px;
   text-align: center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
 }
 
 .face p {
+  max-height: 100%;
   margin: 0;
-  font-size: 24px;
-  line-height: 1.4;
+  overflow-y: auto;
+  font-family: var(--heading-font);
+  font-size: 36px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .front {
-  background-color: white;
-  border: 1px solid lightgrey;
-  border-top: 5px solid teal;
-  color: #333333;
+  background-color: #eaeef3;
+  box-shadow: 0 2px 0 #c9d0da, 0 20px 36px -18px rgba(8, 9, 11, 0.4);
+  color: #0b0c0e;
 }
 
 .back {
-  background: linear-gradient(135deg, #006666, teal 60%, #4f9a5a);
+  background-color: var(--band);
   color: white;
   transform: rotateY(180deg);
 }
 
-/* "QUESTION" / "ANSWER" label in the top corner of the card */
+/* "Term" / "Definition" in the top corner of the card */
 .face-label {
   position: absolute;
-  top: 14px;
-  left: 18px;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: teal;
-}
-
-.back .face-label {
-  color: #d9ecaa;
+  top: 22px;
+  left: 26px;
+  font-size: 15px;
 }
 
 .face-hint {
   position: absolute;
-  bottom: 14px;
-  font-size: 13px;
-  font-style: italic;
-  color: #999999;
-}
-
-/* Flip, Back, and Next buttons */
-.buttons {
-  text-align: center;
-}
-
-.buttons button,
-.button-link {
-  display: inline-block;
-  margin: 0 5px;
-  padding: 9px 22px;
-  background-color: teal;
-  color: white;
-  border: 1px solid teal;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 16px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.2s, transform 0.1s;
-}
-
-.buttons button:hover,
-.button-link:hover {
-  background-color: #006666;
-}
-
-.buttons button:active,
-.button-link:active {
-  transform: scale(0.97);
-}
-
-.buttons button.secondary {
-  background-color: white;
-  color: teal;
-}
-
-.buttons button.secondary:hover {
-  background-color: #e6f2f2;
-}
-
-/* Shuffle and Edit cards: plain text links under the main buttons */
-.buttons.extra {
-  margin-top: 14px;
-}
-
-.buttons .text-button {
-  margin: 0 10px;
-  padding: 0;
-  background: none;
-  border: none;
-  color: #4d7a0a;
-  font-family: inherit;
-  font-size: 14px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.buttons .text-button:hover {
-  background: none;
-  color: teal;
-}
-
-/* Keyboard shortcut hint */
-.keys {
-  margin: 18px 0 4px;
-  text-align: center;
-  font-size: 13px;
-  color: #777777;
-}
-
-kbd {
-  padding: 1px 6px;
-  background-color: #f4f4f4;
-  border: 1px solid #cccccc;
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 12px;
-}
-
-/* ===== My Cards page ===== */
-
-/* Boxes for typing a new card */
-.card-form {
-  max-width: 500px;
-  margin: 0 auto 30px;
-}
-
-.card-form label {
-  display: block;
-  margin-top: 12px;
-  margin-bottom: 4px;
-  font-weight: bold;
-}
-
-.card-form input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px;
-  font-family: inherit;
-  font-size: 16px;
-  border: 1px solid darkgrey;
-  border-radius: 6px;
-}
-
-.card-form input:focus {
-  outline: none;
-  border-color: teal;
-  box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
-}
-
-.card-form .buttons {
-  margin-top: 15px;
-}
-
-main > h2 {
-  max-width: 500px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* List of saved cards */
-.card-list {
-  list-style: none;
-  padding: 0;
-  max-width: 500px;
-  margin: 0 auto 24px;
-}
-
-.card-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding: 12px;
-  border: 1px solid lightgrey;
-  border-left: 4px solid teal;
-  border-radius: 8px;
-  transition: box-shadow 0.2s;
-}
-
-.card-list li:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-
-.card-list span {
-  color: #555555;
-}
-
-.card-list button {
-  padding: 6px 12px;
-  background-color: white;
-  color: teal;
-  border: 1px solid teal;
-  border-radius: 6px;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.card-list button:hover {
-  background-color: #e6f2f2;
-}
-
-.card-list button:active {
-  background-color: teal;
-  color: white;
-}
-
-/* ===== Footer ===== */
-footer {
-  padding: 16px;
-  text-align: center;
-  font-size: 13px;
-  color: #555555;
-  border-top: 1px solid darkgrey;
-}
-
-footer a {
-  color: teal;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-footer a:hover {
-  text-decoration: underline;
-}
-
-/* Small screens: smaller card text and stacked nav */
-@media (max-width: 600px) {
-  .face p {
-    font-size: 19px;
-  }
-}
-
-.button-link.secondary-link {
-  background-color: white;
-  color: teal;
-}
-
-.button-link.secondary-link:hover {
-  background-color: #e6f2f2;
-}
-
-/* ===== Phones ===== */
-@media (max-width: 600px) {
-  header {
-    padding: 14px 12px;
-  }
-
-  header h1 {
-    font-size: 26px;
-  }
-
-  .layout {
-    padding: 10px;
-  }
-
-  main {
-    padding: 16px 12px;
-  }
-
-  /* A slightly shorter card so the buttons fit on the screen */
-  .flashcard {
-    height: 240px;
-    margin: 18px auto;
-  }
-
-  .face {
-    padding: 34px 18px;
-  }
-
-  .buttons button,
-  .button-link {
-    margin: 4px 3px;
-    padding: 9px 16px;
-  }
-
-  /* Phones have no keyboard shortcuts, so hide that hint */
-  .keys {
-    display: none;
-  }
-
-  .card-list li {
-    overflow-wrap: anywhere;
-  }
-}
-
-/* ===== Card sets (library, study, and create/edit pages) ===== */
-
-/* "Your Sets" title on the left, Create button on the right */
-.library-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.library-top h2 {
-  margin: 0;
-}
-
-.library-top .button-link {
-  margin: 0;
-}
-
-.status {
-  color: #555555;
-}
-
-.status a {
-  color: teal;
-}
-
-/* Public sets, under your own sets */
-.public-sets {
-  margin-top: 36px;
-}
-
-/* Grid of set tiles */
-.set-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 16px;
-}
-
-.set-tile {
-  display: block;
-  padding: 16px 18px;
-  background-color: white;
-  border: 1px solid lightgrey;
-  border-bottom: 4px solid lightgrey;
-  border-radius: 10px;
-  color: #333333;
-  text-decoration: none;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
-}
-
-.set-tile:hover {
-  border-bottom-color: #7fb519;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.set-tile:active {
-  transform: scale(0.98);
-}
-
-.set-tile h3 {
-  margin: 0 0 8px;
-  color: #006666;
-  overflow-wrap: anywhere;
-}
-
-.term-count {
-  display: inline-block;
-  padding: 2px 10px;
-  background-color: #e6f2f2;
-  color: #006666;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.set-tile p {
-  margin: 10px 0 0;
-  font-size: 14px;
-  color: #666666;
-}
-
-/* "All sets" link above the flashcard */
-.back-to-sets {
-  max-width: 540px;
-  margin: 0 auto 10px;
-  font-size: 14px;
-}
-
-.back-to-sets a {
-  color: teal;
-}
-
-/* List of every term under the flashcard */
-.terms-title {
-  max-width: 640px;
-  margin: 36px auto 12px;
-}
-
-.term-list {
-  list-style: none;
-  padding: 0;
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-.term-list li {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 10px;
-  padding: 14px 16px;
-  border: 1px solid lightgrey;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
-}
-
-.term-list strong {
-  flex: 1;
-  padding-right: 16px;
-  border-right: 2px solid #e6f2f2;
-}
-
-.term-list span {
-  flex: 2;
-  color: #444444;
-}
-
-/* Create / edit form */
-.set-form {
-  max-width: 700px;
-  margin: 0 auto;
-}
-
-.set-form > label {
-  display: block;
-  margin-top: 12px;
-  margin-bottom: 4px;
-  font-weight: bold;
-}
-
-.set-form input,
-.set-form textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px;
-  font-family: inherit;
-  font-size: 16px;
-  border: 1px solid darkgrey;
-  border-radius: 6px;
-}
-
-.set-form textarea {
-  resize: vertical;
-}
-
-.set-form input:focus,
-.set-form textarea:focus {
-  outline: none;
-  border-color: teal;
-  box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.2);
-}
-
-#cardRows {
-  margin-top: 24px;
-}
-
-/* One card: number and Delete on top, term and definition side by side */
-.card-row {
-  margin-bottom: 14px;
-  padding: 12px 14px 16px;
-  background-color: #f7f9f9;
-  border: 1px solid lightgrey;
-  border-left: 4px solid teal;
-  border-radius: 8px;
-}
-
-.card-row-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.card-number {
-  font-family: inherit;
-  font-weight: bold;
-  color: #006666;
-}
-
-.card-row-fields {
-  display: flex;
-  gap: 14px;
-}
-
-.card-row-fields label {
-  flex: 1;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #777777;
-}
-
-.card-row-fields textarea {
-  display: block;
-  margin-top: 4px;
-  text-transform: none;
-  letter-spacing: normal;
-  color: black;
-}
-
-.remove-card {
-  padding: 4px 10px;
-  background-color: white;
-  color: #a33;
-  border: 1px solid #d9b3b3;
-  border-radius: 6px;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.remove-card:hover {
-  background-color: #fbeeee;
-}
-
-/* Big dashed "+ Add Card" button */
-.add-card {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  background-color: white;
-  color: teal;
-  border: 2px dashed #9cc;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.add-card:hover {
-  border-color: teal;
-  background-color: #e6f2f2;
-}
-
-.save-row {
-  margin-top: 20px;
-  text-align: right;
-}
-
-.buttons button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-@media (max-width: 600px) {
-  .card-row-fields,
-  .term-list li {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .term-list strong {
-    padding-right: 0;
-    padding-bottom: 8px;
-    border-right: none;
-    border-bottom: 2px solid #e6f2f2;
-  }
-
-  .save-row {
-    text-align: center;
-  }
-}
-
-/* ===== v1.2: piles, quiz, classes, dark mode ===== */
-
-/* Class name on a set tile */
-.class-tag {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 2px 10px;
-  background-color: #f1f7e3;
-  color: #4d7a0a;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-/* Note on the create page when a set is made from a Branches question */
-.from-question {
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  background-color: #f1f7e3;
-  border-left: 4px solid #7fb519;
-  border-radius: 6px;
-  font-size: 14px;
-  color: #333333;
-}
-
-/* Know it / Still learning / New counts */
-.piles {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-width: 540px;
-  margin: 14px auto 0;
-}
-
-.pile-count {
-  padding: 3px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-}
-
-.pile-count.know {
-  background-color: #e3f4d7;
-  color: #2f6b0f;
-}
-
-.pile-count.learning {
-  background-color: #fdf0d9;
-  color: #8a5a00;
-}
-
-.pile-count.fresh {
-  background-color: #eeeeee;
-  color: #555555;
-}
-
-/* All cards / Still learning switch */
-.study-mode {
-  display: flex;
-  justify-content: center;
-  margin: 12px auto 0;
-}
-
-.mode-button {
-  padding: 6px 14px;
-  background-color: white;
-  color: teal;
-  border: 1px solid teal;
-  font-family: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.mode-button:first-child {
-  border-radius: 6px 0 0 6px;
-}
-
-.mode-button:last-child {
-  border-radius: 0 6px 6px 0;
-  border-left: none;
-}
-
-.mode-button.active {
-  background-color: teal;
-  color: white;
-}
-
-/* A colored line on cards you already sorted */
-.flashcard.pile-know .front {
-  border-top-color: #5a9e2f;
-}
-
-.flashcard.pile-learning .front {
-  border-top-color: #e0a030;
-}
-
-.pile-buttons {
-  margin-top: 12px;
-}
-
-.buttons button.pile-button.learning {
-  background-color: #fdf0d9;
-  color: #8a5a00;
-  border-color: #e0a030;
-}
-
-.buttons button.pile-button.learning:hover {
-  background-color: #fae3b8;
-}
-
-.buttons button.pile-button.know {
-  background-color: #e3f4d7;
-  color: #2f6b0f;
-  border-color: #5a9e2f;
-}
-
-.buttons button.pile-button.know:hover {
-  background-color: #cfeab9;
-}
-
-.quiz-link {
-  background-color: #7fb519;
-  border-color: #7fb519;
-}
-
-.quiz-link:hover {
-  background-color: #6a9a12;
-}
-
-/* Term list: a colored edge on cards you sorted */
-.term-list li.pile-know {
-  border-left: 4px solid #5a9e2f;
-}
-
-.term-list li.pile-learning {
-  border-left: 4px solid #e0a030;
-}
-
-/* ===== Quiz page ===== */
-.quiz-term {
-  position: relative;
-  max-width: 540px;
-  margin: 24px auto 16px;
-  padding: 40px 24px 28px;
-  background-color: white;
-  border: 1px solid lightgrey;
-  border-top: 5px solid #7fb519;
-  border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-  text-align: center;
-}
-
-.quiz-term p {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.choices {
-  display: grid;
-  gap: 10px;
-  max-width: 540px;
-  margin: 0 auto;
-}
-
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background-color: white;
-  color: #222222;
-  border: 2px solid lightgrey;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 16px;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.choice:hover:not(:disabled) {
-  border-color: teal;
-  background-color: #e6f2f2;
-}
-
-.choice:disabled {
-  cursor: default;
-}
-
-.choice.right {
-  border-color: #5a9e2f;
-  background-color: #e3f4d7;
-}
-
-.choice.wrong {
-  border-color: #c0392b;
-  background-color: #fbeaea;
-}
-
-.choice-number {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  line-height: 24px;
-  background-color: #e6f2f2;
-  color: #006666;
-  border-radius: 50%;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: bold;
-  text-align: center;
-}
-
-.feedback {
-  min-height: 22px;
-  margin: 14px 0;
-  text-align: center;
-  font-weight: bold;
-}
-
-.feedback.right {
-  color: #2f6b0f;
-}
-
-.feedback.wrong {
-  color: #b00020;
-}
-
-.results {
-  text-align: center;
-}
-
-.big-score {
-  margin: 0;
-  font-size: 40px;
-  font-weight: bold;
-  color: #006666;
-}
-
-.results .term-list {
-  text-align: left;
-}
-
-/* ===== Dark mode ===== */
-[data-theme="dark"] body {
-  background-color: #161a1a;
-  color: #e4e4e4;
-  box-shadow: none;
-}
-
-[data-theme="dark"] header {
-  background-color: #0d4d4d;
-  border-color: #0a3a3a;
-}
-
-[data-theme="dark"] main {
-  background-color: #232929;
-  border-color: #364040;
-}
-
-[data-theme="dark"] .front,
-[data-theme="dark"] .set-tile,
-[data-theme="dark"] .quiz-term,
-[data-theme="dark"] .choice,
-[data-theme="dark"] .add-card,
-[data-theme="dark"] .mode-button,
-[data-theme="dark"] .remove-card,
-[data-theme="dark"] .button-link.secondary-link,
-[data-theme="dark"] .buttons button.secondary {
-  background-color: #1a1f1f;
-  border-color: #4a5555;
-  color: #e4e4e4;
-}
-
-[data-theme="dark"] .mode-button.active {
-  background-color: teal;
-  border-color: teal;
-  color: white;
-}
-
-[data-theme="dark"] .flashcard.pile-know .front {
-  border-top-color: #5a9e2f;
-}
-
-[data-theme="dark"] .flashcard.pile-learning .front {
-  border-top-color: #e0a030;
-}
-
-[data-theme="dark"] .front {
-  border-top-color: teal;
-}
-
-[data-theme="dark"] .quiz-term {
-  border-top-color: #7fb519;
-}
-
-[data-theme="dark"] .set-tile h3,
-[data-theme="dark"] .big-score,
-[data-theme="dark"] .card-number,
-[data-theme="dark"] .back-to-sets a,
-[data-theme="dark"] .status a,
-[data-theme="dark"] footer a,
-[data-theme="dark"] .face-label {
-  color: #7fd1d1;
-}
-
-[data-theme="dark"] .back .face-label {
-  color: #d9ecaa;
-}
-
-[data-theme="dark"] .set-tile p,
-[data-theme="dark"] .status,
-[data-theme="dark"] .keys,
-[data-theme="dark"] footer,
-[data-theme="dark"] .term-list span,
-[data-theme="dark"] .card-row-fields label,
-[data-theme="dark"] .from-question {
-  color: #b5bdbd;
-}
-
-[data-theme="dark"] .term-list li,
-[data-theme="dark"] .card-row {
-  background-color: #1c2222;
-  border-color: #364040;
-}
-
-[data-theme="dark"] .term-list li.pile-know {
-  border-left-color: #5a9e2f;
-}
-
-[data-theme="dark"] .term-list li.pile-learning {
-  border-left-color: #e0a030;
-}
-
-[data-theme="dark"] .term-list strong {
-  border-right-color: #364040;
-  border-bottom-color: #364040;
-}
-
-[data-theme="dark"] .set-form input,
-[data-theme="dark"] .set-form textarea,
-[data-theme="dark"] .card-row-fields textarea {
-  background-color: #1a1f1f;
-  color: #e4e4e4;
-  border-color: #4a5555;
-}
-
-[data-theme="dark"] .counter,
-[data-theme="dark"] .term-count,
-[data-theme="dark"] .choice-number {
-  background-color: #1d3333;
-  color: #7fd1d1;
-}
-
-[data-theme="dark"] .progress {
-  background-color: #364040;
-}
-
-[data-theme="dark"] kbd {
-  background-color: #1a1f1f;
-  border-color: #4a5555;
-  color: #e4e4e4;
-}
-
-[data-theme="dark"] .choice:hover:not(:disabled),
-[data-theme="dark"] .add-card:hover,
-[data-theme="dark"] .buttons button.secondary:hover,
-[data-theme="dark"] .button-link.secondary-link:hover {
-  background-color: #1d3333;
-}
-
-[data-theme="dark"] .choice.right {
-  background-color: #1f2e1a;
-  border-color: #5a9e2f;
-}
-
-[data-theme="dark"] .choice.wrong {
-  background-color: #3a1f24;
-  border-color: #c0392b;
-}
-
-[data-theme="dark"] .feedback.right {
-  color: #a9d68c;
-}
-
-[data-theme="dark"] .feedback.wrong {
-  color: #ff8a9a;
-}
-
-[data-theme="dark"] .pile-count.know,
-[data-theme="dark"] .buttons button.pile-button.know,
-[data-theme="dark"] .class-tag,
-[data-theme="dark"] .from-question {
-  background-color: #1f2e1a;
-  color: #b8e09c;
-}
-
-[data-theme="dark"] .pile-count.learning,
-[data-theme="dark"] .buttons button.pile-button.learning {
-  background-color: #3a2e14;
-  color: #f2c77a;
-}
-
-[data-theme="dark"] .pile-count.fresh {
-  background-color: #2c3333;
-  color: #b5bdbd;
-}
-
-[data-theme="dark"] .buttons .text-button {
-  color: #b8e09c;
-}
-
-@media (max-width: 600px) {
-  .quiz-term p {
-    font-size: 19px;
-  }
-}
-
-/* ===== Import from text (edit.html) ===== */
-.import-toggle {
-  margin-top: 20px;
-  padding: 8px 14px;
-  background-color: white;
-  color: teal;
-  border: 1px solid #9cc;
-  border-radius: 6px;
-  font-family: inherit;
+  bottom: 20px;
+  color: #5e6066;
   font-size: 15px;
-  cursor: pointer;
-}
-
-.import-toggle:hover {
-  background-color: #e6f2f2;
-  border-color: teal;
-}
-
-.import-panel {
-  margin-top: 20px;
-  padding: 16px;
-  background-color: #f7f9f9;
-  border: 1px solid lightgrey;
-  border-left: 4px solid #7fb519;
-  border-radius: 8px;
-}
-
-.import-help {
-  margin: 0 0 10px;
-  font-size: 14px;
-  color: #444444;
-}
-
-.import-options {
-  display: flex;
-  gap: 14px;
-  margin-top: 12px;
-}
-
-.import-options fieldset {
-  flex: 1;
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid lightgrey;
-  border-radius: 6px;
-}
-
-.import-options legend {
-  padding: 0 4px;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #777777;
-}
-
-.import-options label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 0;
-  font-size: 15px;
-}
-
-.set-form .import-options input[type="radio"] {
-  width: auto;
-  margin: 0;
-}
-
-.set-form .import-options .custom-sep {
-  width: 90px;
-  padding: 4px 6px;
-  font-size: 14px;
-}
-
-.import-count {
-  margin: 14px 0 6px;
-  font-weight: bold;
-  color: #006666;
-}
-
-.import-preview {
-  max-height: 260px;
-  overflow-y: auto;
-  margin: 0;
-  padding-left: 28px;
-}
-
-.import-preview li {
-  padding: 6px 0;
-  border-bottom: 1px solid #e3e8e8;
-  font-size: 14px;
-}
-
-.import-preview strong {
-  margin-right: 8px;
-}
-
-.import-preview strong::after {
-  content: " —";
-  font-weight: normal;
-  color: #999999;
-}
-
-.import-preview .missing {
-  color: #a33;
-  font-style: italic;
-}
-
-.import-buttons {
-  margin-top: 12px;
-  text-align: right;
-}
-
-@media (max-width: 600px) {
-  .import-options {
-    flex-direction: column;
-  }
-}
-
-[data-theme="dark"] .import-toggle {
-  background-color: #1a1f1f;
-  border-color: #4a5555;
-  color: #7fd1d1;
-}
-
-[data-theme="dark"] .import-toggle:hover {
-  background-color: #1d3333;
-}
-
-[data-theme="dark"] .import-panel {
-  background-color: #1c2222;
-  border-color: #364040;
-  border-left-color: #7fb519;
-}
-
-[data-theme="dark"] .import-options fieldset,
-[data-theme="dark"] .import-preview li {
-  border-color: #364040;
-}
-
-[data-theme="dark"] .import-help,
-[data-theme="dark"] .import-options legend {
-  color: #b5bdbd;
-}
-
-[data-theme="dark"] .import-count {
-  color: #7fd1d1;
-}
-
-[data-theme="dark"] .import-preview .missing {
-  color: #ff8a9a;
-}
-
-/* ===== Phones: more room and bigger buttons ===== */
-@media (max-width: 600px) {
-  /* Less empty space around the white panel, so the cards get the width */
-  .layout {
-    padding: 10px;
-  }
-
-  main {
-    padding: 16px 14px;
-  }
-
-  .card-row {
-    padding: 10px 10px 12px;
-  }
-
-  /* Rows of buttons stretch across the screen, big enough to tap with a thumb */
-  .buttons {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-  }
-
-  .buttons button,
-  .buttons .button-link {
-    flex: 1;
-    margin: 0;
-    padding: 12px 8px;
-    text-align: center;
-  }
-
-  .buttons [hidden] {
-    display: none;
-  }
-
-  /* Shuffle, Reset progress, Edit set, Delete set: a neat wrapped row of links */
-  .buttons.extra {
-    flex-wrap: wrap;
-    gap: 2px 18px;
-  }
-
-  .buttons.extra .text-button {
-    flex: 0 0 auto;
-    padding: 8px 2px;
-  }
-
-  .flashcard {
-    height: 240px;
-    margin: 16px auto;
-  }
-
-  /* Keyboard shortcuts don't matter on a phone */
-  .keys {
-    display: none;
-  }
-}
-
-/* ===== Study modes: smart review, stars, match, write, practice test ===== */
-
-/* These set display, which would show things the page is hiding */
-[hidden] {
-  display: none !important;
-}
-
-/* Class tag under the title on the study page */
-header .class-tag {
-  margin: 10px 0 0;
-}
-
-/* Four modes don't fit in one joined row on a phone, so they are separate pills */
-.study-mode {
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.mode-button:first-child,
-.mode-button:last-child,
-.mode-button {
-  border-width: 1px;
-  border-style: solid;
-  border-radius: 999px;
-}
-
-.mode-help {
-  max-width: 540px;
-  margin: 10px auto 0;
-  font-size: 14px;
-  text-align: center;
-  color: #555555;
-}
-
-/* Checkbox options, like "Show definition first" */
-.switches {
-  display: flex;
-  justify-content: center;
-  max-width: 540px;
-  margin: 12px auto 0;
-}
-
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.switch input,
-.test-setup input[type="checkbox"],
-.test-questions input[type="radio"] {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  flex-shrink: 0;
-  accent-color: teal;
 }
 
 /* Stars */
 .star-button {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   background: none;
-  color: #767676;
-  border: none;
-  border-radius: 50%;
+  color: var(--muted);
+  border: 0;
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
 }
 
-.star-button:hover {
-  background-color: rgba(128, 128, 128, 0.15);
-}
-
+.star-button:hover,
 .star-button.starred {
-  color: #d99a00;
-}
-
-.flashcard {
-  position: relative;
+  color: var(--ink);
 }
 
 .flashcard .star-button {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 14px;
   z-index: 2;
+  color: #0b0c0e;
 }
 
 /* The back of the card is dark, so the star gets lighter */
@@ -1441,76 +354,487 @@ header .class-tag {
   color: white;
 }
 
-.flashcard.flipped .star-button.starred {
-  color: #ffd45c;
+/* Rows of buttons */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 
-.term-list li {
-  position: relative;
-  padding-right: 56px;
+.pile-buttons {
+  margin-top: 12px;
 }
 
-.term-list li .star-button {
-  position: absolute;
-  top: 6px;
-  right: 8px;
+.buttons button.pile-button {
+  background-color: transparent;
+}
+
+.buttons button.pile-button.learning {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.buttons button.pile-button.know {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+.buttons button.pile-button.learning:hover {
+  background-color: var(--warn);
+  color: var(--paper);
+}
+
+.buttons button.pile-button.know:hover {
+  background-color: var(--good);
+  color: var(--paper);
 }
 
 /* Links to the other study modes */
 .mode-links {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  max-width: 540px;
-  margin: 24px auto 0;
+  gap: 24px;
+  margin-top: 56px;
 }
 
 .mode-links a {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 8px;
-  background-color: #f1f7e3;
-  color: #3d6108;
-  border: 1px solid #c5dc95;
-  border-radius: 10px;
-  text-align: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
+  color: var(--ink);
   text-decoration: none;
 }
 
-.mode-links a:hover {
-  background-color: #e3efc8;
+.mode-links strong {
+  font-family: var(--heading-font);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.mode-links a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 
 .mode-links span {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Shuffle, Edit set and so on: plain links */
+.buttons.extra {
+  gap: 4px 28px;
+  margin-top: 40px;
+}
+
+.buttons .text-button {
+  min-height: 0;
+  padding: 6px 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.buttons .text-button:hover {
+  background: none;
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* Keyboard shortcut hint */
+.keys {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+kbd {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  font-family: inherit;
   font-size: 13px;
 }
 
+/* List of every term under the flashcard */
+.terms-title {
+  margin-top: 88px;
+  margin-bottom: 24px;
+}
+
+.term-list {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.term-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 32px;
+  padding: 20px 56px 20px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.term-list strong {
+  font-family: var(--heading-font);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.term-list li .star-button {
+  position: absolute;
+  top: 12px;
+  right: 0;
+}
+
+/* The line above a card you sorted shows its pile */
+.term-list li.pile-know {
+  border-top-color: var(--good);
+}
+
+.term-list li.pile-learning {
+  border-top-color: var(--warn);
+}
+
+/* ===== Quiz page ===== */
+.quiz-term {
+  position: relative;
+  margin-top: 32px;
+  margin-bottom: 24px;
+  padding: 72px 40px 60px;
+  background-color: #eaeef3;
+  box-shadow: 0 2px 0 #c9d0da;
+  color: #0b0c0e;
+  text-align: center;
+}
+
+.quiz-term p {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 36px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  border-bottom: 1px solid var(--line);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 16px;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice:hover:not(:disabled),
+.choice:has(input:checked) {
+  background-color: var(--soft);
+}
+
+.choice:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.choice.right {
+  background-color: var(--good);
+  color: var(--paper);
+}
+
+.choice.wrong {
+  background-color: var(--bad);
+  color: var(--paper);
+}
+
+.choice-number {
+  flex-shrink: 0;
+  width: 18px;
+  font-family: var(--heading-font);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.feedback {
+  min-height: 27px;
+  margin: 20px 0;
+  font-weight: 500;
+  text-align: center;
+}
+
+.feedback.right,
+li.right .test-mark {
+  color: var(--good);
+}
+
+.feedback.wrong,
+li.wrong .test-mark {
+  color: var(--bad);
+}
+
+/* ===== Scores ===== */
+.results {
+  text-align: center;
+}
+
+.big-score {
+  margin: 8px 0 12px;
+  font-family: var(--heading-font);
+  font-size: 88px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.big-score:empty {
+  display: none;
+}
+
+.results .buttons {
+  margin-top: 28px;
+}
+
+.results .term-list,
+.results .terms-title {
+  text-align: left;
+}
+
+/* ===== Create and edit a set ===== */
+.set-form > label {
+  display: block;
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.set-form > label:first-child {
+  margin-top: 0;
+}
+
+/* Note when a set is made from a Branches question */
+.from-question {
+  margin: 20px 0 0;
+  padding: 16px 20px;
+  background-color: var(--bone);
+  font-size: 16px;
+}
+
+#cardRows {
+  margin-top: 56px;
+}
+
+/* One card: number and Delete on top, term and definition side by side */
+.card-row {
+  padding: 24px 0 32px;
+  border-top: 1px solid var(--line);
+}
+
+.card-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.card-number {
+  font-family: var(--heading-font);
+  font-size: 25px;
+}
+
+.card-row-fields {
+  display: flex;
+  gap: 24px;
+}
+
+.card-row-fields label {
+  flex: 1;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.card-row-fields textarea {
+  margin-top: 6px;
+}
+
+.remove-card {
+  padding: 6px 0;
+  background: none;
+  color: var(--bad);
+  border: 0;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.add-card,
+.import-toggle {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  background: none;
+  color: var(--ink);
+  border: 1px dashed var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.import-toggle {
+  margin-top: 40px;
+}
+
+.add-card:hover,
+.import-toggle:hover {
+  border: 1px solid var(--ink);
+}
+
+.save-row,
+.import-buttons {
+  justify-content: flex-end;
+  margin-top: 28px;
+}
+
+/* ===== Import from text (edit.html) ===== */
+.import-panel {
+  margin-top: 28px;
+  padding: 28px;
+  background-color: var(--soft);
+}
+
+.import-help {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.import-options {
+  display: flex;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.import-options fieldset,
+.test-setup fieldset {
+  flex: 1;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.import-options legend,
+.test-setup legend {
+  padding: 0 12px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.import-options label,
+.test-setup fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 16px;
+}
+
+.import-options input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+
+.import-options input.custom-sep[type="text"] {
+  width: 90px;
+  min-height: 32px;
+  padding: 2px 0;
+  font-size: 16px;
+}
+
+.import-count {
+  margin: 24px 0 8px;
+  font-weight: 500;
+}
+
+.import-preview {
+  max-height: 280px;
+  margin: 0;
+  padding-left: 28px;
+  overflow-y: auto;
+}
+
+.import-preview li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+
+.import-preview strong {
+  margin-right: 8px;
+}
+
+.import-preview strong::after {
+  content: ":";
+}
+
+.import-preview .missing {
+  color: var(--bad);
+}
+
 /* ===== Match ===== */
+/* The board is as wide as the page, so everything above it is too */
+.match-top,
+.match-board,
+main:has(.match-board) .back-to-sets,
+main:has(.match-board) .switches {
+  max-width: none;
+}
+
 .match-top {
-  max-width: 820px;
   margin-top: 12px;
 }
 
 .match-board {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  max-width: 820px;
-  margin: 16px auto 0;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .match-tile {
   display: flex;
-  height: 130px;
-  padding: 10px;
+  height: 150px;
+  padding: 14px;
   overflow-y: auto;
-  background-color: white;
-  color: #222222;
-  border: 2px solid lightgrey;
-  border-radius: 10px;
-  font-size: 15px;
-  line-height: 1.35;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
   hyphens: auto; /* long words split with a - */
   -webkit-hyphens: auto;
@@ -1522,17 +846,23 @@ header .class-tag {
   margin: auto;
 }
 
+/* Terms sit on bone, definitions on white, so you can tell them apart */
 .match-tile.term {
-  font-weight: 700;
+  background-color: var(--bone);
+  border-color: var(--bone);
+  font-family: var(--heading-font);
+  font-size: 23px;
+  line-height: 1.25;
 }
 
 .match-tile:hover {
-  border-color: teal;
+  border-color: var(--ink);
 }
 
 .match-tile.picked {
-  background-color: #e0f2f2;
-  border-color: teal;
+  background-color: var(--button);
+  color: var(--button-text);
+  border-color: var(--button);
 }
 
 .match-tile.matched {
@@ -1540,8 +870,9 @@ header .class-tag {
 }
 
 .match-tile.wrong {
-  background-color: #fbeaea;
-  border-color: #c0392b;
+  background-color: var(--bad);
+  color: var(--paper);
+  border-color: var(--bad);
   animation: shake 0.3s;
 }
 
@@ -1558,115 +889,73 @@ header .class-tag {
 
 /* ===== Write ===== */
 .write-top {
-  margin-top: 18px;
+  margin-top: 28px;
 }
 
-.write-form {
-  max-width: 540px;
-  margin: 0 auto;
+.write-form input[type="text"] {
+  min-height: 56px;
+  margin-bottom: 24px;
+  font-size: 20px;
 }
 
-.write-form input,
-.test-questions input[type="text"],
-.test-count input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  background-color: white;
-  color: black;
-  border: 1px solid #c9d6d6;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 18px;
+.write-form input[type="text"].right {
+  border-color: var(--good);
+  color: var(--good);
 }
 
-.write-form input {
-  margin-bottom: 14px;
-}
-
-.write-form input.right {
-  background-color: #e3f4d7;
-  border-color: #5a9e2f;
-}
-
-.write-form input.wrong {
-  background-color: #fbeaea;
-  border-color: #c0392b;
+.write-form input[type="text"].wrong {
+  border-color: var(--bad);
+  color: var(--bad);
 }
 
 #writeArea .feedback {
-  max-width: 540px;
-  margin: 14px auto;
+  max-width: 760px;
+  margin: 20px auto;
   overflow-wrap: anywhere;
 }
 
 /* ===== Practice test ===== */
-.test-setup,
-.test-area {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
 .test-count {
   display: block;
-  margin: 16px 0;
-  font-weight: bold;
+  margin: 24px 0 32px;
+  color: var(--muted);
+  font-size: 16px;
 }
 
-.test-count input {
-  display: block;
-  width: 110px;
-  margin-top: 6px;
+.test-count input[type="number"] {
+  width: 120px;
 }
 
-.test-setup fieldset {
-  margin: 0;
-  padding: 12px 16px;
-  border: 1px solid lightgrey;
-  border-radius: 8px;
-}
-
-.test-setup legend {
-  padding: 0 6px;
-  font-weight: bold;
-}
-
-.test-setup fieldset label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
+.test-setup .buttons {
+  justify-content: flex-start;
 }
 
 .test-questions {
-  margin: 20px 0;
+  margin: 48px 0 40px;
   padding: 0;
   list-style: none;
   counter-reset: question;
 }
 
 .test-questions > li {
-  margin-bottom: 16px;
-  padding: 18px;
-  border: 1px solid lightgrey;
-  border-radius: 10px;
+  padding: 28px 0 40px;
+  border-top: 1px solid var(--ink);
   overflow-wrap: anywhere;
   counter-increment: question;
 }
 
 .test-questions > li.right {
-  border-left: 5px solid #5a9e2f;
+  border-top: 2px solid var(--good);
 }
 
 .test-questions > li.wrong {
-  border-left: 5px solid #c0392b;
+  border-top: 2px solid var(--bad);
 }
 
 .test-kind {
   margin: 0 0 8px;
-  color: #555555;
-  font-size: 13px;
-  font-weight: bold;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .test-kind::before {
@@ -1674,120 +963,92 @@ header .class-tag {
 }
 
 .test-prompt {
-  margin: 0 0 14px;
-  font-size: 19px;
-  font-weight: bold;
-  line-height: 1.4;
+  margin: 0 0 20px;
+  font-family: var(--heading-font);
+  font-size: 28px;
+  line-height: 1.3;
 }
 
 .test-shown {
-  margin: 0 0 14px;
-  padding: 10px 14px;
-  background-color: #eef4f4;
-  border-radius: 8px;
-}
-
-.test-questions .choices {
-  max-width: none;
-}
-
-.choice:has(input:checked) {
-  border-color: teal;
-  background-color: #e6f2f2;
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  background-color: var(--bone);
 }
 
 .test-mark {
-  margin: 14px 0 0;
-  font-weight: bold;
+  margin: 18px 0 0;
+  font-weight: 500;
 }
 
-li.right .test-mark {
-  color: #2f6b0f;
-}
+/* ===== Phones ===== */
+@media (max-width: 639px) {
+  .layout {
+    padding-top: 32px;
+    padding-bottom: 64px;
+  }
 
-li.wrong .test-mark {
-  color: #b00020;
-}
+  main h2,
+  .library-top h2 {
+    font-size: 32px;
+  }
 
-/* Dark mode for the study modes */
-[data-theme="dark"] .mode-help,
-[data-theme="dark"] .test-kind {
-  color: #b5bdbd;
-}
+  .study-mode {
+    gap: 0 22px;
+  }
 
-[data-theme="dark"] .star-button {
-  color: #9aa5a5;
-}
+  /* A shorter card so the buttons fit on the screen */
+  .flashcard {
+    height: 260px;
+    margin-top: 20px;
+    margin-bottom: 24px;
+  }
 
-[data-theme="dark"] .star-button.starred {
-  color: #ffd45c;
-}
+  .face {
+    padding: 52px 22px;
+  }
 
-[data-theme="dark"] .mode-links a {
-  background-color: #1f2e1a;
-  color: #b8e09c;
-  border-color: #3c5530;
-}
+  .face p,
+  .quiz-term p {
+    font-size: 27px;
+  }
 
-[data-theme="dark"] .mode-links a:hover {
-  background-color: #294022;
-}
+  .quiz-term {
+    padding: 60px 22px 44px;
+  }
 
-[data-theme="dark"] .match-tile,
-[data-theme="dark"] .write-form input,
-[data-theme="dark"] .test-questions input[type="text"],
-[data-theme="dark"] .test-count input {
-  background-color: #1a1f1f;
-  color: #e4e4e4;
-  border-color: #4a5555;
-}
+  /* Rows of buttons stretch across the screen, big enough to tap with a thumb */
+  .buttons:not(.extra) {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
 
-[data-theme="dark"] .match-tile.picked,
-[data-theme="dark"] .test-shown,
-[data-theme="dark"] .choice:has(input:checked) {
-  background-color: #1d3b3b;
-}
+  .buttons:not(.extra) > * {
+    flex: 1;
+    padding: 8px;
+  }
 
-[data-theme="dark"] .match-tile.picked,
-[data-theme="dark"] .choice:has(input:checked) {
-  border-color: #4cc0c0;
-}
-
-[data-theme="dark"] .match-tile.wrong,
-[data-theme="dark"] .write-form input.wrong {
-  background-color: #3a1f24;
-  border-color: #c0392b;
-}
-
-[data-theme="dark"] .write-form input.right {
-  background-color: #1f2e1a;
-  border-color: #5a9e2f;
-}
-
-[data-theme="dark"] .test-setup fieldset,
-[data-theme="dark"] .test-questions > li {
-  border-color: #364040;
-}
-
-[data-theme="dark"] .test-questions > li.right {
-  border-left-color: #5a9e2f;
-}
-
-[data-theme="dark"] .test-questions > li.wrong {
-  border-left-color: #c0392b;
-}
-
-[data-theme="dark"] li.right .test-mark {
-  color: #a9d68c;
-}
-
-[data-theme="dark"] li.wrong .test-mark {
-  color: #ff8a9a;
-}
-
-@media (max-width: 600px) {
   .mode-links {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Phones have no keyboard shortcuts, so hide that hint */
+  .keys {
+    display: none;
+  }
+
+  .term-list li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .card-row-fields,
+  .import-options {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .import-panel {
+    padding: 20px;
   }
 
   .match-board {
@@ -1796,12 +1057,12 @@ li.wrong .test-mark {
   }
 
   .match-tile {
-    height: 118px;
-    padding: 4px;
+    height: 122px;
+    padding: 6px;
     font-size: 13px;
   }
 
   .match-tile.term {
-    font-size: 12px; /* so words like Photosynthesis fit on one line */
+    font-size: 16px; /* so words like Photosynthesis fit on one line */
   }
 }

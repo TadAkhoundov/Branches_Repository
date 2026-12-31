@@ -1,17 +1,64 @@
-/* Shared look for every Branches and Leaves page.
-   Loaded after branches.css (or Leaves/css/styles.css), so these rules win when they cover the same thing.
-   It holds the nav bar, the page font and colors, the page title area, cards and form fields. */
+/* Shared look for every Branches, Leaves, Grove and Roots page.
+   Loaded after each page's own CSS file, so these rules win when they cover the same thing.
+   It holds the colors, fonts, top bar, page titles, buttons, form fields and footer. */
+
+/* ===== Colors and fonts ===== */
+/* Change one here and it changes everywhere. */
+:root {
+    color-scheme: dark;         /* dark scroll bars and form fields too */
+    --ink: #f2f4f7;             /* text and lines you should notice */
+    --paper: #0b0e13;           /* the page */
+    --muted: #a1a9b5;           /* gray text */
+    --line: #2a313c;            /* thin lines between things */
+    --soft: #141922;            /* a slight tint behind things */
+    --bone: #1a212c;            /* a lighter tint, for things that should stand out */
+    --button: #ffffff;
+    --button-text: #061225;
+    --button-hover: #d3dae4;
+    --good: #93c7a8;            /* evergreen, only for solved, right and best */
+    --good-soft: #17241c;
+    --bad: #ec9aa3;             /* oxblood, only for wrong, delete and errors */
+    --bad-soft: #2c1a1d;
+    --warn: #e0bd72;            /* only for "still learning" */
+    --warn-soft: #2a2416;
+    /* The top bar, page titles and dark panels. Each extension has its own color. */
+    --band: #061225;
+    --band-muted: #b4bdca;
+    --band-line: rgba(255, 255, 255, 0.18);
+    --cloth-leaves: #0f3529;
+    --cloth-grove: #1b3b5f;
+    --cloth-roots: #3d1420;
+    /* Everything lines up in one centered column */
+    --gutter: max(56px, calc(50vw - 620px));
+    --heading-font: "EB Garamond", Garamond, "Times New Roman", serif;
+    --body-font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+}
 
 /* ===== Page basics ===== */
+* {
+    box-sizing: border-box;
+}
+
+/* Keep room for the scroll bar, so the nav bar doesn't move between short and long pages */
+html {
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* The page is at least as tall as the screen, so the footer sits at the bottom */
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: #eef2f2;
-    color: #1c2626;
-    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--body-font);
+    font-size: 17px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
 
-/* Buttons and form fields use the page font instead of the browser's */
 button,
 input,
 select,
@@ -22,15 +69,26 @@ textarea {
 h1,
 h2,
 h3 {
+    font-family: var(--heading-font);
+    font-weight: 400;
+    line-height: 1.2;
     letter-spacing: -0.01em;
 }
 
+strong {
+    font-weight: 600;
+}
+
 /* Keyboard users see a clear ring around whatever they are on */
-a:focus-visible,
-button:focus-visible,
-summary:focus-visible {
-    outline: 2px solid #2a9d9d;
-    outline-offset: 2px;
+:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+
+.navbar :focus-visible,
+header :focus-visible,
+.cloth :focus-visible {
+    outline-color: white;
 }
 
 /* ===== Switching pages ===== */
@@ -56,260 +114,164 @@ summary:focus-visible {
     }
 }
 
-/* Keep room for the scroll bar, so the nav bar doesn't move between short and long pages */
-html {
-    scrollbar-gutter: stable;
+/* ===== Top bar ===== */
+/* Logo, page links, then notifications and your account, all in one row.
+   On tablets and phones the page links move to a second row (see the end of this file). */
+.cloth,
+.navbar,
+header {
+    background-color: var(--band);
+    color: white;
 }
 
-/* ===== Nav bar ===== */
-/* Logo on the left, page links next to it, dark mode and your account on the right.
-   It stays at the top of the screen when you scroll. */
 .navbar {
     position: sticky;
     top: 0;
     z-index: 50;
     display: flex;
     align-items: center;
-    gap: 28px;
-    min-height: 62px;
-    padding: 0 24px;
-    background-color: #005c5c;
-    border-bottom: 1px solid #004646;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    min-height: 76px;
+    padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--band-line);
 }
 
-.nav-logo {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-}
-
-.navbar img {
-    display: block;
-    height: 40px;
-}
-
-/* Set widths, so the links don't move when the logo finishes loading */
-.nav-logo img {
-    width: 44px;
-    object-fit: contain;
-}
-
-/* Leaves logo: picture with the word under it */
-.navbar .brand {
-    display: flex;
-    flex-shrink: 0;
-}
-
+/* The name, spaced out in capitals */
+.nav-logo,
 .navbar .logo {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 2px;
-    color: #a6d14a;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    flex-shrink: 0;
+    gap: 12px;
+    color: white;
+    font-family: var(--heading-font);
+    font-size: 21px;
+    letter-spacing: 0.16em;
     line-height: 1;
-    text-transform: uppercase;
     text-decoration: none;
+    text-transform: uppercase;
 }
 
+/* The logos are drawn in black. This turns them white on the bar. */
+.nav-logo img,
 .navbar .logo img {
-    width: 34px;
-    height: 34px;
+    display: block;
+    width: 32px;
+    height: 32px;
     object-fit: contain;
+    filter: invert(1);
 }
 
-/* Page links */
+/* Page links. The page you are on has a white line under it. */
 .nav-links {
     display: flex;
-    align-items: center;
-    gap: 4px;
+    align-self: stretch;
+    gap: 36px;
+    margin-left: 64px;
 }
 
 .nav-links a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 14px;
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--band-muted);
     font-size: 15px;
-    font-weight: 500;
     text-decoration: none;
-    border-radius: 8px;
-    transition: background-color 0.15s, color 0.15s;
+    white-space: nowrap;
+    transition: color 0.15s;
 }
 
-.nav-links a:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+.nav-links a:hover,
+.nav-links a[aria-current="page"] {
     color: white;
 }
 
-/* The page you are on */
 .nav-links a[aria-current="page"] {
-    background-color: rgba(255, 255, 255, 0.16);
-    color: white; /* not bolder, because wider letters would push the other links over */
+    box-shadow: inset 0 -2px 0 white;
 }
 
-/* Right side */
+/* Right side: notifications and your account */
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
     margin-left: auto;
 }
 
-/* Dark mode button: a square icon button */
-.theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    background-color: transparent;
-    color: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
-}
-
-.theme-toggle svg {
-    display: block;
-}
-
-.theme-toggle:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
-}
-
-/* "Back to Branches" on Leaves pages */
 .nav-actions a.back-link {
-    padding: 7px 12px;
-    color: #dcebb5;
-    font-size: 14px;
-    font-weight: 500;
+    margin: 0 10px 0 14px;
+    color: var(--band-muted);
+    font-size: 15px;
     text-decoration: none;
-    border: 1px solid rgba(197, 214, 77, 0.55);
-    border-radius: 8px;
-    transition: background-color 0.15s;
+    white-space: nowrap;
 }
 
 .nav-actions a.back-link:hover {
-    background-color: rgba(197, 214, 77, 0.15);
+    color: white;
 }
 
-/* Log In / My Profile: a white pill */
-.nav-account {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 16px;
-    background-color: white;
-    color: #005c5c;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    border-radius: 999px;
-    transition: background-color 0.15s;
-}
-
-.nav-account:hover {
-    background-color: #e3f1f1;
-}
-
-/* When it has the letter circle, less space on the left so the circle sits near the edge */
-.nav-account:has(.nav-initial) {
-    padding-left: 5px;
-}
-
-.nav-account[aria-current="page"] {
-    box-shadow: 0 0 0 2px #a6d14a;
-}
-
-/* Small circle with the first letter of your username */
-.nav-initial {
+.nav-icon-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
-    background-color: #008080;
-    color: white;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 50%;
-    overflow: hidden;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: none;
+    color: var(--band-muted);
+    border: 0;
+    cursor: pointer;
+    transition: color 0.15s;
 }
 
-/* Your profile picture inside the circle (same picture as on your profile page) */
-.navbar .nav-initial img {
+.nav-icon-button svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.5;
+}
+
+.nav-icon-button:hover {
+    color: white;
+}
+
+/* Log In / My Profile: plain text after a thin divider, like the page links */
+.nav-account {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 24px;
+    margin-left: 10px;
+    padding-left: 20px;
+    border-left: 1px solid var(--band-line);
+    color: white;
+    font-size: 15px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-account:hover,
+.nav-account[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+}
+
+/* Your picture, or a small outline of a person if you have none */
+.nav-picture {
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+}
+
+.nav-picture img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 50%;
 }
 
-/* Phones: a slim first row (logo left, buttons right) and the page links as
-   tabs that stretch across the whole second row, with a green line under the page you're on */
-@media (max-width: 720px) {
-    .navbar {
-        flex-wrap: wrap;
-        gap: 0 10px;
-        min-height: 0;
-        padding: 8px 14px 0;
-    }
-
-    .navbar img {
-        height: 32px;
-    }
-
-    .nav-logo img {
-        width: 35px;
-    }
-
-    .navbar .logo img {
-        width: 28px;
-        height: 28px;
-    }
-
-    .nav-links {
-        order: 3;
-        width: calc(100% + 28px);
-        margin: 8px -14px 0;
-        gap: 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .nav-links a {
-        flex: 1;
-        justify-content: center;
-        padding: 11px 4px 9px;
-        font-size: 14px;
-        white-space: nowrap;
-        border-radius: 0;
-        border-bottom: 3px solid transparent;
-    }
-
-    .nav-links a:hover {
-        background-color: transparent;
-    }
-
-    .nav-links a[aria-current="page"] {
-        background-color: transparent;
-        border-bottom-color: #a6d14a;
-    }
-
-    .nav-actions {
-        gap: 8px;
-    }
-
-    .nav-actions a.back-link {
-        padding: 6px 10px;
-        font-size: 13px;
-    }
+.nav-picture svg {
+    width: 100%;
+    height: 100%;
 }
 
 /* ===== Notifications bell (js/notifications.js) ===== */
@@ -327,78 +289,79 @@ html {
     position: relative;
 }
 
-/* Red circle with how many are new */
+/* How many are new */
 .notif-count {
     position: absolute;
-    top: -7px;
-    right: -7px;
-    min-width: 18px;
-    height: 18px;
+    top: 1px;
+    right: 0;
+    min-width: 17px;
+    height: 17px;
     padding: 0 4px;
-    box-sizing: border-box;
-    background-color: #d03a3a;
-    color: white;
+    background-color: white;
+    color: #061225;
     font-size: 11px;
-    font-weight: 700;
-    line-height: 18px;
+    font-weight: 600;
+    line-height: 17px;
     text-align: center;
-    border-radius: 999px;
+    border-radius: 9px;
 }
 
-/* The list that drops down */
+/* The list opens under the top bar */
 .notif-panel {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    width: 340px;
-    max-height: min(440px, 75vh);
+    position: fixed;
+    top: 84px;
+    right: var(--gutter);
+    width: 380px;
+    max-height: min(520px, 80vh);
     overflow-y: auto;
-    box-sizing: border-box;
-    padding: 8px;
-    background-color: white;
-    color: #1c2626;
-    text-align: left;
-    border: 1px solid #d5e0e0;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    padding: 26px 28px;
+    background-color: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px -12px rgba(8, 12, 10, 0.45);
+}
+
+.notif-panel :focus-visible {
+    outline-color: var(--ink);
 }
 
 .notif-heading {
-    margin: 4px 8px 8px;
-    font-size: 16px;
-    font-weight: 700;
+    margin: 0 0 12px;
+    font-family: var(--heading-font);
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1.2;
 }
 
 .notif-empty {
-    margin: 8px 8px 12px;
-    color: #5c6b6b;
-    font-size: 14px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
 }
 
 .notif-item {
     display: flex;
-    gap: 10px;
-    padding: 10px 8px;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
     color: inherit;
     text-decoration: none;
-    border-radius: 8px;
 }
 
-.notif-item + .notif-item {
-    margin-top: 2px;
-}
-
+/* New ones have a black line on top */
 .notif-item.new {
-    background-color: #e3f3f1;
+    border-top-color: var(--ink);
 }
 
-.notif-item:hover {
-    background-color: #eef2f2;
+.notif-item:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .notif-icon {
-    font-size: 20px;
-    line-height: 1.2;
+    font-size: 18px;
+    line-height: 1.3;
+    filter: grayscale(1);
 }
 
 .notif-words {
@@ -406,116 +369,241 @@ html {
     flex-direction: column;
     gap: 2px;
     min-width: 0;
-    font-size: 14px;
-    line-height: 1.35;
+    font-size: 15px;
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
 
-.notif-text {
-    color: #465555;
+.notif-text,
+.notif-time {
+    color: var(--muted);
 }
 
 .notif-time {
-    color: #5c6b6b;
-    font-size: 12px;
+    font-size: 13px;
 }
 
-[data-theme="dark"] .notif-panel {
-    background-color: #1d2424;
-    color: #e2e8e8;
-    border-color: #3a4646;
-}
-
-[data-theme="dark"] .notif-item.new {
-    background-color: #17403f;
-}
-
-[data-theme="dark"] .notif-item:hover {
-    background-color: #2a3434;
-}
-
-[data-theme="dark"] .notif-text,
-[data-theme="dark"] .notif-time,
-[data-theme="dark"] .notif-empty {
-    color: #a9b8b8;
-}
-
-/* Phones: the list stretches across the screen under the nav bar's first row */
-@media (max-width: 720px) {
-    .notif {
-        position: static;
-    }
-
-    .notif-panel {
-        top: 54px;
-        left: 10px;
-        right: 10px;
-        width: auto;
-    }
-}
-
-/* ===== Page title area ===== */
+/* ===== Page titles ===== */
+/* On the same navy as the top bar */
 header {
-    padding: 36px 20px 32px;
-    background-color: #007070;
-    background-image: linear-gradient(135deg, #006666 0%, #0a8080 100%);
-    color: white;
-    border: none;
+    padding: 80px var(--gutter) 64px;
 }
 
 header h1 {
-    margin: 0 0 6px;
-    font-size: 32px;
-    font-weight: 700;
+    max-width: 20ch;
+    margin: 0;
+    font-size: 72px;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
 }
 
 header p {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.82);
+    max-width: 60ch;
+    overflow-wrap: anywhere;
+    margin: 16px 0 0;
+    color: var(--band-muted);
+    font-size: 19px;
+    line-height: 1.5;
+}
+
+/* Extension pages are tools, so their titles are smaller */
+header .eyebrow {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+header:has(.eyebrow) {
+    padding-top: 52px;
+    padding-bottom: 48px;
+}
+
+header:has(.eyebrow) h1 {
+    max-width: 24ch;
+    font-size: 56px;
+}
+
+header:has(.eyebrow) h1 + p {
+    margin-top: 10px;
+    font-size: 17px;
+}
+
+header h1 + p:empty {
+    display: none;
+}
+
+/* ===== Extension panels: a dark panel with the logo on it ===== */
+.swatch-leaves { --band: var(--cloth-leaves); }
+.swatch-grove { --band: var(--cloth-grove); }
+.swatch-roots { --band: var(--cloth-roots); }
+
+/* ===== Buttons ===== */
+/* Black box buttons. The second kind is an outline. */
+.ask-form button,
+.answer-buttons button,
+.add-class button,
+.save-button,
+.photo-button,
+.hero-button,
+.extension-open,
+.buttons button,
+.button-link,
+.grove-button,
+.login-prompt a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 8px 26px;
+    background-color: var(--button);
+    color: var(--button-text);
+    border: 1px solid var(--button);
+    border-radius: 0;
     font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
 }
 
-@media (max-width: 600px) {
-    header {
-        padding: 22px 14px 20px;
-    }
-
-    header h1 {
-        font-size: 25px;
-    }
+.ask-form button:hover,
+.answer-buttons button:hover,
+.add-class button:hover,
+.save-button:hover,
+.photo-button:hover,
+.extension-open:hover,
+.buttons button:hover,
+.button-link:hover,
+.grove-button:hover,
+.login-prompt a:hover {
+    background-color: var(--button-hover);
 }
 
-/* ===== Cards ===== */
-/* Rounder corners and a soft shadow instead of a heavy one */
-main,
-.signup-card,
-.about-card,
-.board-list,
-.leaderboard {
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(16, 48, 48, 0.05), 0 4px 14px rgba(16, 48, 48, 0.05);
+.hero-button,
+.photo-button.remove,
+.answer-buttons .delete-button,
+.buttons button.secondary,
+.button-link.secondary-link,
+.grove-button.light,
+.login-prompt a.second {
+    background-color: transparent;
+    color: var(--ink);
+    border-color: var(--ink);
 }
 
-/* ===== Form fields ===== */
+.hero-button:hover,
+.buttons button.secondary:hover,
+.button-link.secondary-link:hover,
+.grove-button.light:hover,
+.login-prompt a.second:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+}
+
+.photo-button.remove,
+.answer-buttons .delete-button {
+    color: var(--bad);
+    border-color: var(--bad);
+}
+
+.photo-button.remove:hover,
+.answer-buttons .delete-button:hover {
+    background-color: var(--bad);
+    color: var(--paper);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+button[hidden],
+a[hidden] {
+    display: none !important;
+}
+
+/* ===== Form fields: one line under each box ===== */
 input[type="text"],
 input[type="email"],
 input[type="password"],
 input[type="search"],
+input[type="number"],
 select,
 textarea {
-    border: 1px solid #c9d6d6;
-    border-radius: 8px;
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 0;
+    background-color: transparent;
+    color: var(--ink);
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
+textarea {
+    padding: 12px 14px;
+    border: 1px solid var(--ink);
+    resize: vertical;
+}
+
+select {
+    padding-right: 24px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23808288' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-position: right 4px center;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+}
+
+select option {
+    background-color: var(--paper);
+    color: var(--ink);
+}
+
+::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+/* The line gets thicker on the box you are typing in */
 input[type="text"]:focus,
 input[type="email"]:focus,
 input[type="password"]:focus,
 input[type="search"]:focus,
-select:focus,
+input[type="number"]:focus,
+select:focus {
+    outline: none;
+    box-shadow: 0 1px 0 var(--ink);
+}
+
 textarea:focus {
     outline: none;
-    border-color: #008080;
-    box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.18);
+    box-shadow: 0 0 0 1px var(--ink);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+    accent-color: var(--ink);
+}
+
+/* Red message when a form is missing something */
+.form-error {
+    margin: 0 0 16px;
+    color: var(--bad);
+    font-size: 15px;
+}
+
+.form-error:empty {
+    display: none;
 }
 
 /* ===== Class box with suggestions (js/class-picker.js) ===== */
@@ -529,127 +617,252 @@ textarea:focus {
     left: 0;
     right: 0;
     z-index: 10;
-    margin: 4px 0 0 0;
-    padding: 4px 0;
-    list-style: none;
-    background-color: white;
-    border: 1px solid teal;
-    border-radius: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    max-height: 260px;
+    max-height: 280px;
+    margin: 0;
+    padding: 0;
     overflow-y: auto;
+    list-style: none;
+    background-color: var(--paper);
+    border: 1px solid var(--ink);
+    border-top: 0;
+}
+
+.class-suggestions[hidden] {
+    display: none;
 }
 
 .class-suggestions li {
-    padding: 8px 12px;
-    font-weight: normal;
-    color: black;
+    padding: 10px 14px;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 400;
     cursor: pointer;
 }
 
 .class-suggestions li:hover,
 .class-suggestions li.active {
-    background-color: #e0f2f2;
-    color: #004d4d;
+    background-color: var(--button);
+    color: var(--button-text);
 }
 
-.class-suggestions li.no-match {
-    color: #777777;
-    font-style: italic;
+.class-suggestions li.no-match,
+.class-suggestions li.no-match:hover {
+    background-color: transparent;
+    color: var(--muted);
     cursor: default;
 }
 
-.class-suggestions li.no-match:hover {
-    background-color: white;
+/* Red line when what you typed is not a class from the list */
+input[type="text"].not-a-class {
+    border-color: var(--bad);
+    box-shadow: 0 1px 0 var(--bad);
 }
 
-/* Red outline when what you typed is not a class from the list */
-.home .ask-form input.not-a-class,
-.set-form input.not-a-class {
-    border-color: #cc3333;
-    box-shadow: 0 0 0 3px rgba(204, 51, 51, 0.15);
+/* ===== "You need an account" popup (js/db.js) ===== */
+.login-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(8, 9, 11, 0.7);
 }
 
-[data-theme="dark"] .class-suggestions {
-    background-color: #232929;
+.login-prompt {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    background-color: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--band-line);
 }
 
-[data-theme="dark"] .class-suggestions li {
-    color: #e4e4e4;
+.login-prompt h2 {
+    margin: 0 0 12px;
+    font-size: 34px;
 }
 
-[data-theme="dark"] .class-suggestions li:hover,
-[data-theme="dark"] .class-suggestions li.active {
-    background-color: #1d3a3a;
-    color: #7fd1d1;
+.login-prompt p {
+    margin: 0 0 28px;
+    color: var(--muted);
 }
 
-[data-theme="dark"] .class-suggestions li.no-match:hover {
-    background-color: #232929;
+.login-prompt a {
+    display: flex;
+    margin-bottom: 12px;
 }
 
-/* ===== Dark mode ===== */
-[data-theme="dark"] body {
-    background-color: #121717;
-    color: #e2e8e8;
+.login-prompt button {
+    display: block;
+    margin: 20px auto 0;
+    padding: 4px;
+    background: none;
+    color: var(--ink);
+    border: 0;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
 }
 
-[data-theme="dark"] .navbar {
-    background-color: #0c2e2e;
-    border-bottom-color: #081f1f;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+/* ===== Footer ===== */
+footer {
+    margin-top: auto;
+    padding: 32px var(--gutter);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 16px;
 }
 
-[data-theme="dark"] .nav-account {
-    background-color: #e2eeee;
-    color: #0c3a3a;
+footer a {
+    color: var(--ink);
+    text-underline-offset: 4px;
 }
 
-[data-theme="dark"] .nav-account:hover {
-    background-color: white;
-}
-
-[data-theme="dark"] header {
-    background-color: #0b4444;
-    background-image: linear-gradient(135deg, #0a3d3d 0%, #0d5252 100%);
-}
-
-[data-theme="dark"] main,
-[data-theme="dark"] .signup-card,
-[data-theme="dark"] .about-card,
-[data-theme="dark"] .board-list,
-[data-theme="dark"] .leaderboard {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-[data-theme="dark"] input[type="text"],
-[data-theme="dark"] input[type="email"],
-[data-theme="dark"] input[type="password"],
-[data-theme="dark"] input[type="search"],
-[data-theme="dark"] select,
-[data-theme="dark"] textarea {
-    border-color: #3a4646;
-}
-
-/* Small phones: the account button is just your picture circle, so the whole top row fits on one line */
-@media (max-width: 480px) {
-    .nav-actions {
-        gap: 6px;
+/* ===== Tablets and phones ===== */
+@media (max-width: 1180px) {
+    :root {
+        --gutter: 40px;
     }
 
-    .nav-account:has(.nav-initial) {
-        gap: 0;
-        padding: 3px;
-        font-size: 0; /* hides the words "My Profile" but screen readers still read them */
+    .nav-links {
+        gap: 28px;
+        margin-left: 44px;
     }
 
-    .nav-account .nav-initial {
+    header h1 {
+        font-size: 60px;
+    }
+}
+
+/* The top bar gets a second row for the page links */
+@media (max-width: 900px) {
+    .navbar {
+        flex-wrap: wrap;
+        padding-top: 10px;
+    }
+
+    .nav-links {
+        order: 3;
+        gap: 32px;
+        width: 100%;
+        margin: 0;
+    }
+
+    .nav-links a {
+        padding: 10px 0 13px;
+    }
+
+    .notif-panel {
+        top: 72px;
+    }
+}
+
+@media (max-width: 639px) {
+    :root {
+        --gutter: 20px;
+    }
+
+    .nav-logo,
+    .navbar .logo {
+        gap: 10px;
+        font-size: 18px;
+        letter-spacing: 0.13em;
+    }
+
+    .nav-logo img,
+    .navbar .logo img {
         width: 30px;
         height: 30px;
-        font-size: 14px;
+    }
+
+    .nav-links {
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .navbar:has(.back-link) .nav-links {
+        justify-content: flex-start;
+        gap: 28px;
+    }
+
+    .nav-actions {
+        gap: 2px;
     }
 
     .nav-actions a.back-link {
-        padding: 6px 8px;
+        margin: 0 4px;
+        font-size: 14px;
+    }
+
+    .nav-account {
+        margin-left: 6px;
+        padding-left: 14px;
+        font-size: 14px;
+    }
+
+    /* Just the picture, so the top row fits on one line */
+    .nav-account:has(.nav-picture) {
+        gap: 0;
+        font-size: 0; /* hides the words "My Profile" but screen readers still read them */
+    }
+
+    .nav-picture {
+        width: 24px;
+        height: 24px;
+    }
+
+    .notif-panel {
+        top: 64px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+
+    header {
+        padding-top: 44px;
+        padding-bottom: 40px;
+    }
+
+    header h1 {
+        font-size: 48px;
+    }
+
+    header p {
+        margin-top: 12px;
+        font-size: 17px;
+    }
+
+    header:has(.eyebrow) {
+        padding-top: 32px;
+        padding-bottom: 32px;
+    }
+
+    header:has(.eyebrow) h1 {
+        font-size: 40px;
+    }
+
+    .login-prompt {
+        padding: 28px 24px;
+    }
+}
+
+/* Very small phones: just the logo picture (screen readers still read the name) */
+@media (max-width: 400px) {
+    .navbar:has(.back-link) .logo span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
     }
 }

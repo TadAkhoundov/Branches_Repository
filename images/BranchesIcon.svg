@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- The logo in white on a navy square, for browser tabs -->
+<rect width="100" height="100" fill="#061225"/>
+<g fill="#fff" transform="translate(12 12) scale(.76)">
+<path d="M50 2L60 17L53 32L54 78L64 97H36L46 78L47 32L40 17Z"/>
+<path d="M47.9 63.5L61.5 44.8L62.4 31.8L82.3 20.5L77.7 43.0L65.7 47.8L52.1 66.5Z"/>
+<path d="M52.1 63.5L38.5 44.8L37.6 31.8L17.7 20.5L22.3 43.0L34.3 47.8L47.9 66.5Z"/>
+<path d="M48.7 78.7L66.9 68.2L72.2 57.8L93.3 56.0L81.2 73.4L69.5 72.7L51.3 83.3Z"/>
+<path d="M51.3 78.7L33.1 68.2L27.8 57.8L6.7 56.0L18.8 73.4L30.5 72.7L48.7 83.3Z"/>
+</g>
+</svg>

@@ -6,10 +6,26 @@
   <title>Write · Leaves</title>
   <!-- Icon for phone home screens -->
   <link rel="apple-touch-icon" href="../images/BranchesIcon-180.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="../images/BranchesIcon-192.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Branches">
+  <meta name="theme-color" content="#0f3529">
+  <!-- The logo shows as the picture when someone shares a link. It needs the full web address. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Branches">
+  <meta property="og:title" content="Write · Leaves">
+  <meta property="og:description" content="A place for students to help each other.">
+  <meta property="og:image" content="https://branchesgchs.netlify.app/images/BranchesCover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Branches logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="images/LeavesIcon.svg">
+  <!-- Fonts: EB Garamond for headings and big numbers, Libre Franklin for the rest -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="../css/shared.css">
-  <script src="../js/theme.js"></script>
   <script src="../js/nav.js"></script>
 </head>
 <body>
@@ -18,7 +34,7 @@
   <nav class="navbar">
     <div class="brand">
       <a href="index.html" class="logo">
-        <img src="images/LeavesLogo.png" alt="Leaves logo">
+        <img src="images/LeavesMark.svg" alt="">
         <span>Leaves</span>
       </a>
     </div>
@@ -27,7 +43,7 @@
       <a href="index.html">My Sets</a>
       <a href="edit.html">Create Set</a>
     </div>
-    <!-- Right side: dark mode button, back to Extensions, and your account (added by nav.js) -->
+    <!-- Right side: notifications, back to Extensions, and your account (added by nav.js) -->
     <div class="nav-actions">
       <a href="../extensions.html" class="back-link">&larr; Extensions</a>
     </div>

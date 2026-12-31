@@ -1,0 +1,16 @@
+{
+  "name": "Branches",
+  "short_name": "Branches",
+  "description": "A place for students to help each other.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e13",
+  "theme_color": "#061225",
+  "icons": [
+    { "src": "images/BranchesIcon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/BranchesIcon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/BranchesIcon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

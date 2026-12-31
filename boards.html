@@ -6,17 +6,34 @@
     <title>Boards · Branches</title>
     <!-- Icon for phone home screens -->
     <link rel="apple-touch-icon" href="images/BranchesIcon-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Branches">
+    <meta name="theme-color" content="#061225">
+    <!-- The logo shows as the picture when someone shares a link. It needs the full web address. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Branches">
+    <meta property="og:title" content="Boards · Branches">
+    <meta property="og:description" content="A place for students to help each other.">
+    <meta property="og:image" content="https://branchesgchs.netlify.app/images/BranchesCover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Branches logo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="images/BranchesIcon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="images/BranchesIcon-192.png">
+    <!-- Fonts: EB Garamond for headings and big numbers, Libre Franklin for the rest -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="css/branches.css">
     <link rel="stylesheet" href="css/shared.css">
-    <script src="js/theme.js"></script>
     <script src="js/nav.js"></script>
 </head>
 <body>
 
   <!-- ===== TOP NAV BAR ===== -->
     <nav class="navbar">
-        <a href="index.html" class="nav-logo"><img src="images/BranchesLogo.png" alt="Branches home"></a>
+        <a href="index.html" class="nav-logo"><img src="images/BranchesMark.svg" alt=""><span>Branches</span></a>
         <!-- Main pages -->
         <div class="nav-links">
             <a href="index.html">Ask</a>
@@ -24,7 +41,7 @@
             <a href="extensions.html">Extensions</a>
             <a href="about.html">About</a>
         </div>
-        <!-- Right side: dark mode button (added by nav.js) and your account -->
+        <!-- Right side: notifications and your account (added by nav.js) -->
         <div class="nav-actions">
             <a id="navLogin" class="nav-account" href="login.html">Log In</a>
         </div>
@@ -60,7 +77,7 @@
 
             <!-- Your Leaves card sets for the class that is open (filled in by the script) -->
             <aside class="board-list board-leaves" id="leavesPanel" hidden>
-                <h2><img src="Leaves/images/LeavesLogo.png" alt=""> Leaves</h2>
+                <h2><img src="Leaves/images/LeavesMark.svg" alt=""> Leaves</h2>
                 <p class="side-note">Your card sets for this class</p>
                 <ul id="leavesList"></ul>
                 <a id="newSetLink" class="side-button" href="Leaves/edit.html">+ New set for this class</a>
@@ -94,6 +111,11 @@
             <p class="empty" id="noMatchMessage" hidden></p>
         </main>
     </div>
+
+  <!-- ===== FOOTER ===== -->
+    <footer>
+        A place for students to help each other.
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/db.js"></script>
@@ -515,25 +537,33 @@
         var card = makeElement("article", solved ? "question solved" : "question", "");
         card.id = post.id;
 
+        // Left: how many answers it has. Everything else goes in the right column.
+        var counter = makeElement("div", "question-count", "");
+        counter.appendChild(makeElement("strong", "", String(post.answers.length)));
+        counter.appendChild(document.createTextNode(post.answers.length == 1 ? "answer" : "answers"));
+        card.appendChild(counter);
+        var main = makeElement("div", "question-main", "");
+        card.appendChild(main);
+
         var head = makeElement("div", "question-head", "");
         head.appendChild(makeElement("h3", "", post.title));
         if (solved) {
           head.appendChild(makeElement("span", "solved-badge", "✓ Solved"));
         }
-        card.appendChild(head);
+        main.appendChild(head);
 
         var before = post.unit + " · " + post.grade + " grade · ";
         if (board == "") {
           before = post.className + " · " + before;
         }
-        card.appendChild(makeMeta(before, post.author, post.owner, " · " + timeAgo(post.time)));
-        card.appendChild(makeLongText("question-body", post.body, 300));
+        main.appendChild(makeMeta(before, post.author, post.owner, " · " + timeAgo(post.time)));
+        main.appendChild(makeLongText("question-body", post.body, 300));
 
         // Small buttons under the question
         var tools = makeElement("div", "tools", "");
         var cardsLink = makeElement("a", "tool-button leaves-button", "");
         var leaf = document.createElement("img");
-        leaf.src = "Leaves/images/LeavesLogo.png";
+        leaf.src = "Leaves/images/LeavesMark.svg";
         leaf.alt = "";
         cardsLink.appendChild(leaf);
         cardsLink.appendChild(document.createTextNode("Make flashcards"));
@@ -546,35 +576,38 @@
           reportButton.onclick = function () { report(post, null, reportButton); };
           tools.appendChild(reportButton);
         }
-        card.appendChild(tools);
+        main.appendChild(tools);
 
-        // Answers: hidden behind a button until you open them
+        // Answers and the answer box: hidden behind a button until you open them
         var count = post.answers.length;
-        if (count == 0) {
-          card.appendChild(makeElement("h4", "", "No answers yet. Be the first!"));
+        var open = (openQuestions[post.dbId] == true);
+        var toggle = makeElement("button", "answers-toggle", "");
+        toggle.type = "button";
+        toggle.setAttribute("aria-expanded", String(open));
+        if (open) {
+          toggle.textContent = "Close ▴";
+        } else if (count == 0) {
+          toggle.textContent = "Be the first to answer ▾";
         } else {
-          var open = (openQuestions[post.dbId] == true);
-          var toggle = makeElement("button", "answers-toggle", "");
-          toggle.type = "button";
-          toggle.setAttribute("aria-expanded", String(open));
-          toggle.textContent = (open ? "Hide " : "Show ") + count + (count == 1 ? " answer" : " answers") + (open ? " ▴" : " ▾");
-          toggle.onclick = function () {
-            openQuestions[post.dbId] = !open;
-            redrawQuestion(post);
-          };
-          card.appendChild(toggle);
+          toggle.textContent = "See " + count + (count == 1 ? " answer" : " answers") + " or add yours ▾";
+        }
+        toggle.onclick = function () {
+          openQuestions[post.dbId] = !open;
+          redrawQuestion(post);
+        };
+        main.appendChild(toggle);
 
-          if (open) {
-            var answerList = makeElement("div", "answer-list", "");
-            for (var i = 0; i < post.answers.length; i++) {
-              answerList.appendChild(makeAnswer(post, post.answers[i]));
-            }
-            card.appendChild(answerList);
+        if (count > 0 && open) {
+          var answerList = makeElement("div", "answer-list", "");
+          for (var i = 0; i < count; i++) {
+            answerList.appendChild(makeAnswer(post, post.answers[i]));
           }
+          main.appendChild(answerList);
         }
 
         // Answer box
         var form = makeElement("form", "answer-form", "");
+        form.hidden = !open;
         var box = makeElement("textarea", "", "");
         box.rows = 3;
         box.placeholder = "Write an answer...";
@@ -624,7 +657,7 @@
           window.location.hash = post.id;
           refresh();
         };
-        card.appendChild(form);
+        main.appendChild(form);
 
         return card;
       }

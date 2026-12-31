@@ -17,7 +17,7 @@ function setNavAvatar(url) {
   localStorage.setItem("branchesAvatar", url);
   var links = document.querySelectorAll(".nav-account");
   for (var i = 0; i < links.length; i++) {
-    if (links[i].querySelector(".nav-initial") != null) {
+    if (links[i].querySelector(".nav-picture") != null) {
       showProfileLink(links[i]);
     }
   }
@@ -117,46 +117,35 @@ function promptLogin(message) {
     old.remove();
   }
 
-  // Dark see-through background that covers the page
+  // Dark see-through background that covers the page (the look is in css/shared.css)
   var overlay = document.createElement("div");
   overlay.id = "loginPrompt";
-  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex;" +
-    "align-items:center; justify-content:center; z-index:1000; padding:16px;";
+  overlay.className = "login-overlay";
 
   // The white box in the middle
   var box = document.createElement("div");
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-modal", "true");
-  var dark = document.documentElement.getAttribute("data-theme") == "dark";
-  box.style.cssText = "background:" + (dark ? "#262b2b" : "white") + "; border-radius:10px; padding:28px; max-width:380px; width:100%;" +
-    "text-align:center; font-family:Georgia, serif; box-shadow:0 8px 30px rgba(0,0,0,0.3);";
+  box.className = "login-prompt";
 
   var heading = document.createElement("h2");
   heading.textContent = "You need an account";
-  heading.style.cssText = "margin:0 0 10px; color:" + (dark ? "#5fc4c4" : "teal") + ";";
 
   var text = document.createElement("p");
   text.textContent = message;
-  text.style.cssText = "margin:0 0 20px; color:" + (dark ? "#dddddd" : "#333333") + ";";
-
-  var buttonStyle = "display:block; padding:12px; margin-bottom:10px; border-radius:6px; font-size:17px;" +
-    "font-weight:bold; text-decoration:none; border:2px solid teal;";
 
   var loginButton = document.createElement("a");
   loginButton.href = up + "login.html";
   loginButton.textContent = "Log In";
-  loginButton.style.cssText = buttonStyle + "background:teal; color:white;";
 
   var createButton = document.createElement("a");
   createButton.href = up + "create.html";
   createButton.textContent = "Create an Account";
-  createButton.style.cssText = buttonStyle + "background:white; color:teal;";
+  createButton.className = "second";
 
   var cancelButton = document.createElement("button");
   cancelButton.type = "button";
   cancelButton.textContent = "Not now";
-  cancelButton.style.cssText = "background:none; border:none; color:#666666; cursor:pointer;" +
-    "font-family:inherit; font-size:15px; text-decoration:underline;";
 
   function close() {
     overlay.remove();
