@@ -684,7 +684,7 @@ function highlightStudyItem(id) {
 async function start() {
   var modeNames = { click: "Click the map", type: "Type the name", choice: "Multiple choice", learn: "Study" };
   byId("quizTitle").textContent = region.name + " · " + (ask == "capitals" ? "Capitals" : "Countries") + " · " + modeNames[mode];
-  document.title = region.name + " · Grove";
+  document.title = region.name + " · Branches";
   byId("typeForm").hidden = (mode != "type");
   byId("choices").hidden = (mode != "choice");
 

@@ -1,11 +1,6 @@
 /* Everything on the Roots pages that ../css/shared.css doesn't already cover.
    ../css/shared.css is loaded after this file and handles the colors, nav bar, and header. */
 
-/* Roots wears oxblood */
-html:root {
-  --band: var(--cloth-roots);
-}
-
 :root {
   --roots-panel: var(--paper);
   --roots-soft: var(--soft);

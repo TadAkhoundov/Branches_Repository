@@ -1,11 +1,6 @@
 /* Everything on the Leaves pages that ../css/shared.css doesn't already cover.
    The colors (like var(--ink)) are set at the top of css/shared.css. */
 
-/* Leaves wears bottle green */
-html:root {
-  --band: var(--cloth-leaves);
-}
-
 /* Some rules below set display, which would show things the page is hiding */
 [hidden] {
   display: none !important;
@@ -53,6 +48,13 @@ header .class-tag {
   border: 1px solid var(--band-line);
   color: var(--band-muted);
   font-size: 14px;
+  text-decoration: none;
+}
+
+/* The class name goes to that class on the Boards */
+header a.class-tag:hover {
+  color: white;
+  border-color: white;
 }
 
 /* ===== Your sets (index.html) ===== */
@@ -302,7 +304,7 @@ header .class-tag {
 }
 
 .back {
-  background-color: var(--band);
+  background-color: var(--cloth-leaves);
   color: white;
   transform: rotateY(180deg);
 }

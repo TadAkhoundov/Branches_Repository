@@ -51,116 +51,60 @@
   <!-- ===== HEADER: page title and introduction ===== -->
     <header>
         <h1>Extensions</h1>
-        <p>Extra tools that plug into Branches.</p>
+        <p>Study tools for the classes on your Boards.</p>
     </header>
 
   <!-- ===== EXTENSION CARDS =====
-       One <article class="extension-card"> per extension.
-       To add a new one, copy the TEMPLATE at the bottom, take it out of the comment, and fill it in. -->
+       One <article class="extension-card"> per extension: its panel, what it does, and links to its pages.
+       To add one, copy a card and change it, then add it to TOOLS in js/nav.js. -->
     <div class="extension-list">
 
-        <!-- Leaves: flashcards -->
         <article class="extension-card">
-            <div class="extension-top cloth swatch-leaves">
+            <a class="extension-top cloth swatch-leaves" href="Leaves/index.html">
                 <img class="extension-logo" src="Leaves/images/LeavesMark.svg" alt="">
                 <div>
                     <h2>Leaves</h2>
-                    <p class="extension-tagline">Flip It. Learn It. Know It.</p>
                     <p class="extension-short">Flashcards, quizzes, and practice tests</p>
                 </div>
-            </div>
-            <p class="extension-about">
-                Make flashcard sets for your classes and study them your way. Turn any question
-                on the Boards into a set with one click.
-            </p>
-            <ul class="extension-features">
-                <li>Flashcards with Know it / Still learning piles</li>
-                <li>Quizzes, practice tests, and a match game</li>
-                <li>Smart review brings cards back before you forget them</li>
-                <li>Sets linked to your classes on the Boards</li>
+            </a>
+            <p class="extension-about">Study sets for your classes. They show up on each class’s Flashcards tab, and any question on the Boards can become a set.</p>
+            <ul class="extension-links">
+                <li><a href="Leaves/index.html">Your card sets</a></li>
+                <li><a href="Leaves/edit.html">Create a set</a></li>
             </ul>
-            <div class="extension-buttons">
-                <a class="extension-open" href="Leaves/index.html">Open Leaves</a>
-                <a class="extension-second" href="Leaves/edit.html">Create a set</a>
-            </div>
         </article>
 
-        <!-- Grove: map quizzes -->
         <article class="extension-card">
-            <div class="extension-top cloth swatch-grove">
+            <a class="extension-top cloth swatch-grove" href="Grove/index.html">
                 <img class="extension-logo" src="Grove/images/GroveMark.svg" alt="">
                 <div>
                     <h2>Grove</h2>
-                    <p class="extension-tagline">Plant It. Grow It. Know It.</p>
                     <p class="extension-short">Map quizzes for countries and capitals</p>
                 </div>
-            </div>
-            <p class="extension-about">
-                Map quizzes for AP Human Geography. Learn every country and capital one region
-                at a time until you can ace the map test.
-            </p>
-            <ul class="extension-features">
-                <li>Click the map, type the name, or multiple choice</li>
-                <li>Countries or capitals for every continent</li>
-                <li>Three tries, color-coded results, and best scores</li>
-                <li>Practice just the ones you missed</li>
+            </a>
+            <p class="extension-about">Learn every country and capital, one region at a time, for AP Human Geography map tests.</p>
+            <ul class="extension-links">
+                <li><a href="Grove/index.html">Pick a region</a></li>
+                <li><a href="Grove/play.html?region=world&amp;mode=learn&amp;ask=countries">Explore the world map</a></li>
             </ul>
-            <div class="extension-buttons">
-                <a class="extension-open" href="Grove/index.html">Open Grove</a>
-                <a class="extension-second" href="Grove/play.html?region=world&amp;mode=learn&amp;ask=countries">World map</a>
-            </div>
         </article>
 
-        <!-- Roots: calculator -->
         <article class="extension-card">
-            <div class="extension-top cloth swatch-roots">
+            <a class="extension-top cloth swatch-roots" href="Roots/index.html">
                 <img class="extension-logo" src="Roots/images/RootsMark.svg" alt="">
                 <div>
                     <h2>Roots</h2>
-                    <p class="extension-tagline">Type It. Solve It. Graph It.</p>
                     <p class="extension-short">Calculator, equations, and graphs</p>
                 </div>
-            </div>
-            <p class="extension-about">
-                A scientific and graphing calculator for math and science homework. No need to
-                dig your calculator out of your backpack.
-            </p>
-            <ul class="extension-features">
-                <li>Powers, roots, logs, and trig</li>
-                <li>Solves equations with letters, like F = ma</li>
-                <li>Type fractions and get answers as fractions</li>
-                <li>Remembers your past answers</li>
-                <li>Graph up to three equations at once</li>
+            </a>
+            <p class="extension-about">Work out answers, solve equations with letters like F = ma, and graph up to three equations.</p>
+            <ul class="extension-links">
+                <li><a href="Roots/index.html">Open the calculator</a></li>
+                <li><a href="Roots/graph.html">Graph an equation</a></li>
             </ul>
-            <div class="extension-buttons">
-                <a class="extension-open" href="Roots/index.html">Open Roots</a>
-                <a class="extension-second" href="Roots/graph.html">Graph</a>
-            </div>
         </article>
-
-        <!-- TEMPLATE: copy this for your next extension
-        <article class="extension-card">
-            <div class="extension-top cloth">
-                <img class="extension-logo" src="FOLDER/images/LOGO.png" alt="">
-                <div>
-                    <h2>Name</h2>
-                    <p class="extension-tagline">Short slogan</p>
-                    <p class="extension-short">What it is in a few words (phones show this instead of the slogan and details)</p>
-                </div>
-            </div>
-            <p class="extension-about">One or two sentences about what it does.</p>
-            <ul class="extension-features">
-                <li>Feature one</li>
-                <li>Feature two</li>
-            </ul>
-            <div class="extension-buttons">
-                <a class="extension-open" href="FOLDER/index.html">Open Name</a>
-            </div>
-        </article>
-        -->
 
     </div>
-
 
   <!-- ===== FOOTER ===== -->
     <footer>
