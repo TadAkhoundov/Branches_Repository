@@ -387,9 +387,64 @@ function nextRegion(regionKey) {
   return null;
 }
 
-// "countries" or "provinces"
+// What the things on a map are called: "country", "province", or "place" if it has both
 function placeWord(regionKey) {
-  return (REGIONS[regionKey].provinces ? "provinces" : "countries");
+  var region = REGIONS[regionKey];
+  return (region.mixed ? "place" : (region.provinces ? "province" : "country"));
+}
+
+function placeWords(regionKey) {
+  return { country: "countries", province: "provinces", place: "places" }[placeWord(regionKey)];
+}
+
+// Turn the region from the web address into a key in REGIONS, or null if there is no such map.
+// Several maps with commas between them, like "cn-west,cn-east", are put together into one new map.
+function findRegion(text) {
+  var wanted = (text || "").split(",");
+  // In the order they are on the home page, so picking the same maps always gives the same best score
+  var keys = [];
+  REGION_GROUPS.forEach(function (group) {
+    group.maps.forEach(function (key) {
+      if (wanted.indexOf(key) != -1) {
+        keys.push(key);
+      }
+    });
+  });
+  if (keys.length == 0) {
+    return null;
+  }
+  var newKey = keys.join(",");
+  if (REGIONS[newKey] != undefined) {
+    return newKey;
+  }
+
+  var maps = keys.map(function (key) { return REGIONS[key]; });
+  var ids = {};
+  keys.forEach(function (key) {
+    countriesIn(key).forEach(function (country) { ids[country.id] = true; });
+  });
+  var hasProvinces = maps.some(function (map) { return map.provinces; });
+  if (hasProvinces) {
+    delete ids["China"]; // its provinces are drawn instead
+  }
+  // A box around all of them
+  var bounds = maps[0].bounds.slice();
+  maps.forEach(function (map) {
+    bounds[0] = Math.min(bounds[0], map.bounds[0]);
+    bounds[1] = Math.min(bounds[1], map.bounds[1]);
+    bounds[2] = Math.max(bounds[2], map.bounds[2]);
+    bounds[3] = Math.max(bounds[3], map.bounds[3]);
+  });
+  var isHuge = (bounds[2] - bounds[0] > 150);
+  REGIONS[newKey] = {
+    name: (maps.length > 3 ? maps.length + " maps" : maps.map(function (map) { return map.name; }).join(" + ")),
+    bounds: (isHuge ? REGIONS.world.bounds : bounds),
+    projection: (isHuge ? "world" : "mercator"),
+    provinces: hasProvinces,
+    mixed: hasProvinces && maps.some(function (map) { return !map.provinces; }),
+    list: Object.keys(ids)
+  };
+  return newKey;
 }
 
 // The countries (or provinces) quizzed in a region, A to Z

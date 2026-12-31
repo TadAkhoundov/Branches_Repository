@@ -1,6 +1,6 @@
 // Grove quiz page: draws the map for one region and runs the quiz.
 // play.html?region=af&mode=click&ask=countries
-//   region: a key from REGIONS in grove.js
+//   region: a key from REGIONS in grove.js, or several with commas between them, like cn-west,cn-east
 //   mode:   click (click the country), type (type its name), choice (multiple choice),
 //           learn (study, no quiz), cram (click, and the ones you miss keep coming back)
 //   ask:    countries or capitals
@@ -15,7 +15,7 @@ var tinyArea = TINY_AREA;
 var MARKER_RADIUS = 6;
 
 var params = new URLSearchParams(window.location.search);
-var regionKey = (REGIONS[params.get("region")] != undefined ? params.get("region") : "af");
+var regionKey = findRegion(params.get("region")) || "af";
 var mode = (["click", "type", "choice", "learn", "cram"].indexOf(params.get("mode")) != -1 ? params.get("mode") : "click");
 var ask = (params.get("ask") == "capitals" ? "capitals" : "countries");
 var region = REGIONS[regionKey];
@@ -158,7 +158,7 @@ async function drawMap() {
 
   for (var i = 0; i < features.length; i++) {
     var feature = features[i];
-    if (feature.properties.name == "Antarctica" && regionKey != "world") {
+    if (feature.properties.name == "Antarctica" && region.projection != "world") {
       continue;
     }
     var id = featureId(feature);
@@ -452,14 +452,14 @@ function updateStats() {
 function promptHtml(country) {
   if (mode == "click" || mode == "cram") {
     if (ask == "capitals") {
-      return "Click the " + (region.provinces ? "province" : "country") + " whose capital is <strong>" + country.capital + "</strong>";
+      return "Click the " + placeWord(regionKey) + " whose capital is <strong>" + country.capital + "</strong>";
     }
     return "Click on <strong>" + country.name + "</strong>";
   }
   if (ask == "capitals") {
-    return "What is the capital of the <span class='glow'>highlighted</span> " + (region.provinces ? "province" : "country") + "?";
+    return "What is the capital of the <span class='glow'>highlighted</span> " + placeWord(regionKey) + "?";
   }
-  return "Name the <span class='glow'>highlighted</span> " + (region.provinces ? "province" : "country");
+  return "Name the <span class='glow'>highlighted</span> " + placeWord(regionKey);
 }
 
 function nextQuestion() {
@@ -953,7 +953,7 @@ function highlightStudyItem(id) {
 
 async function start() {
   var modeNames = { click: "Click the map", type: "Type the name", choice: "Multiple choice", learn: "Study", cram: "Cram" };
-  byId("quizTitle").textContent = region.name + " · " + (ask == "capitals" ? "Capitals" : region.provinces ? "Provinces" : "Countries") + " · " + modeNames[mode];
+  byId("quizTitle").textContent = region.name + " · " + (ask == "capitals" ? "Capitals" : { country: "Countries", province: "Provinces", place: "Countries and provinces" }[placeWord(regionKey)]) + " · " + modeNames[mode];
   document.title = region.name + " · Branches";
   byId("typeForm").hidden = (mode != "type");
   byId("choices").hidden = (mode != "choice");
@@ -986,8 +986,8 @@ async function start() {
     byId("restartButton").textContent = "Fit whole region";
     byId("mapLegend").hidden = true;
     byId("studyList").hidden = false;
-    byId("studyTitle").textContent = (region.provinces ? "Provinces" : "Countries") + " on this map";
-    byId("prompt").textContent = "Hover over or tap any " + (region.provinces ? "province" : "country") + " to see its name and capital.";
+    byId("studyTitle").textContent = { country: "Countries", province: "Provinces", place: "Countries and provinces" }[placeWord(regionKey)] + " on this map";
+    byId("prompt").textContent = "Hover over or tap any " + placeWord(regionKey) + " to see its name and capital.";
     buildStudyList();
     setNames(true);
     return;

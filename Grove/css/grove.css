@@ -825,17 +825,99 @@
   transform: translateY(-4px);
 }
 
-.region-card:hover h4 {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
 .region-card h4 {
   font-family: var(--heading-font);
   font-size: 23px;
   font-weight: 400;
   line-height: 1.2;
+}
+
+/* The link in the title stretches over the whole card */
+.region-card {
+  position: relative;
+}
+
+.region-card h4 {
+  padding-right: 32px;
+}
+
+.region-card h4 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.region-card h4 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.region-card:hover h4 a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.region-card:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+/* The checkbox, with room around it so it is easy to tap */
+.region-pick {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  padding: 20px;
+  cursor: pointer;
+}
+
+.region-pick input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pick-help {
+  margin: -12px 0 28px;
+  color: var(--muted);
+}
+
+/* The start bar stays at the bottom of the screen while maps are checked */
+.pick-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px var(--gutter);
+  background-color: var(--band);
+  border-top: 1px solid var(--band-line);
+}
+
+.pick-bar[hidden] {
+  display: none;
+}
+
+.pick-bar p {
+  min-width: 0;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.pick-bar span {
+  margin-left: 8px;
+  color: var(--band-muted);
+}
+
+.pick-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
 }
 
 /* Counts line up at the bottom of the cards */
@@ -1051,5 +1133,20 @@
     order: 2;
     flex-direction: row;
     margin-left: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .pick-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pick-bar span {
+    margin-left: 0;
+  }
+
+  .pick-buttons .grove-button {
+    flex: 1;
   }
 }
